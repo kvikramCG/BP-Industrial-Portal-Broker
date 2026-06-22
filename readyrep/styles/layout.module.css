@@ -1,0 +1,12 @@
+.layout {
+  min-height: 100vh;
+  background: #f9fafb;
+}
+
+@media (max-width: 600px) {
+  .layout {
+    min-height: 100vh;
+    background: #f9fafb;
+    padding: 0;
+  }
+}

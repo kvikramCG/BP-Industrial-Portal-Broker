@@ -1,0 +1,534 @@
+.card {
+  width: 100% !important;
+  background: white;
+
+  gap: 16px;
+
+  opacity: 1;
+  border-radius: 8px;
+  padding: 16px;
+  box-shadow: 0px 2px 20px 0px #00000014;
+  display: flex;
+  flex-direction: row;
+}
+
+.header {
+  width: 50% !important;
+  /* height: 183px;   */
+  gap: 14px;
+  background: #fff;
+  border: 1px solid #e9eceb;
+
+  opacity: 1;
+  border-radius: 8px;
+  /* padding: 16px; */
+  border-width: 1px;
+}
+
+.balanceDetails{
+  padding: 16px 16px 14px 16px;
+}
+
+.balanceActions{
+  background-color: #fff;
+  padding: 8px 16px 11px 16px;
+}
+
+.enabled{
+    display:flex;
+    padding: 2px 8px;
+    border: #2E8C2C 1px solid;
+    border-radius: 32px;
+    background: #DFF1DF;
+    gap: 6px;
+    align-items: center;
+}
+
+.enabledText{
+    font-family:"inter";
+    font-weight: 600;
+    font-size: 14px;
+    color: #2E8C2C;
+}
+
+.balanceInfo {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  justify-content: space-between;
+  align-items: center;  
+  /* justify-content: center; */
+}
+
+.title {
+  font-family: "inter";
+  font-weight: 500;
+
+  font-size: 16px;
+
+  color: #343435;
+}
+
+.overdueLabel {
+  font-family: "inter";
+  font-weight: 500;
+  color: #cc1a07;
+  /* background: #fff; */
+  /* border: #cc1a07 1px solid; */
+
+  gap: 10px;
+
+  opacity: 1;
+  border-radius: 21px;
+  display: flex;
+  align-items: center;
+  padding: 5px 8px;
+  height: fit-content;
+  font-size: 13px;
+}
+
+.actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.actionButtons {
+  display: flex;
+  gap: 10px;
+}
+
+.payNowButton {
+  background: #ffb81c;
+
+  font-family: "inter";
+  font-weight: 600;
+
+  font-size: 14px;
+}
+
+.autoPayButton {
+  gap: 10px;
+
+  opacity: 1;
+  border-radius: 4px;
+  border-width: 1px;
+  padding-top: 11px;
+  padding-right: 16px;
+  padding-bottom: 11px;
+  padding-left: 16px;
+
+  font-family: "inter";
+  font-weight: 600;
+  color: #343435;
+  font-size: 14px;
+  border: #343435 1px solid !important;
+}
+
+.balance {
+  font-family: "inter";
+  font-weight: 600;
+  color: #343435;
+
+  font-size: 20px;
+}
+
+.dueDate {
+  margin-top: 10px;
+  font-family: "inter";
+  font-weight: 500;
+  /* background: #343435;   */
+  color: #343435;
+  font-size: 14px;
+}
+
+/* .services {
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #f3f4f6;
+} */
+
+.divider {
+  margin-top: 10px;
+  margin-bottom: 10px;
+  border-bottom: #B2B2B3 1px dashed;
+}
+
+.serviceItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  font-family: "inter";
+  font-weight: 500;
+  /* background: #343435;   */
+  color: #343435;
+  font-size: 14px;
+}
+
+.amount {
+  font-weight: 600;
+}
+
+.lastPaymentSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  /* margin-top: 10px; */
+  width: 50%;
+  /* justify-self: start; */
+  /* background: #FFFFFF;   */
+
+  /* justify-content: space-between;   */
+}
+
+.lastPayment {
+  /* width: 50% !important; */
+  padding: 1rem;
+  border: 1px solid #e9eceb;
+  /* margin-top: 20px;  */
+}
+
+.accountStatus {
+  /* width: 50% !important; */
+  padding: 1rem;
+  border: 1px solid #e9eceb;
+}
+
+.toggleLabel {
+  font-family: "inter";
+  font-weight: 400;
+  color: #343435;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.lastAmount{
+  text-align: right;
+}
+
+.accountToggles{
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.paymentInfo {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  justify-content: space-between;
+  /* border: 2px solid red;   */
+}
+
+.paymentLabel {
+  font-family: "inter";
+  font-weight: 600;
+  color: #002c3f;
+  font-size: 14px;
+}
+
+.paymentAmount {
+  font-family: "inter";
+  font-weight: 700;
+
+  font-size: 20px;
+  color: #002c3f;
+}
+
+.paymentDate {
+  font-family: "inter";
+  font-weight: 400;
+  color: #002c3f;
+
+  font-size: 14px;
+}
+/* 
+.toggles {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+ */
+.toggle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 14px;
+  color: #374151;
+}
+
+.toggleEnabled {
+  background: #60b95e;
+}
+
+.toggleDisabled {
+  background: #8e8e8e;
+}
+
+.payButton {
+  background: #ffb81c;
+  color: #000000;
+  border: none;
+  padding: 11px 16px;
+  border-radius: 4px;
+  /* font-weight: 500; */
+
+  font-family: "inter";
+  font-weight: 600;
+
+  font-size: 14px;
+
+  line-height: 100%;
+  letter-spacing: 0%;
+}
+
+.payButton:hover {
+  background: #ffb81c;
+}
+
+.autoPayButton {
+  border: 1px solid #343435;
+  /* background: white; */
+  color: #000000;
+  padding: 11px 16px;
+  border-radius: 4px;
+
+  font-family: "inter";
+  font-weight: 600;
+
+  font-size: 14px;
+
+  line-height: 100%;
+  letter-spacing: 0%;
+}
+
+.autoPayButton:hover {
+  background: #f8f9fa;
+}
+
+.modalContent {
+    background: #fff;
+    padding: 10px 20px 2px 20px;
+    border-radius: 8px;
+    min-width: 400px;
+    /* max-width: 90%;  */
+    /* text-align: justify;      */
+    /* align-items: center; */
+}
+
+.closeIcon {
+  color: #232122;
+  align-self: start;
+  /* width: 16px; */
+}
+
+.sectionHeader {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.sectionTitle {
+  font-family: "inter";
+  color: #343435;
+  font-weight: 600;
+
+  font-size: 20px;
+
+  line-height: 100%;
+  letter-spacing: 0%;
+}
+
+.modalSectionHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.closeButton {
+  /* position: absolute;
+  top: 0;
+  right: 0; */
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  z-index: 10;
+  padding: 4px;
+}
+
+.sectionFooter{
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 8px 0px;
+  gap: 8px;
+}
+
+.modalBody{
+    display: flex;
+    gap: 12px;
+}
+
+.modalItem{
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-bottom: 16px;
+}
+
+.paymentMethodGrid{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.paymentMethodDetails{
+    display: flex;
+    flex-direction: row;
+    gap: 12px;
+}
+
+.itemLabel{
+    font-family: "inter";
+    font-weight: 500;
+    font-size: 14px;
+    color: #343435;
+}
+
+.input {
+    transition: border-color 0.2s;
+    width: 100%;
+    font-family: "inter";
+    font-weight: 400;
+
+    font-size: 14px;
+
+    line-height: 100%;
+    letter-spacing: 0%;
+
+    border-radius: 4px;
+    padding: 8px;
+    color: #343435;
+
+    border-width: 1px;
+    border: 1px solid #8e8e8e;
+}
+
+.paymentMethod{
+  border: 1px solid #343435;
+  /* background: white; */
+  color: #000000;
+  padding: 11px 16px;
+  border-radius: 4px;
+
+  font-family: "inter";
+  font-weight: 600;
+
+  font-size: 14px;
+
+  line-height: 100%;
+  letter-spacing: 0%;
+  min-height: 60px;
+}
+
+.selectedMethod{
+  color: #fff;
+  background-color: #002C3F;
+}
+
+.paymentMethod:hover, .paymentMethod:active {
+    color: #002C3F;
+    bottom: 1px solid #002C3F;
+}
+
+.error {
+  color: #dc2626;
+  font-size: 15px;
+  padding-inline: 20px;
+  width: 360pxclo;
+  /* margin-top: 4px; */
+}
+
+
+@media (max-width: 1200px) {
+  .card {
+    width: 100% !important;
+    padding: 12px;
+  }
+  .lastPayment,
+  .accountStatus {
+    width: 100% !important;
+    padding: 0.75rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .card {
+    width: 100% !important;
+    padding: 10px;
+    flex-direction: column;
+  }
+  .header {
+    padding: 10px;
+    width: 100% !important;
+  }
+  .lastPaymentSection {
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+  .lastPayment,
+  .accountStatus {
+    width: 100% !important;
+    padding: 0.5rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .card {
+    width: 400px !important;
+    align-self: center;
+    padding: 6px;
+    border-radius: 6px;
+    flex-direction: column;
+  }
+  .header {
+    padding: 6px;
+    border-radius: 4px;
+  }
+  .title,
+  .toggleLabel,
+  .serviceItem,
+  .paymentLabel,
+  .dueDate {
+    font-size: 18px;
+  }
+  .paymentAmount {
+    font-size: 16px;
+  }
+  .lastPaymentSection {
+    flex-direction: column;
+    gap: 6px;
+  }
+  .lastPayment,
+  .accountStatus {
+    width: 100% !important;
+    padding: 0.25rem;
+  }
+}
+
+@media (max-width: 430px) {
+  .card {
+    padding: 2px;
+    width: 300px !important;
+    align-self: center;
+    /* border-radius: 3px; */
+  }
+  .header {
+    padding: 2px;
+    /* border-radius: 2px; */
+  }
+}

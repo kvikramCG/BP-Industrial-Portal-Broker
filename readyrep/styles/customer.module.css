@@ -1,0 +1,219 @@
+.main_container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  height: max-content;
+  color: black;
+  box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  padding: 2%;
+  width: 93%;
+  /* background: #ffffff; */
+
+  margin: 2.2% 3.8%;
+  box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
+
+
+}
+.sub_container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 16px;
+  gap: 24px;
+  width: 98%;
+  /* background: #ffffff; */
+  margin-left: 19px;
+  
+}
+.heading {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0px;
+  gap: 16px;
+  width: 100%;
+  height: 30px;
+}
+.icon {
+  width: 30px;
+  height: 30px;
+  background: #ffb81c;
+  border-radius: 4px;
+  padding: 6px 10px;
+}
+.icon p {
+  margin: 0;
+}
+.head {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-size: 18px;
+  line-height: 22px;
+  color: #232122;
+}
+.container {
+  display: flex;
+  margin-bottom: 20px;
+  cursor: pointer;
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  color: black;
+}
+
+.input {
+  display: block;
+  box-sizing: border-box;
+  padding: 8px 8px 8px 16px;
+  background: #ffffff;
+  border: 1px solid #8e8e8e;
+  border-radius: 4px;
+  width: 100%;
+  color: black;
+  font-family: "Inter";
+}
+.requiredField {
+  /* border: 2px solid black; */
+  width: 48%;
+  margin-top: 24px;
+}
+.nonRequiredField {
+  width: 48%;
+  margin-top: 24px;
+}
+.code_Container {
+  width: 28%;
+  margin-top: 24px;
+  /* border: 2px solid black; */
+}
+.line {
+  line-height: 120px;
+  font-weight: 100;
+}
+.flex_container {
+  display: flex;
+  justify-content: space-between;
+
+  width: 100%;
+}
+.flex1_container {
+  display: flex;
+
+}
+
+/* Rounded sliders */
+/*  */
+.infoIcon {
+  width: 100%;
+  padding: 8px;
+  background-color: #e8f3ff;
+}
+.UtilityInfo {
+  font-size: small;
+  font-family: "Inter";
+  display: inline-flex;
+}
+.paraText {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 17px;
+
+  color: #777575;
+}
+.saveAndContdBtn {
+  width: 28%;
+  height: 41px;
+  background: #ffb81c;
+  margin-left: 70%;
+  margin-top: 7%;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  text-align: center;
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-size: 1rem;
+  line-height: 19px;
+  color: #000000;
+}
+
+.saveAndContdBtn:active {
+  transform: translateY(1px);
+}
+
+.ServiceAddressContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px;
+  gap: 24px;
+  background: #ffffff;
+  box-shadow: 0px 2px 10px rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  width: 100%;
+}
+
+.titleContainer {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.titleStepContainer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+.titlesText {
+  font-style: normal;
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 22px;
+  color: #232122;
+}
+
+.titleEditButtonText {
+  font-style: normal;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 17px;
+  color: #28519e;
+}
+.requiredField label::after {
+  content: "*";
+  color: red;
+}
+
+.ServiceAddress label::after {
+  content: "*";
+  color: red;
+}
+
+.wrapperClass input[type="radio"] {
+  width: 15px;
+}
+
+.wrapperClass input {
+  display: inline;
+  margin-left: 5px;
+}
+
+.numberBox {
+  width: 14%;
+  padding: 1.5%;
+  background: #ffb81c;
+  border-radius: 4px;
+  margin-top: 1%;
+}
+.number {
+  text-align: center;
+  margin-left: 7px;
+}

@@ -1,0 +1,9 @@
+.divider {
+  align-self: stretch;
+}
+
+@media (max-width: 600px) {
+  .divider {
+    margin: 8px 0;
+  }
+}

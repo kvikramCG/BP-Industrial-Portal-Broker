@@ -1,0 +1,244 @@
+.content {
+  padding: 0;
+}
+
+.title {
+  font-family: "inter";
+  font-weight: 600;
+  font-size: 20px;
+  padding: 16px;
+  color: #343435;
+}
+
+.card {
+  /* box-shadow: 0px 4px 20px 0px #00000014; */
+  max-height: 500px;
+  overflow-y: scroll;
+  border-radius: 0%!important;
+  /* border-radius: 4px; */
+}
+
+.tableContainer {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.headerRow {
+  background-color: #343435;
+  color: white;
+}
+
+.headerCell {
+  padding: 12px 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 14px;
+  border-right: 1px solid #4b5563;
+}
+
+.headerCell:last-child {
+  border-right: none;
+}
+
+.dataRow {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.dataRow:hover {
+  background-color: #f9fafb;
+}
+
+.dataCell {
+  padding: 12px 16px;
+  font-size: 14px;
+  color: #374151;
+}
+
+.paid {
+  background-color: #d1fae5;
+  color: #065f46;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.overdue {
+  background-color: #fee2e2;
+  color: #991b1b;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pending {
+  background-color: #fef3c7;
+  color: #92400e;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.downloadButton {
+  color: #2563eb;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.downloadButton:disabled {
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-top: 1px solid #e5e7eb;
+  background-color: #fff;
+}
+
+.paginationInfo {
+  font-size: 14px;
+  color: #23262B;
+  font-family: "inter";
+}
+
+.paginationControls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.resultsPerPage {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.pageSelect {
+  padding: 4px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.pageNavigation {
+  display: flex;
+  gap: 4px;
+}
+
+.pageButton {
+  min-width: 32px;
+  height: 32px;
+  color:#28519E;
+  border: 1px solid #d1d5db;
+  background-color: #28519E 8%;
+}
+
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: #6b7280;
+}
+
+.error {
+  text-align: center;
+  padding: 40px;
+  color: #dc2626;
+}
+
+@media (max-width: 900px) {
+  .downloadButton{
+    width: 100px;
+  }
+  .headerRow{
+    display: none;
+  }
+  .dataRow{
+    display: flex;
+    flex-direction: column;
+  }
+  .headerCell,
+  .dataCell {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .pagination {
+    flex-direction: column;
+    gap: 12px;
+    align-items: stretch;
+  }
+
+  .paginationControls {
+    justify-content: center;
+  }
+}
+
+.mobileHistoryContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 10px;
+  background-color: #F7F7F7;
+}
+
+.mobileInvoiceCard {
+  border-radius: 8px;
+}
+
+.invoiceHeader{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-direction: row;
+  color: #343435;
+  background-color: #EAEEF6;
+  padding: 10px;
+  border-radius: 8px 8px 0 0;
+}
+
+.mobileInvoiceNumber{
+  font-family: "inter";
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.invoiceDetails{
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  border-radius: 0 0  8px 8px;
+  padding: 8px 16px 8px 16px;
+  background-color: #FFFFFF;
+}
+
+.mobileDate
+{
+  color: #343435;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: "inter";
+}
+
+.mobileUsage{
+  color: #343435;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: "inter";
+}
+
+.mobileStatus{
+  color: #343435;
+  font-size: 14px;
+  font-weight: 500;
+  font-family: "inter";
+}

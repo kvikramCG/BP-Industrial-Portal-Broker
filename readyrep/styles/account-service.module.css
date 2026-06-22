@@ -1,0 +1,254 @@
+.container {
+  /* padding: 24px;  */
+  /* max-width: 1200px; */
+  margin: 0 auto;
+  /* background: #fff; */
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* Help Section */
+.helpSection {
+  margin-bottom: 40px;
+  background: #e3f3fc;
+  box-shadow: 0px 2px 20px 0px #00000014;
+
+  gap: 10px;
+  border-radius: 8px;
+  padding: 16px;
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(to right, #055F86, #67ABDD) !important;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.helpTitle {
+  font-family: "inter";
+  font-weight: 700;
+
+  font-size: 28px;
+  color: #FFFFFF;
+  line-height: 100%;
+  letter-spacing: 0%;
+}
+
+.helpText {
+  font-family: "inter";
+  width: 80%;
+  font-weight: 400;
+  /* font-style: Regular;    */
+  font-size: 18px;
+  color: #fff;
+  /* leading-trim: NONE;     */
+  /* line-height: 22px;
+  letter-spacing: 0%; */
+}
+
+.contactLink {
+  /* color: #28519e;  */
+  font-family: "inter";
+  font-weight: 400;
+  /* font-style: Regular;    */
+  font-size: 18px;
+  color: #fff;
+}
+
+.serviceContent{
+  padding: 0 !important;
+  margin: 16px;
+}
+
+.serviceFooter{
+  padding: 0 !important;
+  margin: 4px;
+}
+
+.contactLink:hover {
+  text-decoration: underline;
+}
+
+.phoneLink {
+  font-family: "inter";
+  font-weight: 400;
+  /* font-style: Regular;    */
+  font-size: 18px;
+  color: #fff;
+}
+
+.phoneLink:hover {
+  text-decoration: underline;
+}
+
+.emailLink {
+  font-family: "inter";
+  font-weight: 400;
+  /* font-style: Regular;    */
+  font-size: 18px;
+  color: #fff;
+}
+
+.emailLink:hover {
+  text-decoration: underline;
+}
+
+/* Services Grid */
+.servicesGrid {
+  /* display: grid;
+  grid-template-columns: repeat(4, 1fr); */
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  gap: 28px;
+  justify-content: space-between;
+  margin-bottom: 40px;
+}
+
+.serviceCard {
+  /* border: 1px solid #e5e7eb;    */
+  box-shadow: 0px 2px 20px 0px #00000014;
+  background: #ffffff;
+  border-radius: 8px;
+  padding: 16px;  
+  min-width: 400px;
+  max-width: fit-content;
+  /* max-height: 115px;    */
+  display: flex;
+  flex-direction: row;
+  /* justify-content: space-between;   */
+  /* justify-content: center;  */
+  /* transition: all 0.2s ease;    */
+}
+
+.serviceIcon {
+  align-self: flex-start;
+  display: flex;
+  flex-shrink: 0;
+  /* margin-top: 24px; */
+}
+
+.serviceHeader{
+  padding: 0!important;
+  margin-left: 16px;
+}
+
+.serviceTitle {
+  font-family: "inter";
+  font-weight: 600;
+  font-size: 16px;
+  color: #343425;
+}
+
+.serviceDescription {
+  font-family: "inter";
+  font-weight: 400;
+  font-size: 14px;
+  color: #6d6d6d;
+}
+
+.serviceButton {
+  gap: 10px;
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  font-family: "inter";
+  font-weight: 600;
+  color: #28519e;
+  font-size: 14px;
+}
+
+.contactDetails{
+  display: flex;
+  gap: 10px;
+}
+
+/* Responsive Design */
+
+/* @media (max-width: 1650px) {
+  .servicesGrid{
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 1520px) {
+  .servicesGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+} */
+
+@media (max-width: 1200px) {
+  .container {
+    gap: 20px;
+    padding: 0 8px;
+  }
+  .servicesGrid {
+    gap: 18px;
+  }
+  .serviceCard {
+    min-width: 100%!important;
+    /* padding: 14px; */
+  }
+  .helpSection {
+    padding: 12px;
+  }
+}
+
+@media (max-width: 900px) {
+  .container {
+    gap: 12px;
+    padding: 0 4px;
+    width: 400px;
+  }
+  .servicesGrid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+    /* flex-direction: column; */
+    align-items: stretch;
+  }
+  .serviceCard {
+    min-width: 0;
+    width: 100%!important;
+    /* padding: 10px; */
+  }
+  .helpTitle {
+    font-size: 24px;
+  }
+  .helpText{
+    font-size: 16px;
+    width: 95%;
+    text-align: justify;
+  }
+  .contactDetails{
+    text-align: left;
+  }
+  .contactLink,
+  .phoneLink,
+  .emailLink {
+    font-size: 14px;
+  }
+}
+
+@media (max-width:430px){
+  .helpSection{
+    display: flex;
+    flex-direction: column;
+    width: 300px;
+    justify-self: center;
+  }
+  .helpText{
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+  }
+  .contactDetails{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 60%;
+  }
+  .servicesGrid{
+    width: 300px;
+    justify-self: center;
+  }
+}

@@ -1,0 +1,38 @@
+
+export const webSiteName = 'Ready Rep';
+
+export const sessionStorageKeys = {
+    promoCode: "PromoCode",
+    zipCode: "ZipCode",
+    addedPlanIds: "AddedPlanIds",
+    orderResponse: "orderResponse",
+    orderId: "orderId",
+    start_date: "Start_date",
+    selectedServiceAddress: "selectedServiceAddress",
+    customerInfo: "CustomerInfo",
+    customerId: "CustomerId",
+    userId: "userId",
+    customerName: "CustomerName",
+    addedPlans: "addedPlans",
+    utility:"Utility",
+    commodity:"Commodity",
+    customerType : "CustomerType",
+    enroll:"Enroll",
+    SearchPlanParam:"SearchPlanParam",
+    productName: "ProductName",
+    productDesc: "ProductDescription",
+    term: "Term",
+    baseCharge: "BaseCharge",
+    rateType: "RateType",
+    etf: "EarlyTerminationFee",
+    utilityProvider: "UtilityProvider",
+    isSpecialProduct:"IsSpecialProduct",
+    productId:"ProductId",
+    productArray: "ProductArray",
+    broker: "Broker",
+    yracLink:"YracLink",
+    tosLink:"TosLink",
+    EFLLink:"EFLLink",
+    orderArray:"OrderArray",
+    helplineDetails:"helplineDetails"
+}

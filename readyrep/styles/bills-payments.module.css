@@ -1,0 +1,284 @@
+/* Skeleton loader for all major cards in bills and payments */
+.skeletonCard,
+.skeletonCard.billCard,
+.skeletonCard.paymentCard,
+.skeletonCard.actionCard,
+.skeletonCard.summaryCard {
+  position: relative;
+  overflow: hidden;
+  background: #f3f3f3;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  min-height: 60px;
+}
+
+.skeletonShimmer {
+  position: absolute;
+  top: 0;
+  left: -150px;
+  height: 100%;
+  width: 150px;
+  background: linear-gradient(90deg, rgba(243,243,243,0) 0%, rgba(200,200,200,0.2) 50%, rgba(243,243,243,0) 100%);
+  animation: shimmer 1.2s infinite;
+}
+
+@keyframes shimmer {
+  100% {
+    left: 100%;
+  }
+}
+.container {
+  /* padding: 24px;  */
+  /* max-width: 1200px; */
+  margin: 0 auto;
+  /* background: #fff; */
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.topSection {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+}
+
+.billActionsSection {
+  display: flex;
+  flex-direction: row;
+  width: 100%;
+  gap: 20px;
+}
+
+.rightColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.card{
+  background: #FFFFFF;
+  padding: 0%;
+  height: fit-content;
+  box-shadow: 0px 2px 20px 0px #00000014;
+  border-radius: 8px;;
+}
+
+.invoiceButton{
+  color: #28519E;
+  font-family: "Inter";
+  font-weight: 600;
+  font-size: 16px;
+  padding: 8.5px 10px;
+  /* border: #28519E 1px solid; */
+  /* border-right: #28519E 0.5px solid; */
+  /* border-radius: 4px 0px 0px 4px; */
+}
+
+.invoiceButton:hover{
+  background-color: #28519E;
+  color: #fff;
+  border-radius: 0%;
+}
+
+/* .invoiceButton:active{
+  background-color: #28519E;
+  color: #fff;
+} */
+
+.selected{
+  background-color: #28519E;
+  color: #fff !important;
+  border-radius: 0%;
+}
+
+.paymentButton{
+  color: #28519E;
+  font-family: "Inter";
+  font-weight: 600;
+  font-size: 16px;
+  padding: 8.5px 10px;
+  /* border: #28519E 1px solid; */
+  /* border-left: #28519E 0.5px solid; */
+  /* border-radius: 0px 4px 4px 0px; */
+}
+
+.paymentButton:hover{
+  background-color: #28519E;
+  color: #fff;
+  border-radius: 0%;
+}
+
+/* .paymentButton:active{
+  background-color: #28519E;
+  color: #fff;
+} */
+
+.history{
+  display: flex;
+  justify-content: space-between;
+  color: #343435;
+  font-family: "Inter";
+  font-weight: 700;
+  font-size: 22px;
+  padding: 16px 15px;
+  border-radius: 8px;
+}
+
+.buttonGroup{
+  display: flex;
+  gap: 0px;
+  border:#28519E 1px solid;
+  border-radius: 4px;
+}
+
+
+@media (max-width: 1200px) {
+  .topSection {
+    flex-direction: column;
+    gap: 16px;
+  }
+  .billActionsSection {
+    flex-direction: column;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 900px) {
+  .container {
+    gap: 20px;
+    padding: 0 8px;
+  }
+  .history{
+    flex-direction: column;
+  }
+  .buttonGroup{
+    width: 100%;
+  }
+  .paymentButton{
+    width: 50%;
+  }
+  .invoiceButton{
+    width: 50%;
+  }
+  .card{
+    width: 400px;
+    justify-self: center;
+  }
+  .accountDetails{
+    align-self: center;
+    width: 400px;
+  }
+  .content {
+    gap: 8px;
+  }
+  .topSection {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .billActionsSection {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .header{
+    width: 400px;
+    align-self: center;
+  }
+  .title{
+    font-size: 24px;
+  }
+  .subtitle{
+    font-size: 16px;
+  }
+  .topSection{
+    width: 400px;
+    align-self: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    gap: 10px;
+    padding: 0 2px;
+    max-width: 100vw;
+  }
+  .content {
+    gap: 6px;
+  }
+  .topSection,
+  .billActionsSection {
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+  .rightColumn {
+    gap: 8px;
+  }
+}
+
+@media (max-width: 430px) {
+  .container {
+    gap: 6px;
+    padding: 0 1px;
+  }
+  .content {
+    gap: 4px;
+  }
+  .header{
+    width: 300px;
+  }
+  .card{
+    width: 300px;
+  }
+  .selected{
+    font-size: 14px;
+  }
+  .paymentButton{
+    font-size: 14px;
+  }
+  .buttonGroup{
+    width: 100%;
+  }
+}
+
+.header {
+  /* margin-bottom: 32px;   */
+  box-shadow: 0px 2px 20px 0px #00000014;
+
+  gap: 6px;
+
+  opacity: 1;
+  border-radius: 8px;
+  padding: 16px;
+
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(to right, #055F86, #67ABDD) !important;
+  background-repeat: no-repeat;
+  background-size: cover;
+  /* background: #ffffff; */
+}
+
+.title {
+  font-family: "inter";
+  font-weight: 700;
+
+  font-size: 28px;
+  color: #FFFFFF;
+}
+
+.subtitle {
+  font-family: "inter";
+  font-weight: 400;
+  /* font-style: Regular;    */
+  font-size: 18px;
+  color: #fff;
+}

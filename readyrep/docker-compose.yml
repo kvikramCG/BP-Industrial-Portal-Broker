@@ -1,0 +1,22 @@
+version: '3.8'
+services:
+  readyrep:
+    build: .
+    env_file: .env.local  # Loads env vars for runtime
+    image: readyrepregistry-eshwd0fnavdcdne6.azurecr.io/readyrep:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - SF_USERNAME=samprati.sinha@cginfinity.com
+      - PASSWORD=readyrep123
+      - CLIENT_ID=3MVG9RFe00mN7AdOopAzvexte6rNSUCReqXyUG27D_YrpUNklRf7CsKsEB4TmPO46JSEYIY0k0N1ZhfG8zVjp
+      - CLIENT_SECRET=CCFEC39D8282808B7DA53421D062AFCC94E9010C2DB9E1260E1831A0E731F846
+      - SECURITY_TOKEN=F4nrpNS8vrN0KnhHpiYr8tsA
+      - LOGIN_URL=https://readyrep-dev-ed.develop.my.salesforce.com/
+      - REDIRECT_URI=https://readyrep-dev-ed.develop.my.salesforce.com/services/oauth2/success
+      - INSTANCE_URL=https://NA254.salesforce.com
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=postgresql://user:pass@host:5432/db
+      - API_KEY=your-secret-key
+    restart: unless-stopped

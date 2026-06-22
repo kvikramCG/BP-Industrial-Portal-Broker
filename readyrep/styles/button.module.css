@@ -1,0 +1,88 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 12px 32px;
+  /* background-color: #ffb81c; */
+  color: #000;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  /* border: 2px solid red; */
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ✨ Variants */
+.default {
+  /* background-color: #ffb81c; */
+  color: #000;
+}
+
+.secondary {
+  background-color: #f3f4f6;
+  color: #111827;
+}
+
+.destructive {
+  background-color: #ef4444;
+  color: #fff;
+}
+
+.outline {
+  background-color: transparent;
+  border: 1px solid #d1d5db;
+  color: #111827;
+}
+
+.ghost {
+  background-color: transparent;
+  color: #374151;
+}
+
+.link {
+  background: none;
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+/* ✨ Sizes */
+.sm {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+  border-radius: 6px;
+}
+
+.lg {
+  height: 44px;
+  padding: 0 24px;
+  font-size: 16px;
+}
+
+.icon {
+  height: 40px;
+  width: 40px;
+  padding: 0;
+  justify-content: center;
+}
+
+@media (max-width: 600px) {
+  .button {
+    font-size: 13px;
+    padding: 8px 16px;
+    border-radius: 6px;
+  }
+  .sm {
+    height: 32px;
+    font-size: 12px;
+    padding: 0 8px;
+  }
+}

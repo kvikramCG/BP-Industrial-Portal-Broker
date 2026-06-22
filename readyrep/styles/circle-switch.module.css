@@ -1,0 +1,39 @@
+.switch {
+  width: 42px;
+  height: 24px;
+  background-color: #d1d5db; /* gray-300 */
+  border-radius: 9999px;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  border: none;
+}
+
+.switch:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(40, 81, 158, 0.4);
+}
+
+.active {
+  background-color: #28519e;
+}
+
+.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.knob {
+  width: 20px;
+  height: 20px;
+  background-color: white;
+  border-radius: 50%;
+  transition: transform 0.3s ease;
+  transform: translateX(0);
+}
+
+.active .knob {
+  transform: translateX(18px);
+}

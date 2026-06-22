@@ -1,0 +1,45 @@
+.checkbox {
+  width: 16px;
+  height: 16px;
+  border: 1px solid #28519e; /* primary border */
+  border-radius: 4px;
+  background-color: white;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease;
+  cursor: pointer;
+}
+
+.checkbox[data-state="checked"] {
+  background-color: #28519e;
+  color: #ffffff;
+}
+
+.checkbox:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: currentColor;
+}
+
+.checkIcon {
+  width: 16px;
+  height: 16px;
+}
+
+@media (max-width: 600px) {
+  .checkbox {
+    width: 14px;
+    height: 14px;
+  }
+  .checkIcon {
+    width: 14px;
+    height: 14px;
+  }
+}

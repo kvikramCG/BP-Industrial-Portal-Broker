@@ -1,0 +1,149 @@
+.container {
+  /* padding: 24px;  */
+  /* max-width: 1200px; */
+  margin: 0 auto;
+  /* background: #fff; */
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+
+.card {
+  /* padding: 24px;  */
+  /* background: #1e3a8a;  */
+  /* border-radius: 8px;  */
+  box-shadow: 0px 2px 20px 0px rgba(0, 0, 0, 0.08);
+
+  opacity: 1;
+  gap: 10px;
+  border-radius: 8px;
+  padding: 16px;
+
+  /* background: rgba(227, 243, 252, 1); */
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(to right, #055F86, #67ABDD) !important;
+  background-repeat: no-repeat;
+  background-size: cover;
+}
+
+.header {
+  margin-bottom: 10px;
+  
+}
+
+.title {
+  font-family: "inter";
+  font-weight: 700;
+
+  font-size: 28px;
+  color: #FFFFFF;
+}
+
+.description {
+  font-family: "inter";
+  font-weight: 400;
+  /* font-style: Regular;    */
+  font-size: 18px;
+  color: #fff;
+  width: 80%;
+}
+
+.phoneLink {
+  font-family: "inter";
+  font-weight: 400;
+  /* font-style: Regular;    */
+  font-size: 18px;
+  color: #fff;
+
+  line-height: 22px;
+  letter-spacing: 0%;
+  text-decoration: underline;
+  text-decoration-style: solid;
+
+  text-decoration-thickness: 0%;
+  text-decoration-skip-ink: auto;
+}
+
+.phoneLink:hover {
+  text-decoration: underline;
+}
+
+.programsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.loadingState {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+
+.loadingSkeleton {
+  height: 200px;
+  background: var(--color-muted);
+  border-radius: var(--radius-lg);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.emptyState {
+  text-align: center;
+  padding: 3rem;
+  color: var(--color-muted-foreground);
+}
+
+
+@media (max-width: 1200px) {
+  .container {
+    gap: 20px;
+    padding: 0 8px;
+  }
+  .card {
+    padding: 12px;
+  }
+  .programsGrid, .loadingState {
+    gap: 1rem;
+  }
+  .title {
+    font-size: 24px;
+  }
+  .description{
+    font-size: 16px;
+    text-align: justify;
+    width: 90%;
+  }
+}
+
+@media (max-width: 900px) {
+  .container {
+    gap: 12px;
+    padding: 0 4px;
+    width: 400px;
+  }
+  .programsGrid, .loadingState {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+}
+
+@media (max-width: 430px){
+  .container{
+    width: 300px;
+  }
+}
+

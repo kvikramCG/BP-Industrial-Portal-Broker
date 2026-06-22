@@ -1,0 +1,157 @@
+.card {
+  /* padding: 1.5rem;   */
+  /* padding-top: 12px;
+  padding-left: 12px;
+  padding-bottom: 10px; */
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background:#FFFFFF;
+  transition: all 0.2s ease;
+  min-height: 175px !important;
+  color: #232122;
+}
+
+.cardHeader {
+  display: flex;
+  /* justify-content: space-between; */
+  /* align-items: flex-start;  */
+  margin-bottom: 10px;
+  gap: 10px;
+}
+
+.cardTitle {
+  /* font-size: 1.25rem;
+  font-weight: 600; */
+  color: #232122;
+
+  font-family: "inter";
+  font-weight: 600;
+
+  font-size: 16px;
+
+  line-height: 100%;
+  letter-spacing: 0%;
+  padding-bottom: 10px;
+  padding-top: 10px;
+}
+
+.rebateAmount {
+  align-items: center;
+  background: #DFF1DF;
+  display: flex;
+  flex-direction: row;
+
+  width: fit-content;
+  height: 26px;
+  gap: 4px; 
+
+  font-family: "inter";
+  font-weight: 600;
+
+  font-size: 13px;
+
+  line-height: 100%;
+  letter-spacing: 0%;
+  color: #2E8C2C;
+  opacity: 1;
+  border-radius: 23px;
+  padding-top: 5px;
+  padding-right: 8px;
+  padding-bottom: 5px;
+  padding-left: 8px;
+  /* text-align: center; */
+  /* justify-content: baseline; */
+}
+
+.cardContent {
+  margin-bottom: 0.5rem;
+  /* min-height: 100px; */
+}
+
+.description {
+  font-family: "inter";
+  font-weight: 500;
+  margin-top: 10px;
+
+  font-size: 15px;
+
+  line-height: 100%;
+  letter-spacing: 0%;
+  color: #6d6d6d;
+}
+
+.cardFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  /* gap: 1rem;  */
+}
+
+.categoryTag {
+  font-family: "inter";
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  align-items: center;
+  font-weight: 600;
+
+  font-size: 14px;
+
+  line-height: 100%;
+  color: #6d6d6d;
+
+  letter-spacing: 0%;
+}
+
+.categoryIcon {
+  font-size: 1rem;
+}
+
+.categoryLabel {
+  font-weight: 600;
+}
+
+.actionButton {
+  font-family: "inter";
+  font-weight: 600;
+
+  font-size: 14px;
+  color: #28519e;
+  gap: 10px;
+
+  line-height: 100%;
+  letter-spacing: 0%;
+}
+
+/* .actionButton:hover {
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+} */
+
+.arrow {
+  transition: transform 0.2s ease;
+}
+
+.actionButton:hover .arrow {
+  transform: translateX(2px);
+}
+
+@media (max-width: 480px) {
+  .cardHeader {
+    /* flex-direction: column; */
+    align-items: flex-start;
+    gap:2rem;
+  }
+
+  .cardFooter {
+    /* flex-direction: column; */
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .actionButton {
+    width: 100%;
+    justify-content: center;
+  }
+}

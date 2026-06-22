@@ -1,0 +1,99 @@
+.quickHelpContainer {
+  /* margin-bottom: 32px;   */
+  background: #ffffff;
+  box-shadow: 0px 2px 20px 0px #00000014;
+
+  gap: 6px;
+
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.sectionTitle {
+  font-family: "inter";
+  font-weight: 600;
+  font-size: 20px;
+  color: #343435;
+  padding-bottom: 16px;
+}
+
+.quickHelpGrid {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  /* flex-wrap: wrap; */
+  /* gap: 16px; */
+  width: 100%;
+}
+
+.quickHelpItem {
+  gap: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  opacity: 1;
+  border-radius: 8px;
+  padding: 16px;
+  border-width: 1px;
+  min-width: 200px;
+}
+
+.iconContainer {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f8fafc;
+  border-radius: 50%;
+  margin-bottom: 12px;
+}
+
+.icon {
+  font-size: 24px;
+  color: #28519e;
+}
+
+.itemTitle {
+  font-family: "inter";
+  font-weight: 500;
+  color: #343435;
+
+  font-size: 14px;
+}
+@media (max-width: 1500px){
+  .quickHelpGrid{
+    flex-wrap: wrap;
+    gap: 16px;
+    /* justify-content: left; */
+  }
+}
+
+@media (max-width: 900px) {
+  .quickHelpGrid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+
+  .quickHelpItem {
+    padding: 16px 12px;
+    min-width: 170px; 
+  }
+
+  .iconContainer {
+    width: 40px;
+    height: 40px;
+  }
+
+  .icon {
+    font-size: 20px;
+  }
+}
+
+@media (max-width:430px){
+  .quickHelpGrid {
+    grid-template-columns: repeat(1, 1fr);
+  }
+}

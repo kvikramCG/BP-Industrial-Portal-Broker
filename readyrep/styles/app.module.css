@@ -1,0 +1,10 @@
+.appContainer {
+  min-height: 100vh;
+  background: #f9fafb;
+}
+
+@media (max-width: 600px) {
+  .appContainer {
+    padding: 0;
+  }
+}
