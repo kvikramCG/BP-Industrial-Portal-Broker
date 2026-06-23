@@ -1,0 +1,204 @@
+.page {
+  min-height: 100vh;
+  background: linear-gradient(145deg, #28519e 0%, #1f437f 70%, #173364 100%);
+  padding: 32px 16px 40px;
+}
+
+.container {
+  margin: 0 auto;
+  max-width: 1200px;
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 24px;
+  box-shadow: 0 16px 40px rgba(4, 22, 52, 0.22);
+}
+
+.header {
+  margin-bottom: 18px;
+}
+
+.title {
+  margin: 0;
+  color: #28519e;
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  color: #354256;
+}
+
+.warningBanner {
+  border-left: 6px solid #ffb81c;
+  background: #fff6e2;
+  color: #4f3a0d;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+
+.statsRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.statCard {
+  border: 1px solid #d9e2f2;
+  border-radius: 12px;
+  background: #f6f9ff;
+  padding: 12px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.statLabel {
+  color: #365587;
+  font-weight: 600;
+}
+
+.statValue {
+  color: #28519e;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.filters {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 220px;
+  border: 1px solid #bed0ed;
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #173056;
+}
+
+.statusFilter {
+  min-width: 200px;
+  border: 1px solid #bed0ed;
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #173056;
+  background: #ffffff;
+}
+
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid #d4def1;
+  border-radius: 12px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 940px;
+}
+
+.table thead th {
+  text-align: left;
+  padding: 12px 10px;
+  background: #28519e;
+  color: #ffffff;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.table td {
+  padding: 12px 10px;
+  border-top: 1px solid #e3e8f5;
+  color: #253750;
+}
+
+.expandBtn {
+  border: 0;
+  background: transparent;
+  color: #28519e;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 700;
+  padding: 0;
+}
+
+.statusPill {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.statusActive {
+  background: #e6f8ee;
+  color: #157347;
+}
+
+.statusInactive {
+  background: #eef2f7;
+  color: #5a6678;
+}
+
+.statusExpiring {
+  background: #fff4da;
+  color: #976903;
+}
+
+.expandedCell {
+  background: #f8fbff;
+}
+
+.expandedPanel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.expandedPanel p {
+  margin: 0;
+}
+
+.emptyState {
+  text-align: center;
+  padding: 20px 10px;
+  color: #66748b;
+}
+
+@media (max-width: 900px) {
+  .page {
+    padding-top: 16px;
+  }
+
+  .container {
+    padding: 16px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+
+  .statsRow {
+    grid-template-columns: 1fr;
+  }
+
+  .filters {
+    flex-direction: column;
+  }
+
+  .statusFilter {
+    width: 100%;
+  }
+
+  .expandedPanel {
+    grid-template-columns: 1fr;
+  }
+}
