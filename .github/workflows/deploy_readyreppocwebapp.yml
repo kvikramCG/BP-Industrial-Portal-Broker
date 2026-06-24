@@ -42,6 +42,14 @@ jobs:
             exit 1
           fi
           mkdir -p readyrep/deploy-package
+          echo "=== Checking build directory ==="
+          ls -la readyrep/build/ || echo "No build directory"
+          echo ""
+          echo "=== Checking standalone directory ==="
+          ls -la readyrep/build/standalone/ || echo "No standalone directory"
+          echo ""
+          echo "=== Full tree of build ==="
+          find readyrep/build -type f -o -type d | head -30
           cp -R readyrep/build/standalone/readyrep/ readyrep/deploy-package/
           cp -R readyrep/build/static readyrep/deploy-package/build/static
           if [ -d readyrep/public ]; then
