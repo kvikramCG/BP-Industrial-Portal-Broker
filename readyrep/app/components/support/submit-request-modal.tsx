@@ -57,6 +57,7 @@ export function SubmitRequestModal({ isOpen, onClose }: SubmitRequestModalProps)
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
       <div className={styles.container}>
+
         <div className={styles.header}>
           <h2 className={styles.title}>Submit Support Request</h2>
           <button
@@ -69,132 +70,124 @@ export function SubmitRequestModal({ isOpen, onClose }: SubmitRequestModalProps)
           </button>
         </div>
 
-        <form className={styles.form}>
-          <div className={styles.formGroup}>
-            <label htmlFor="meter" className={styles.label}>
-              Meter <span className={styles.required}>*</span>
-            </label>
-            <select
-              id="meter"
-              name="meter"
-              value={formData.meter}
-              onChange={handleInputChange}
-              className={styles.select}
-            >
-              <option value="00313867">00313867</option>
-              <option value="00313868">00313868</option>
-              <option value="00313869">00313869</option>
-            </select>
-          </div>
-
-          <div className={styles.formGroup}>
-            <label htmlFor="requestType" className={styles.label}>
-              Request type <span className={styles.required}>*</span>
-            </label>
-            <select
-              id="requestType"
-              name="requestType"
-              value={formData.requestType}
-              onChange={handleInputChange}
-              className={styles.select}
-            >
-              <option value="">Select request type</option>
-              <option value="Billing Dispute">Billing Dispute</option>
-              <option value="Information Request">Information Request</option>
-              <option value="Payment Issue">Payment Issue</option>
-              <option value="Service Query">Service Query</option>
-              <option value="Others">Others</option>
-            </select>
-          </div>
-
-          <div className={styles.formGroup}>
-            <label className={styles.label}>
-              Priority <span className={styles.required}>*</span>
-            </label>
-            <div className={styles.priorityGroup}>
-              <label className={styles.radioLabel}>
-                <input
-                  type="radio"
-                  name="priority"
-                  value="HIGH"
-                  checked={formData.priority === "HIGH"}
-                  onChange={() => handlePriorityChange("HIGH")}
-                  className={styles.radio}
-                />
-                <span className={styles.radioText}>High</span>
+        <div className={styles.body}>
+          <form className={styles.form}>
+            <div className={styles.formGroup}>
+              <label htmlFor="meter" className={styles.label}>
+                Meter <span className={styles.required}>*</span>
               </label>
-              <label className={styles.radioLabel}>
-                <input
-                  type="radio"
-                  name="priority"
-                  value="MEDIUM"
-                  checked={formData.priority === "MEDIUM"}
-                  onChange={() => handlePriorityChange("MEDIUM")}
-                  className={styles.radio}
-                />
-                <span className={styles.radioText}>Medium</span>
-              </label>
-              <label className={styles.radioLabel}>
-                <input
-                  type="radio"
-                  name="priority"
-                  value="LOW"
-                  checked={formData.priority === "LOW"}
-                  onChange={() => handlePriorityChange("LOW")}
-                  className={styles.radio}
-                />
-                <span className={styles.radioText}>Low</span>
-              </label>
+              <select
+                id="meter"
+                name="meter"
+                value={formData.meter}
+                onChange={handleInputChange}
+                className={styles.select}
+              >
+                <option value="00313867">00313867</option>
+                <option value="00313868">00313868</option>
+                <option value="00313869">00313869</option>
+              </select>
             </div>
-          </div>
 
-          <div className={styles.formGroup}>
-            <label htmlFor="subject" className={styles.label}>
-              Subject
-            </label>
-            <input
-              id="subject"
-              name="subject"
-              type="text"
-              value={formData.subject}
-              onChange={handleInputChange}
-              placeholder="Enter subject"
-              className={styles.input}
-            />
-          </div>
+            <div className={styles.formGroup}>
+              <label htmlFor="requestType" className={styles.label}>
+                Request type <span className={styles.required}>*</span>
+              </label>
+              <select
+                id="requestType"
+                name="requestType"
+                value={formData.requestType}
+                onChange={handleInputChange}
+                className={styles.select}
+              >
+                <option value=""></option>
+                <option value="Billing Dispute">Billing Dispute</option>
+                <option value="Information Request">Information Request</option>
+                <option value="Payment Issue">Payment Issue</option>
+                <option value="Service Query">Service Query</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
 
-          <div className={styles.formGroup}>
-            <label htmlFor="comment" className={styles.label}>
-              Comment <span className={styles.required}>*</span>
-            </label>
-            <textarea
-              id="comment"
-              name="comment"
-              value={formData.comment}
-              onChange={handleInputChange}
-              placeholder="Enter your comment"
-              className={styles.textarea}
-              rows={4}
-            />
-          </div>
+            <div className={styles.formGroup}>
+              <label className={styles.label}>
+                Priority <span className={styles.required}>*</span>
+              </label>
+              <div className={styles.priorityGroup}>
+                <label className={styles.radioLabel}>
+                  <input
+                    type="radio"
+                    name="priority"
+                    value="HIGH"
+                    checked={formData.priority === "HIGH"}
+                    onChange={() => handlePriorityChange("HIGH")}
+                    className={styles.radio}
+                  />
+                  <span className={styles.radioText}>High</span>
+                </label>
+                <label className={styles.radioLabel}>
+                  <input
+                    type="radio"
+                    name="priority"
+                    value="MEDIUM"
+                    checked={formData.priority === "MEDIUM"}
+                    onChange={() => handlePriorityChange("MEDIUM")}
+                    className={styles.radio}
+                  />
+                  <span className={styles.radioText}>Medium</span>
+                </label>
+                <label className={styles.radioLabel}>
+                  <input
+                    type="radio"
+                    name="priority"
+                    value="LOW"
+                    checked={formData.priority === "LOW"}
+                    onChange={() => handlePriorityChange("LOW")}
+                    className={styles.radio}
+                  />
+                  <span className={styles.radioText}>Low</span>
+                </label>
+              </div>
+            </div>
 
-          <div className={styles.buttonGroup}>
-            <button
-              type="button"
-              className={styles.cancelButton}
-              onClick={handleCancel}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              className={styles.submitButton}
-              onClick={handleSubmit}
-            >
-              Submit
-            </button>
-          </div>
-        </form>
+            <div className={styles.formGroup}>
+              <label htmlFor="subject" className={styles.label}>
+                Subject
+              </label>
+              <input
+                id="subject"
+                name="subject"
+                type="text"
+                value={formData.subject}
+                onChange={handleInputChange}
+                className={styles.input}
+              />
+            </div>
+
+            <div className={styles.formGroup}>
+              <label htmlFor="comment" className={styles.label}>
+                Comment <span className={styles.required}>*</span>
+              </label>
+              <textarea
+                id="comment"
+                name="comment"
+                value={formData.comment}
+                onChange={handleInputChange}
+                className={styles.textarea}
+              />
+            </div>
+          </form>
+        </div>
+
+        <div className={styles.footer}>
+          <button type="button" className={styles.cancelButton} onClick={handleCancel}>
+            Cancel
+          </button>
+          <button type="button" className={styles.submitButton} onClick={handleSubmit}>
+            Submit
+          </button>
+        </div>
+
       </div>
     </Modal>
   );

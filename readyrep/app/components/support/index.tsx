@@ -4,14 +4,20 @@ import { useMemo, useState } from "react";
 import styles from "../../../styles/support-requests.module.css";
 import { HeaderBanner } from "./header-banner";
 import { SummaryCards } from "./summary-cards";
-import { SupportRequestsTable, supportRequests } from "./requests-table";
+import {
+  SupportRequestsTable,
+  supportRequests,
+  type SupportRequest,
+} from "./requests-table";
 import { SubmitRequestModal } from "./submit-request-modal";
+import { SupportRequestSidebar } from "./support-request-sidebar";
 
 export function SupportRequests() {
   const [search, setSearch] = useState("");
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [page, setPage] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [selectedCase, setSelectedCase] = useState<SupportRequest | null>(null);
 
   const filteredRows = useMemo(() => {
     const searchValue = search.toLowerCase().trim();
@@ -47,6 +53,7 @@ export function SupportRequests() {
           page={page}
           search={search}
           onSubmitRequest={() => setIsModalOpen(true)}
+          onCaseClick={setSelectedCase}
           onSearchChange={(value: string) => {
             setSearch(value);
             setPage(1);
@@ -60,6 +67,11 @@ export function SupportRequests() {
         <SubmitRequestModal
           isOpen={isModalOpen}
           onClose={() => setIsModalOpen(false)}
+        />
+        <SupportRequestSidebar
+          isOpen={Boolean(selectedCase)}
+          supportCase={selectedCase}
+          onClose={() => setSelectedCase(null)}
         />
     </div>
   );

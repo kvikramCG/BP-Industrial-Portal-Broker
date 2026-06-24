@@ -164,8 +164,8 @@
   align-items: center;
   gap: 6px;
   font-family: "inter";
-  font-size: 12px;
-  color: #666666;
+  font-size: 14px;
+  color: #6D6E71;
 }
 
 .selectControl {
@@ -177,12 +177,26 @@
   font-size: 12px;
 }
 
+.searchWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.searchIcon {
+  position: absolute;
+  right: 8px;
+  color: #aaaaaa;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
 .searchInput {
   width: 268px;
   height: 30px;
-  border: 1px solid #dcdcdc;
+  border: 1px solid #CCCCCC;
   border-radius: 4px;
-  padding: 0 10px;
+  padding: 0 28px 0 10px;
   font-family: "inter";
   font-size: 12px;
 }
@@ -216,6 +230,16 @@
 .table td.caseLink {
   color: #007F00;
   font-weight: 700;
+}
+
+.caseLinkButton {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  padding: 0;
+  cursor: pointer;
 }
 
 .table td {
@@ -292,29 +316,33 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 14px 0 4px;
+  gap: 2px;
+  padding: 12px 0 6px;
+  border-top: 1px solid #e6e6e6;
 }
 
 .pageButton {
   border: 0;
   background: transparent;
   font-family: "inter";
-  font-size: 14px;
+  font-size: 13px;
   color: #444444;
   cursor: pointer;
-  padding: 4px 8px;
+  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .pageNumber {
   border: 0;
   background: transparent;
   font-family: "inter";
-  font-size: 14px;
+  font-size: 13px;
   color: #444444;
   cursor: pointer;
-  width: 26px;
-  height: 26px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
@@ -323,9 +351,11 @@
 
 .pageDots {
   font-family: "inter";
-  font-size: 12px;
+  font-size: 13px;
   color: #888888;
-  padding: 0 2px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
 }
 
 .pageNumberActive {
