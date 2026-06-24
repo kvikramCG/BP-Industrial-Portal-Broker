@@ -1,0 +1,197 @@
+.container {
+  padding: 17px 24px;
+  width: 100%;
+  max-width: 520px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  gap: 12px;
+}
+
+.title {
+  margin: 0;
+  font-family: "inter";
+  font-size: 24px;
+  font-weight: 700;
+  color: #252525;
+}
+
+.closeButton {
+  border: 0;
+  background: transparent;
+  font-size: 24px;
+  color: #666666;
+  cursor: pointer;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.closeButton:hover {
+  color: #333333;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-family: "inter";
+  font-size: 13px;
+  font-weight: 500;
+  color: #333333;
+  margin: 0;
+}
+
+.required {
+  color: #cc3300;
+}
+
+.select,
+.input {
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-family: "inter";
+  font-size: 12px;
+  color: #333333;
+  background: #ffffff;
+}
+
+.select:focus,
+.input:focus {
+  outline: none;
+  border-color: #007f00;
+  box-shadow: 0 0 0 2px rgba(0, 127, 0, 0.1);
+}
+
+.select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23333' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  padding-right: 28px;
+}
+
+.textarea {
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  padding: 8px 12px;
+  font-family: "inter";
+  font-size: 12px;
+  color: #333333;
+  background: #ffffff;
+  resize: vertical;
+}
+
+.textarea:focus {
+  outline: none;
+  border-color: #007f00;
+  box-shadow: 0 0 0 2px rgba(0, 127, 0, 0.1);
+}
+
+.priorityGroup {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.radioLabel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-family: "inter";
+  font-size: 12px;
+  color: #333333;
+}
+
+.radio {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  accent-color: #007f00;
+}
+
+.radioText {
+  cursor: pointer;
+}
+
+.buttonGroup {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+.cancelButton {
+  border: 2px solid #007f00;
+  background: transparent;
+  color: #007f00;
+  border-radius: 999px;
+  padding: 10px 28px;
+  font-family: "inter";
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cancelButton:hover {
+  background: rgba(0, 127, 0, 0.05);
+}
+
+.submitButton {
+  border: 0;
+  background: #007f00;
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 10px 28px;
+  font-family: "inter";
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.submitButton:hover {
+  background: #006600;
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 16px;
+    max-width: 100%;
+  }
+
+  .title {
+    font-size: 20px;
+  }
+
+  .priorityGroup {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .buttonGroup {
+    flex-direction: column-reverse;
+  }
+
+  .cancelButton,
+  .submitButton {
+    width: 100%;
+  }
+}

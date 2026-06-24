@@ -1,55 +1,66 @@
 "use client";
 
-import { QuickHelpSection } from "./quick-help";
-import { FAQSection } from "./faq";
-import { useState, useEffect } from "react";
-import SkeletonCard from "../ui/skeleton-card";
-import { SupportCaseSection } from "./support-case";
-import styles from "../../../styles/support.module.css";
+import { useMemo, useState } from "react";
+import styles from "../../../styles/support-requests.module.css";
+import { HeaderBanner } from "./header-banner";
+import { SummaryCards } from "./summary-cards";
+import { SupportRequestsTable, supportRequests } from "./requests-table";
+import { SubmitRequestModal } from "./submit-request-modal";
 
-export function Support() {
-  const [loading, setLoading] = useState(true);
+export function SupportRequests() {
+  const [search, setSearch] = useState("");
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [page, setPage] = useState(1);
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
-  useEffect(() => {
-    setTimeout(() => setLoading(false), 1000);
-  }, []);
+  const filteredRows = useMemo(() => {
+    const searchValue = search.toLowerCase().trim();
 
-  if (loading) {
-    return (
-      <>
-        <div className={styles.supportContainer}>
-          <SkeletonCard />
-        </div>
-        {/* <div className={styles.card}>
-          <SkeletonCard />
-        </div> */}
-        <div className={styles.quickHelp}>
-          <SkeletonCard />
-        </div>
-        {/* <div className={styles.helpSection}>
-          <SkeletonCard />
-        </div> */}
-        {/* <div className={styles.contentGrid}>
-          <SkeletonCard />
-        </div> */}
-      </>
-    );
-  }
+    if (!searchValue) {
+      return supportRequests;
+    }
+
+    return supportRequests.filter((row: typeof supportRequests[0]) => {
+      return [
+        row.caseNumber,
+        row.createdOn,
+        row.meter,
+        row.requestType,
+        row.priority,
+        row.subject,
+        row.comments,
+        row.status,
+      ]
+        .join(" ")
+        .toLowerCase()
+        .includes(searchValue);
+    });
+  }, [search]);
 
   return (
-    <div className={styles.supportContainer}>
-      <div className={styles.header}>
-        <h1 className={styles.title}>Support Center</h1>
-        <p className={styles.subtitle}>How can we help you today?</p>
-      </div>
-      <div className={styles.quickHelp}>
-        <QuickHelpSection />
-      </div>
-
-      <div className={styles.contentGrid}>
-        <FAQSection />
-        <SupportCaseSection />
-      </div>
+    <div className={styles.supportRequestsPage}>
+        <HeaderBanner />
+        <SummaryCards />
+        <SupportRequestsTable
+          rows={filteredRows}
+          rowsPerPage={rowsPerPage}
+          page={page}
+          search={search}
+          onSubmitRequest={() => setIsModalOpen(true)}
+          onSearchChange={(value: string) => {
+            setSearch(value);
+            setPage(1);
+          }}
+          onRowsPerPageChange={(value: number) => {
+            setRowsPerPage(value);
+            setPage(1);
+          }}
+          onPageChange={setPage}
+        />
+        <SubmitRequestModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+        />
     </div>
   );
 }
