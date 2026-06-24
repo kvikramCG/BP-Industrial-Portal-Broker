@@ -1,65 +1,152 @@
 "use client";
 
-import CurrentBalanceCard from "./current-balance";
-import PaymentHistoryTable from "./payment-history";
-import InvoiceHistoryTable from "./invoice-history";
-import BillActions from "./bill-action";
-// import styles from " ../../../styles/bills-payments.module.css";
 import styles from "../../../styles/bills-payments.module.css";
-import { useState, useEffect } from "react";
-import SkeletonCard from "../ui/skeleton-card";
-import { Button } from "../ui/button";
-
-// import {Card, CardHeader, CardTitle, CardContent} from "../ui/card";
+import {
+  invoiceHistoryRows,
+  outstandingInvoices,
+  paymentHistoryRows,
+  summaryMetrics,
+} from "./data";
+import TableSection from "./table-section";
+import { InvoiceHistoryRow, OutstandingInvoice, PaymentHistoryRow } from "./types";
 
 export default function BillsAndPayments() {
-  const [loading, setLoading] = useState(true);
-  const [historyType, setHistoryType] = useState<"invoices" | "payments">("invoices");
+  const outstandingColumns = [
+    {
+      key: "invoiceId",
+      header: "INVOICE ID",
+      render: (row: OutstandingInvoice) => row.invoiceId,
+    },
+    {
+      key: "contractId",
+      header: "CONTRACT ID",
+      render: (row: OutstandingInvoice) => row.contractId,
+    },
+    {
+      key: "totalDue",
+      header: "TOTAL DUE",
+      render: (row: OutstandingInvoice) => row.totalDue,
+      align: "right" as const,
+    },
+    {
+      key: "dueDate",
+      header: "DUE DATE",
+      render: (row: OutstandingInvoice) => row.dueDate,
+    },
+  ];
 
-  useEffect(() => {
-    setTimeout(() => setLoading(false), 1000);
-  }, []);
+  const invoiceColumns = [
+    {
+      key: "invoiceId",
+      header: "INVOICE ID",
+      render: (row: InvoiceHistoryRow) => row.invoiceId,
+    },
+    {
+      key: "contractId",
+      header: "CONTRACT ID",
+      render: (row: InvoiceHistoryRow) => row.contractId,
+    },
+    {
+      key: "date",
+      header: "DATE",
+      render: (row: InvoiceHistoryRow) => row.date,
+    },
+    {
+      key: "totalDue",
+      header: "TOTAL DUE",
+      render: (row: InvoiceHistoryRow) => row.totalDue,
+      align: "right" as const,
+    },
+    {
+      key: "pastDue",
+      header: "PAST DUE",
+      render: (row: InvoiceHistoryRow) => row.pastDue,
+      align: "right" as const,
+    },
+  ];
 
-  if (loading) {
-    return (
-      <div className={styles.container}>
-        <div className={styles.content}>
-          <SkeletonCard height={120} />
-        </div>
-        <div className={styles.accountDetails}>
-          <SkeletonCard height={120} />
-        </div>
-      </div>
-    );
-  }
+  const paymentColumns = [
+    {
+      key: "paymentId",
+      header: "PAYMENT ID",
+      render: (row: PaymentHistoryRow) => row.paymentId,
+    },
+    {
+      key: "invoiceId",
+      header: "INVOICE ID",
+      render: (row: PaymentHistoryRow) => row.invoiceId,
+    },
+    {
+      key: "contractId",
+      header: "CONTRACT ID",
+      render: (row: PaymentHistoryRow) => row.contractId,
+    },
+    {
+      key: "date",
+      header: "DATE",
+      render: (row: PaymentHistoryRow) => row.date,
+    },
+    {
+      key: "type",
+      header: "TYPE",
+      render: (row: PaymentHistoryRow) => row.type,
+    },
+    {
+      key: "amount",
+      header: "AMOUNT",
+      render: (row: PaymentHistoryRow) => row.amount,
+      align: "right" as const,
+    },
+  ];
+
   return (
     <div className={styles.container}>
-      {/* Main Content */}
-      <div className={styles.content}>
-        <div className={styles.header}>
-          <div className={styles.title}>Billing & Payments</div>
-          <div className={styles.subtitle}>Manage your invoice and payment history</div>
+      <h1 className={styles.pageTitle}>Bills &amp; Payments</h1>
+
+      <section className={styles.metricsStrip}>
+        {summaryMetrics.map((metric) => (
+          <article key={metric.label} className={styles.metricCard}>
+            <p className={styles.metricLabel}>{metric.label}</p>
+            <p className={styles.metricValue}>{metric.value}</p>
+          </article>
+        ))}
+      </section>
+
+      <div className={styles.sectionsWrap}>
+        <div className={styles.sectionBlock}>
+          <TableSection
+            title="OUTSTANDING INVOICES"
+            totalEntries={outstandingInvoices.length}
+            rows={outstandingInvoices}
+            columns={outstandingColumns}
+            searchablePlaceholder="Search by invoice ID"
+            searchKeys={["invoiceId"]}
+            showPayAction
+            showStatusAction
+            showPagination={false}
+            contractSortable
+          />
         </div>
-        <div className={styles.topSection}>
-          <CurrentBalanceCard />
+
+        <div className={styles.sectionBlock}>
+          <TableSection
+            title="INVOICE HISTORY"
+            totalEntries={invoiceHistoryRows.length}
+            rows={invoiceHistoryRows}
+            columns={invoiceColumns}
+            searchablePlaceholder="Search by invoice ID"
+            searchKeys={["invoiceId"]}
+          />
         </div>
-        <div className={styles.accountDetails}>
-          <BillActions />
-        </div>
-        <div>
-          <div className={styles.card}>
-            <div className={styles.history}>History
-              <div className={styles.buttonGroup}>
-                <Button className={`${styles.invoiceButton} ${historyType === "invoices" ? styles.selected : ""}`} onClick={()=> setHistoryType("invoices")}>Invoice History</Button>
-                <Button className={`${styles.paymentButton} ${historyType === "payments" ? styles.selected : ""}`} onClick={()=> setHistoryType("payments")}>Payment History</Button>
-              </div>
-            </div>
-            <div>
-            {historyType === "invoices" ? <InvoiceHistoryTable /> : <PaymentHistoryTable />}
-            {/* <InvoiceHistoryTable /> */}
-            {/* <PaymentHistoryTable /> */}
-            </div>
-          </div>
+
+        <div className={styles.sectionBlock}>
+          <TableSection
+            title="PAYMENT HISTORY"
+            totalEntries={paymentHistoryRows.length}
+            rows={paymentHistoryRows}
+            columns={paymentColumns}
+            showAction={false}
+          />
         </div>
       </div>
     </div>
