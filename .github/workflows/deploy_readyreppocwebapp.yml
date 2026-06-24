@@ -42,11 +42,10 @@ jobs:
             exit 1
           fi
           mkdir -p readyrep/deploy-package
-          cp -R readyrep/build/standalone/. readyrep/deploy-package/
-          mkdir -p readyrep/deploy-package/readyrep/build
-          cp -R readyrep/build/static readyrep/deploy-package/readyrep/build/static
+          cp -R readyrep/build/standalone/readyrep/ readyrep/deploy-package/
+          cp -R readyrep/build/static readyrep/deploy-package/build/static
           if [ -d readyrep/public ]; then
-            cp -R readyrep/public readyrep/deploy-package/readyrep/public
+            cp -R readyrep/public readyrep/deploy-package/public
           fi
 
       - name: Upload artifact for deployment job
