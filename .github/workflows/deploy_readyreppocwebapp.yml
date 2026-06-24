@@ -33,8 +33,17 @@ jobs:
       - name: Prepare deployment package
         run: |
           rm -rf readyrep/deploy-package
-          mkdir -p readyrep/deploy-package/build
+          if [ ! -d readyrep/build/standalone ]; then
+            echo "Missing Next.js standalone output at readyrep/build/standalone"
+            exit 1
+          fi
+          if [ ! -d readyrep/build/static ]; then
+            echo "Missing Next.js static assets at readyrep/build/static"
+            exit 1
+          fi
+          mkdir -p readyrep/deploy-package
           cp -R readyrep/build/standalone/. readyrep/deploy-package/
+          mkdir -p readyrep/deploy-package/build
           cp -R readyrep/build/static readyrep/deploy-package/build/static
           if [ -d readyrep/public ]; then
             cp -R readyrep/public readyrep/deploy-package/public
