@@ -2,6 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader } from "../ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import { Input } from "../ui/input";
 import { UsageChart } from "./usage-charts";
 import { UsageTable } from "./usage-table";
 import { UsageStats } from "./usage-stats";
@@ -100,6 +108,28 @@ export default function UsageTab() {
   const [loading, setLoading] = useState(true);
   const [searchValue, setSearchValue] = useState("");
   const [filters, setFilters] = useState(defaultFilters);
+  const [contractId, setContractId] = useState("2453");
+  const [contractSearchTerm, setContractSearchTerm] = useState("");
+
+  // Mock contract IDs for navigation
+  const contractIds = ["2450", "2451", "2452", "2453", "2454", "2455"];
+  const currentContractIndex = contractIds.indexOf(contractId);
+
+  const handlePreviousContract = () => {
+    if (currentContractIndex > 0) {
+      setContractId(contractIds[currentContractIndex - 1]);
+    }
+  };
+
+  const handleNextContract = () => {
+    if (currentContractIndex < contractIds.length - 1) {
+      setContractId(contractIds[currentContractIndex + 1]);
+    }
+  };
+
+  const filteredContractIds = contractIds.filter((id) =>
+    id.includes(contractSearchTerm.toLowerCase())
+  );
 
   const getUsage = useCallback(async () => {
     setLoading(true);
@@ -166,28 +196,28 @@ export default function UsageTab() {
         title: "Total Usage",
         value: (totalUsage || records.reduce((sum, record) => sum + record.usage, 0)).toFixed(0),
         unit: "MWh",
-        subtitle: "",
+        subtitle: "12% + vs last month",
         icon: "/Images/TotalUsage.svg",
       },
       {
         title: "Peak Demand",
         value: (peakUsage || 1.2).toFixed(1),
-        unit: "MW",
-        subtitle: "",
+        unit: "kW",
+        subtitle: "May 8, 2026",
         icon: "/Images/PeakDemand.svg",
       },
       {
         title: "Current Month Usage",
         value: records.reduce((sum, record) => sum + record.usage, 0).toFixed(1),
         unit: "MWh",
-        subtitle: "",
+        subtitle: "92 MWh contracted",
         icon: "/Images/CurrentMonthUsage.svg",
       },
       {
         title: "Usage Variance",
         value: (totalUsage > 0 ? Math.max(0, ((peakUsage - average) / Math.max(peakUsage, 1)) * 100) : 12.4).toFixed(1),
         unit: "%",
-        subtitle: "",
+        subtitle: "148 MWh vs 2025",
         icon: "/Images/UsageVariance.svg",
       },
     ],
@@ -218,10 +248,83 @@ export default function UsageTab() {
 
   return (
     <div className={styles.usagePage}>
+      {/* Page Title */}
+      <h1 className={styles.usagePageTitle}>Usage</h1>
+
+      {/* Contract ID Section */}
+      <div className={styles.contractIdSection}>
+        <div className={styles.contractIdBlock}>
+          <label className={styles.contractLabel}>Contract ID</label>
+          <div className={styles.contractDropdown}>
+            <Select value={contractId} onValueChange={setContractId}>
+              <SelectTrigger className={styles.selectTrigger}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className={styles.selectContent}>
+                <div className={styles.selectSearchWrap}>
+                  <Input
+                    type="text"
+                    placeholder="Search here..."
+                    value={contractSearchTerm}
+                    onChange={(e) => setContractSearchTerm(e.target.value)}
+                    className={styles.selectSearchInput}
+                    onKeyDown={(e) => e.stopPropagation()}
+                  />
+                  <span className={styles.selectSearchIcon}>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                  </span>
+                </div>
+                {filteredContractIds.map((id) => (
+                  <SelectItem key={id} value={id}>
+                    {id}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div className={styles.navigationButtons}>
+          <button
+            onClick={handlePreviousContract}
+            disabled={currentContractIndex === 0}
+            className={styles.navButton}
+            aria-label="Previous contract"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+            Previous
+          </button>
+          <button
+            onClick={handleNextContract}
+            disabled={currentContractIndex === contractIds.length - 1}
+            className={styles.navButton}
+            aria-label="Next contract"
+          >
+            Next
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
       <section className={styles.sectionBlock}>
         <div className={styles.sectionTitleRow}>
           <div>
-            <p className={styles.pageTitle}>Usage</p>
             <p className={styles.sectionEyebrow}>Usage Summary</p>
           </div>
         </div>

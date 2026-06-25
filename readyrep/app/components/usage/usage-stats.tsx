@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Card, CardContent } from "../ui/card";
 import styles from "../../../styles/usage.module.css";
 
@@ -17,6 +18,8 @@ interface UsageStatsProps {
 }
 
 export function UsageStats({ loading, metrics }: UsageStatsProps) {
+  const [hoveredCard, setHoveredCard] = useState<string | null>(null);
+
   if (loading) {
     return (
       <div className={styles.statsGrid}>
@@ -36,8 +39,22 @@ export function UsageStats({ loading, metrics }: UsageStatsProps) {
   return (
     <div className={styles.statsGrid}>
       {metrics.map((metric) => (
-        <Card key={metric.title} className={styles.metricCard}>
+        <Card
+          key={metric.title}
+          className={`${styles.metricCard} ${hoveredCard === metric.title ? styles.metricCardHovered : ""}`}
+          onMouseEnter={() => setHoveredCard(metric.title)}
+          onMouseLeave={() => setHoveredCard(null)}
+        >
           <CardContent className={styles.metricCardContent}>
+            {hoveredCard === metric.title && (
+              <div className={styles.metricInfoIcon}>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="12" y1="16" x2="12" y2="12" />
+                  <line x1="12" y1="8" x2="12.01" y2="8" />
+                </svg>
+              </div>
+            )}
             <div className={styles.metricLead}>
               <span className={styles.metricIconWrap}>
                 <img
@@ -53,7 +70,17 @@ export function UsageStats({ loading, metrics }: UsageStatsProps) {
                   <span className={styles.metricUnit}>{metric.unit}</span>
                 </div>
                 {metric.subtitle ? (
-                  <p className={styles.metricSubtitle}>{metric.subtitle}</p>
+                  <p
+                    className={`${styles.metricSubtitle} ${
+                      metric.title === "Total Usage"
+                        ? styles.metricSubtitleGreen
+                        : metric.title === "Usage Variance"
+                        ? styles.metricSubtitleRed
+                        : styles.metricSubtitleGray
+                    }`}
+                  >
+                    {metric.subtitle}
+                  </p>
                 ) : null}
               </div>
             </div>
