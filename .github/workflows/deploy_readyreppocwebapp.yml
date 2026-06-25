@@ -26,22 +26,23 @@ jobs:
 
       - name: Debug — pre-deploy checks
         run: |
-          echo "=== Node & npm ==="
-          node --version
-          npm --version
+          echo "=== GITHUB_WORKSPACE ==="
+          echo "$GITHUB_WORKSPACE"
+
+          echo "=== Workspace root contents ==="
+          ls -la "$GITHUB_WORKSPACE"
+
+          echo "=== readyrep directory ==="
+          ls -la "$GITHUB_WORKSPACE/readyrep" || echo "readyrep NOT found in GITHUB_WORKSPACE"
 
           echo "=== Token check ==="
           if [ -n "$SWA_TOKEN" ]; then
             echo "Token is SET — length: ${#SWA_TOKEN} chars"
+            echo "Token first 6 chars: ${SWA_TOKEN:0:6}"
+            echo "Token last 4 chars: ${SWA_TOKEN: -4}"
           else
-            echo "ERROR: Token is EMPTY — secret is not reaching the runner"
+            echo "ERROR: Token is EMPTY"
           fi
-
-          echo "=== App directory ==="
-          ls -la /github/workspace/readyrep || echo "readyrep folder NOT found"
-
-          echo "=== next.config check ==="
-          cat /github/workspace/readyrep/next.config.ts || echo "next.config.ts not found"
         env:
           SWA_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_MY_APP }}
 
