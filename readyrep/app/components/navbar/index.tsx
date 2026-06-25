@@ -75,27 +75,27 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  useEffect(() => {
-    const userId = sessionStorage.getItem("userId");
-    const activeTab = sessionStorage.getItem("tab");
+  // useEffect(() => {
+  //   const userId = sessionStorage.getItem("userId");
+  //   const activeTab = sessionStorage.getItem("tab");
 
-    if (!activeTab) {
-      sessionStorage.setItem("tab", "overview");
-    }
+  //   if (!activeTab) {
+  //     sessionStorage.setItem("tab", "overview");
+  //   }
 
-    const storedName = sessionStorage.getItem("userName") || sessionStorage.getItem("name");
-    const storedEmail = sessionStorage.getItem("email") || sessionStorage.getItem("userEmail");
+  //   const storedName = sessionStorage.getItem("userName") || sessionStorage.getItem("name");
+  //   const storedEmail = sessionStorage.getItem("email") || sessionStorage.getItem("userEmail");
 
-    if (storedName) {
-      setProfileName(storedName);
-    }
+  //   if (storedName) {
+  //     setProfileName(storedName);
+  //   }
 
-    if (storedEmail) {
-      setProfileEmail(storedEmail);
-    }
+  //   if (storedEmail) {
+  //     setProfileEmail(storedEmail);
+  //   }
 
-    setIsLoggedIn(Boolean(userId));
-  }, []);
+  //   setIsLoggedIn(Boolean(userId));
+  // }, []);
 
   useEffect(() => {
     const closeOnOutsideClick = (event: MouseEvent) => {
@@ -115,7 +115,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
     };
   }, [isProfileOpen, isNotificationsOpen]);
 
-  const currentTab = searchParams.get("tab") || sessionStorage.getItem("tab") || "overview";
+  const currentTab = searchParams.get("tab") || /* sessionStorage.getItem("tab") */ "overview";
 
   const activeLabel = useMemo(() => {
     if (pathname === "/" || pathname === "/home") {
@@ -136,8 +136,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
 
   const handleNavClick = (item: NavItem) => {
     if (item.tab) {
-      sessionStorage.setItem("tab", item.tab);
-      sessionStorage.setItem("tablist", "false");
+      // sessionStorage.setItem("tab", item.tab);
+      // sessionStorage.setItem("tablist", "false");
       onTabCallback?.("false");
     }
 
@@ -152,7 +152,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
   };
 
   const handleHelpClick = () => {
-    window.location.href = "/support-requests";
+    window.location.href = "/faq";
   };
 
   const handleAccountClick = () => {
@@ -161,15 +161,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
   };
 
   const handleUserInformationClick = () => {
-    sessionStorage.setItem("tab", "profile");
+    // sessionStorage.setItem("tab", "profile");
     setIsProfileOpen(false);
-    window.location.href = "/account-management";
+    window.location.href = "/user-information";
   };
 
   const handleLogoutClick = () => {
-    sessionStorage.removeItem("userId");
-    sessionStorage.removeItem("tab");
-    sessionStorage.removeItem("tablist");
+    // sessionStorage.removeItem("userId");
+    // sessionStorage.removeItem("tab");
+    // sessionStorage.removeItem("tablist");
     setIsLoggedIn(false);
     setIsProfileOpen(false);
     window.location.href = "/auth/login";
@@ -207,6 +207,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
         </nav>
 
         <div className={styles.actions}>
+          <button
+            type="button"
+            className={styles.iconButton}
+            onClick={handleHelpClick}
+            aria-label="Open support requests"
+          >
+            <CircleHelp className={styles.icon} strokeWidth={2} />
+          </button>
           <div className={styles.notificationContainer}>
             <button
               type="button"
@@ -259,14 +267,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
               </div>
             )}
           </div>
-          <button
-            type="button"
-            className={styles.iconButton}
-            onClick={handleHelpClick}
-            aria-label="Open support requests"
-          >
-            <CircleHelp className={styles.icon} strokeWidth={2} />
-          </button>
           <div className={styles.profileContainer}>
             <button
               type="button"

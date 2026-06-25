@@ -5,11 +5,53 @@
 }
 
 .greeting {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
   font-family: var(--font-inter), sans-serif;
-  font-size: 24px;
-  font-weight: 700;
-  color: #1f2521;
-  margin-bottom: 24px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #6a6a6a;
+  margin-bottom: 12px;
+}
+
+.greetingLeft,
+.greetingRight {
+  align-items: center;
+  display: inline-flex;
+  gap: 8px;
+}
+
+.greetingIcon {
+  color: #666666;
+  height: 12px;
+  width: 12px;
+  flex-shrink: 0;
+}
+
+.greetingText {
+  color: #666666;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.timezoneIcon {
+  color: #666666;
+  height: 12px;
+  width: 12px;
+  flex-shrink: 0;
+}
+
+.timezoneText {
+  color: #666666;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .imageContainer {
@@ -17,6 +59,55 @@
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.heroBox {
+  background: #007F00;
+  border-radius: 12px;
+  padding: 16px 20px;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.heroBox::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 231px;
+  height: 112px;
+  background: url("/Images/home/bp-logo-pattern.svg") no-repeat right bottom;
+  background-size: contain;
+  pointer-events: none;
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #ffffff;
+  max-width: calc(100% - 245px);
+  position: relative;
+  z-index: 1;
+}
+
+.heroSubtitle {
+  margin: 4px 0 0;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: #ffffff;
+  max-width: calc(100% - 245px);
+  position: relative;
+  z-index: 1;
 }
 
 .contentImage {
@@ -191,7 +282,7 @@
 
 .footer {
   background-color: #252530;
-  padding: 10px 0 12px;
+  padding: 20px 0 24px;
 }
 
 .footerInner {
@@ -203,28 +294,31 @@
 .footerTopRow {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: 4px;
+  justify-content: flex-start;
+  gap: 14px;
+  margin-bottom: 10px;
 }
 
 .footerLogo {
-  width: 28px;
-  height: 28px;
+  width: 62px;
+  height: 62px;
+  flex-shrink: 0;
 }
 
 .footerCopyright {
   margin: 0;
   color: #d2d2d8;
   font-family: var(--font-inter), sans-serif;
-  font-size: 10px;
-  line-height: 1.25;
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 .footerLinksRow {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-left: 38px;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-left: 66px;
 }
 
 .footerLink {
@@ -232,13 +326,13 @@
   text-decoration: underline;
   text-underline-offset: 2px;
   font-family: var(--font-inter), sans-serif;
-  font-size: 10px;
-  line-height: 1.2;
+  font-size: 14px;
+  line-height: 1.35;
 }
 
 .footerDivider {
   color: #d2d2d8;
-  font-size: 10px;
+  font-size: 14px;
   line-height: 1;
 }
 
@@ -250,6 +344,28 @@
 
 
 @media (max-width: 1023px) {
+  .heroBox {
+    padding: 14px 16px;
+    min-height: 80px;
+    border-radius: 10px;
+  }
+
+  .heroBox::after {
+    width: 170px;
+    height: 82px;
+  }
+
+  .heroTitle {
+    font-size: 16px;
+    max-width: calc(100% - 180px);
+  }
+
+  .heroSubtitle {
+    margin-top: 4px;
+    font-size: 11px;
+    max-width: calc(100% - 180px);
+  }
+
   .welcomeSection {
     padding: 20px;
     min-height: 180px;
@@ -307,12 +423,68 @@
   }
 
   .footerTopRow {
-    align-items: flex-start;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    margin-bottom: 8px;
   }
 
   .footerLinksRow {
-    margin-left: 38px;
-    margin-top: 2px;
+    justify-content: flex-start;
+    gap: 8px;
+    margin-left: 62px;
+  }
+}
+
+@media (max-width: 600px) {
+  .greeting {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .greetingLeft,
+  .greetingRight {
+    gap: 6px;
+  }
+
+  .heroBox {
+    padding: 12px 14px;
+    min-height: 95px;
+    border-radius: 8px;
+  }
+
+  .heroBox::after {
+    width: 126px;
+    height: 61px;
+  }
+
+  .heroTitle {
+    font-size: 18px;
+    line-height: 1.25;
+    max-width: calc(100% - 130px);
+  }
+
+  .heroSubtitle {
+    margin-top: 3px;
+    font-size: 12px;
+    line-height: 1.3;
+    max-width: calc(100% - 130px);
+  }
+
+  .footerLogo {
+    width: 56px;
+    height: 56px;
+  }
+
+  .footerCopyright,
+  .footerLink,
+  .footerDivider {
+    font-size: 13px;
+  }
+
+  .footerLinksRow {
+    margin-left: 0;
     flex-wrap: wrap;
   }
 }

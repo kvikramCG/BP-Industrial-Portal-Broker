@@ -20,7 +20,6 @@ import {
 
 // import { Info } from "lucide-react";
 import styles from "../../../styles/login.module.css";
-import { Navbar } from "@/app/components/navbar";
 import { login } from "@/utils/api-url";
 import { getAsync } from "@/utils/api-request";
 
@@ -118,13 +117,8 @@ export default function LoginPage() {
     }
   };
 
-  const handleTabCallback = (callbackData: string)=>{
-  }
-
   return (
-    <>
-      <Navbar onTabCallback={handleTabCallback}/>
-      <div className={styles.container}
+    <div className={styles.container}
         style={{
                     backgroundImage: "url('/Images/login_background.png')",
                     backgroundSize: "cover",
@@ -194,6 +188,6 @@ export default function LoginPage() {
           </CardContent>
         </Card>
       </div>
-    </>
+    </div>
   );
 }

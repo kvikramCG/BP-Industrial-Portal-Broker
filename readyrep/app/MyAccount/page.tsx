@@ -7,7 +7,6 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@radix-ui/react-tabs";
 import { OverviewTab } from "../components/overview";
 import styles from "../../styles/account.module.css";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Navbar } from "../components/navbar";
 import { UsageTab } from "../components/usage";
 import RebatesAndProgramsPage from "../components/rebates-and-programs";
 import AccountServices from "../components/account-service";
@@ -159,8 +158,6 @@ function MyAccountContent() {
 
   return (
     <>
-      <Navbar onTabCallback={handleTabCallback} />
-
       <div className={styles.container}
         style={{
                     backgroundImage: "url('/Images/login_background.png')",

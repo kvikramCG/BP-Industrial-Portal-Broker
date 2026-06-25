@@ -1,7 +1,7 @@
 .container {
   background: #ffffff;
   border-bottom: 1px solid #e7ebdf;
-  box-shadow: 0 1px 0 rgba(13, 30, 12, 0.04);
+  box-shadow: 0 2px 8px rgba(13, 30, 12, 0.08);
   padding: 0 24px;
   position: relative;
   z-index: 30;
@@ -139,7 +139,7 @@
   position: fixed;
   right: 0;
   top: 56px;
-  width: 320px;
+  width: 340px;
   z-index: 40;
 }
 
@@ -148,13 +148,13 @@
   border-bottom: 1px solid #e5e5e5;
   display: flex;
   justify-content: space-between;
-  padding: 16px 20px;
+  padding: 10px 16px;
 }
 
 .notificationTitle {
   color: #202233;
   font-family: var(--font-inter), sans-serif;
-  font-size: 20px;
+  font-size: 17px;
   font-weight: 700;
   margin: 0;
 }
@@ -166,15 +166,15 @@
   color: #666666;
   cursor: pointer;
   display: flex;
-  height: 32px;
+  height: 28px;
   justify-content: center;
   padding: 0;
-  width: 32px;
+  width: 28px;
 }
 
 .closeIcon {
-  height: 24px;
-  width: 24px;
+  height: 20px;
+  width: 20px;
 }
 
 .notificationList {
@@ -189,7 +189,7 @@
   border-bottom: 1px solid #f0f0f0;
   display: flex;
   gap: 12px;
-  padding: 14px 16px;
+  padding: 12px 14px;
 }
 
 .notificationItem:last-child {
@@ -227,7 +227,7 @@
 .notificationItemTitle {
   color: #202233;
   font-family: var(--font-inter), sans-serif;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
   margin: 0;
 }
@@ -235,7 +235,7 @@
 .notificationMeter {
   color: #999999;
   font-family: var(--font-inter), sans-serif;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 400;
   white-space: nowrap;
 }
@@ -243,7 +243,7 @@
 .notificationMessage {
   color: #666666;
   font-family: var(--font-inter), sans-serif;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 1.35;
   margin: 0 0 6px;
@@ -259,14 +259,14 @@
 .notificationTime {
   color: #999999;
   font-family: var(--font-inter), sans-serif;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 400;
 }
 
 .notificationLink {
   color: #007F00;
   font-family: var(--font-inter), sans-serif;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 1.5px;
@@ -375,7 +375,7 @@
   }
 
   .notificationDropdown {
-    width: 280px;
+    width: 300px;
     right: 0;
     top: 56px;
     height: calc(100vh - 56px);
@@ -440,7 +440,7 @@
   .notificationDropdown {
     right: 0;
     top: 52px;
-    width: 260px;
+    width: 280px;
     height: calc(100vh - 52px);
   }
 
