@@ -24,6 +24,27 @@ jobs:
         with:
           submodules: true
 
+      - name: Debug — pre-deploy checks
+        run: |
+          echo "=== Node & npm ==="
+          node --version
+          npm --version
+
+          echo "=== Token check ==="
+          if [ -n "$SWA_TOKEN" ]; then
+            echo "Token is SET — length: ${#SWA_TOKEN} chars"
+          else
+            echo "ERROR: Token is EMPTY — secret is not reaching the runner"
+          fi
+
+          echo "=== App directory ==="
+          ls -la /github/workspace/readyrep || echo "readyrep folder NOT found"
+
+          echo "=== next.config check ==="
+          cat /github/workspace/readyrep/next.config.ts || echo "next.config.ts not found"
+        env:
+          SWA_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_MY_APP }}
+
       - name: Build And Deploy
         id: builddeploy
         uses: Azure/static-web-apps-deploy@v1
@@ -50,5 +71,5 @@ jobs:
         id: closepullrequest
         uses: Azure/static-web-apps-deploy@v1
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_MY_APP }}
           action: "close"
