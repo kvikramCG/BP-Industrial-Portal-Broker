@@ -1,10 +1,12 @@
 .container {
   width: 100%;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   gap: 22px;
   padding-left: 32px;
   padding-right: 32px;
+  background: #f8f8f8;
   color: #2f2f33;
 }
 
@@ -71,7 +73,9 @@
 .tableSection {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 22px;
+  padding-top: 6px;
+  padding-bottom: 2px;
 }
 
 .sectionTitle {
@@ -171,26 +175,36 @@
 }
 
 .dataTable {
-  width: 100%;
+  width: 1216px;
+  max-width: 100%;
   border-collapse: collapse;
   min-width: 0;
-  table-layout: fixed;
+  table-layout: fixed !important;
+}
+
+.equalCol {
+  width: 173.71429443359375px;
+}
+
+.equalRowHeightTable th,
+.equalRowHeightTable td {
+  height: 36px;
 }
 
 .dataTable th,
 .dataTable td {
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid #e0e0e0 !important;
   vertical-align: middle;
-  text-align: left;
-  padding: 10px;
+  text-align: left !important;
+  padding: 0 16px !important;
   font-family: "Roboto", sans-serif;
   color: #3c3c42;
 }
 
 .dataTable th {
-  width: 66px;
-  height: 15px;
-  background: #c4c4c4;
+  width: auto;
+  height: 36px !important;
+  background: #c4c4c4 !important;
   color: #252530;
   font-weight: 500;
   font-style: normal;
@@ -200,12 +214,12 @@
   vertical-align: middle;
   text-transform: uppercase;
   opacity: 1;
-  border-bottom: 1px solid #bbbbbb;
+  border-bottom: 1px solid #bbbbbb !important;
 }
 
 .dataTable td {
-  width: 47px;
-  height: 16px;
+  width: auto;
+  height: 36px !important;
   font-weight: 400;
   font-style: normal;
   font-size: 14px;
@@ -214,11 +228,11 @@
 }
 
 .dataTable tr:nth-child(even) {
-  background: #ffffff;
+  background: #f2f2f2 !important;
 }
 
 .dataTable tr:nth-child(odd) {
-  background: #ececec;
+  background: #ffffff !important;
 }
 
 .rightAlign {
@@ -229,6 +243,44 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+}
+
+.invoiceIdCol,
+.paymentIdCol {
+  width: 170px !important;
+}
+
+.contractIdCol {
+  width: 170px !important;
+}
+
+.dateCol,
+.dueDateCol {
+  width: 170px !important;
+}
+
+.totalDueCol,
+.pastDueCol,
+.amountCol {
+  width: 180px !important;
+}
+
+.statusCol {
+  width: 140px !important;
+}
+
+.actionCol {
+  width: 120px !important;
+  text-align: center !important;
+}
+
+.payCol {
+  width: 120px !important;
+  text-align: center !important;
+}
+
+.typeCol {
+  width: 130px !important;
 }
 
 .statusDue,
@@ -253,7 +305,16 @@
 .actionIcons {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
+}
+
+.invoiceHistoryTable .rightAlign {
+  text-align: right !important;
+}
+
+.invoiceHistoryTable .actionCol {
+  text-align: center !important;
 }
 
 .iconBtn {
@@ -267,21 +328,90 @@
   cursor: pointer;
 }
 
+.eyeIcon {
+  width: 20px;
+  height: 12px;
+  opacity: 1;
+  display: block;
+}
+
 .iconBtn:hover {
   transform: none;
 }
 
+.downloadTooltipWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.downloadTooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 1px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 30;
+}
+
+.downloadTooltipLabel {
+  min-width: 72px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  background: #535557;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Roboto", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+  font-size: 12px;
+  line-height: 100%;
+  letter-spacing: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.downloadTooltipArrow {
+  width: 8px;
+  height: 8px;
+  margin-top: -5px;
+  border-radius: 2px;
+  background: #535557;
+  transform: rotate(45deg);
+}
+
+.downloadTooltipWrap:hover .downloadTooltip,
+.downloadTooltipWrap:focus-within .downloadTooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
 .payBtn {
   border: none;
-  border-radius: 999px;
-  padding: 2px 12px;
-  min-width: 54px;
+  border-radius: 20px;
+  width: 51px;
+  height: 25px;
+  padding: 4px 13px;
+  gap: 8px;
   font-family: "Inter", sans-serif;
-  font-size: 18px;
+  font-size: 14px;
   font-weight: 700;
   color: #fff;
   background: #007f00;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .pagination {
@@ -301,8 +431,13 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-family: "Inter", sans-serif;
-  font-size: 19px;
+  font-family: "Roboto", sans-serif !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  font-size: 14px !important;
+  line-height: 100% !important;
+  letter-spacing: 0 !important;
+  vertical-align: middle !important;
   cursor: pointer;
 }
 
@@ -448,5 +583,498 @@
 
   .payBtn {
     font-size: 14px;
+  }
+}
+
+/* Invoice Modal Styles */
+.invoiceModalOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.invoiceModal {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(430px, calc(100vw - 24px));
+  height: min(760px, calc(100vh - 24px));
+  max-height: calc(100vh - 24px);
+  background: #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+/* Modal Header */
+.modalHeader {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 12px;
+  gap: 10px;
+  width: 100%;
+  height: 52px;
+  background: #ffffff;
+  border-bottom: 1px solid #ebebeb;
+  flex-shrink: 0;
+}
+
+.modalHeaderTitle {
+  margin: 0;
+  width: auto;
+  height: 23px;
+  font-family: 'Roboto', sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 23px;
+  display: flex;
+  align-items: center;
+  color: #252530;
+  text-align: left;
+  justify-content: flex-start;
+}
+
+.modalCloseBtn {
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-grow: 0;
+  margin-left: auto;
+  color: #6f6f74;
+  font-family: 'Roboto', sans-serif;
+  font-size: 22px;
+  line-height: 1;
+  padding: 0;
+}
+
+/* Modal Body */
+.modalBody {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px 16px;
+  gap: 16px;
+  width: 100%;
+  height: auto;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: #ffffff;
+}
+
+/* Invoice Details Section */
+.invoiceDetailsContainer {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 0px;
+  gap: 16px;
+  width: 100%;
+  height: auto;
+}
+
+.invoiceNumberContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0px;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.invoiceLabel {
+  width: 100%;
+  height: auto;
+  font-family: 'Roboto', sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 14px;
+  display: flex;
+  align-items: center;
+  color: #252530;
+}
+
+.invoiceNumber {
+  width: 100%;
+  height: auto;
+  font-family: 'Roboto', sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 19px;
+  display: flex;
+  align-items: center;
+  color: #252530;
+}
+
+.invoiceDateContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  padding: 0px;
+  gap: 4px;
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.dateLabel {
+  width: 100%;
+  height: auto;
+  font-family: 'Roboto', sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 14px;
+  display: flex;
+  align-items: center;
+  text-align: right;
+  color: #252530;
+}
+
+.invoiceDate {
+  width: 100%;
+  height: auto;
+  font-family: 'Roboto', sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 16px;
+  display: flex;
+  align-items: center;
+  text-align: right;
+  color: #252530;
+}
+
+/* Invoice Breakdown Section */
+.invoiceBreakdownSection {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0px;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+}
+
+.breakdownHeadingContainer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 8px;
+  gap: 10px;
+  width: 100%;
+  height: 31px;
+  background: #f7f7f7;
+  flex-shrink: 0;
+}
+
+.breakdownHeading {
+  width: auto;
+  height: auto;
+  font-family: 'Roboto', sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 15px;
+  display: flex;
+  align-items: center;
+  letter-spacing: 0.01em;
+  color: #252530;
+}
+
+.breakdownDetailsContainer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0;
+  gap: 0;
+  width: 100%;
+  height: auto;
+}
+
+.breakdownItem {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 8px;
+  gap: 4px;
+  width: 100%;
+  height: auto;
+  border-bottom: 1px solid #ebebeb;
+}
+
+.breakdownItemLabel {
+  font-family: 'Roboto', sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 16px;
+  color: #666666;
+  flex: 0 1 auto;
+}
+
+.breakdownItemValue {
+  font-family: 'Roboto', sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 16px;
+  text-align: right;
+  color: #666666;
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.totalContainer {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  background: #666666;
+  margin-top: 2px;
+}
+
+.totalLabel {
+  font-family: 'Roboto', sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 16px;
+  display: flex;
+  align-items: center;
+  color: #ffffff;
+  flex: 0 0 auto;
+}
+
+.totalAmount {
+  font-family: 'Roboto', sans-serif;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 16px;
+  display: flex;
+  align-items: center;
+  text-align: right;
+  color: #ffffff;
+  flex: 0 0 auto;
+}
+
+/* Meter Charges Section */
+.meterChargesSection {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0px;
+  gap: 8px;
+  width: 100%;
+  height: auto;
+}
+
+.meterChargesHeadingContainer {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 8px;
+  gap: 10px;
+  width: 100%;
+  height: 31px;
+  background: #f7f7f7;
+  flex-shrink: 0;
+}
+
+.meterChargesHeading {
+  width: auto;
+  height: auto;
+  font-family: 'Roboto', sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 15px;
+  display: flex;
+  align-items: center;
+  letter-spacing: 0.01em;
+  color: #252530;
+}
+
+.meterTableWrap {
+  width: 100%;
+  border: 1px solid #ebebeb;
+}
+
+.meterTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.meterTable th,
+.meterTable td {
+  padding: 7px 8px;
+  border-bottom: 1px solid #ebebeb;
+  border-right: 1px solid #ebebeb;
+  font-family: 'Roboto', sans-serif;
+  font-style: normal;
+}
+
+.meterTable th:last-child,
+.meterTable td:last-child {
+  border-right: none;
+}
+
+.meterTable th {
+  background: #cccccc;
+  font-weight: 500;
+  font-size: 13px;
+  line-height: 100%;
+  text-transform: none;
+  text-align: left;
+  color: #252530;
+}
+
+.meterTable td {
+  font-weight: 400;
+  font-size: 14px;
+  line-height: 16px;
+  color: #252530;
+  background: #ffffff;
+}
+
+.meterTable tbody tr:nth-child(even) td {
+  background: #ececec;
+}
+
+.meterCellRight {
+  text-align: left;
+}
+
+.meterTotalRow td {
+  font-weight: 400;
+  background: #ffffff !important;
+}
+
+.meterTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Modal Footer */
+.modalFooter {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 12px 16px;
+  gap: 10px;
+  width: 100%;
+  height: 63px;
+  min-height: 63px;
+  background: #ffffff;
+  border-top: 1px solid #ebebeb;
+  flex-shrink: 0;
+}
+
+.buttonStack {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 0px;
+  gap: 12px;
+  width: 280px;
+  height: 39px;
+}
+
+.buttonClose {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 24px;
+  gap: 10px;
+  width: 89px;
+  height: 39px;
+  background: #ffffff;
+  border: 1px solid #007f00;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: 'Roboto', sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 19px;
+  display: flex;
+  align-items: center;
+  color: #252530;
+  transition: all 0.3s ease;
+}
+
+.buttonClose:hover {
+  background: #f0f0f0;
+}
+
+.buttonDownload {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  padding: 10px 24px;
+  gap: 8px;
+  width: 175px;
+  height: 39px;
+  background: #007f00;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: 'Roboto', sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 16px;
+  line-height: 19px;
+  display: flex;
+  align-items: center;
+  color: #ffffff;
+  transition: all 0.3s ease;
+}
+
+.buttonDownload:hover {
+  background: #006000;
+}
+
+@media (max-width: 640px) {
+  .invoiceModal {
+    width: calc(100vw - 16px);
+    height: calc(100vh - 16px);
+    max-height: calc(100vh - 16px);
+  }
+
+  .buttonStack {
+    width: 100%;
+    justify-content: flex-end;
   }
 }

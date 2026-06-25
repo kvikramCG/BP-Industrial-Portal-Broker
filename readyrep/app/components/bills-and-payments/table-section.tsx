@@ -1,15 +1,42 @@
 "use client";
 
 import { ChangeEvent, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Download, Eye, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Search } from "lucide-react";
 import styles from "../../../styles/bills-payments.module.css";
 import { TableColumn } from "./types";
+
+function BillingEyeIcon() {
+  return (
+    <svg
+      className={styles.eyeIcon}
+      viewBox="0 0 74 43"
+      fill="none"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path
+        d="M1 21.5C8.3 8.2 19.4 1 37 1C54.6 1 65.7 8.2 73 21.5C65.7 34.8 54.6 42 37 42C19.4 42 8.3 34.8 1 21.5Z"
+        stroke="#007F00"
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle
+        cx="37"
+        cy="21.5"
+        r="12"
+        fill="#007F00"
+      />
+    </svg>
+  );
+}
 
 type TableSectionProps<T> = {
   title: string;
   totalEntries: number;
   rows: T[];
   columns: TableColumn<T>[];
+  variant?: "default" | "invoice-history";
   searchablePlaceholder?: string;
   searchKeys?: Array<keyof T>;
   showAction?: boolean;
@@ -17,15 +44,45 @@ type TableSectionProps<T> = {
   showStatusAction?: boolean;
   showPagination?: boolean;
   contractSortable?: boolean;
+  onViewDetails?: (row: T) => void;
+  onDownload?: (row: T) => void;
+  useEqualColumnLayout?: boolean;
+  useEqualRowHeight?: boolean;
 };
 
 const RECORD_OPTIONS = [10, 5, 2];
+
+function getColumnClass(key: string): string {
+  switch (key) {
+    case "invoiceId":
+      return styles.invoiceIdCol;
+    case "paymentId":
+      return styles.paymentIdCol;
+    case "contractId":
+      return styles.contractIdCol;
+    case "date":
+      return styles.dateCol;
+    case "dueDate":
+      return styles.dueDateCol;
+    case "totalDue":
+      return styles.totalDueCol;
+    case "pastDue":
+      return styles.pastDueCol;
+    case "type":
+      return styles.typeCol;
+    case "amount":
+      return styles.amountCol;
+    default:
+      return "";
+  }
+}
 
 function TableSection<T extends Record<string, string> & { status?: string }>({
   title,
   totalEntries,
   rows,
   columns,
+  variant = "default",
   searchablePlaceholder,
   searchKeys,
   showAction = true,
@@ -33,6 +90,10 @@ function TableSection<T extends Record<string, string> & { status?: string }>({
   showStatusAction,
   showPagination = true,
   contractSortable,
+  onViewDetails,
+  onDownload,
+  useEqualColumnLayout,
+  useEqualRowHeight,
 }: TableSectionProps<T>) {
   const [query, setQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -107,32 +168,51 @@ function TableSection<T extends Record<string, string> & { status?: string }>({
         </div>
 
         <div className={styles.tableContainer}>
-          <table className={styles.dataTable}>
+          <table
+            className={`${styles.dataTable} ${useEqualRowHeight ? styles.equalRowHeightTable : ""} ${variant === "invoice-history" ? styles.invoiceHistoryTable : ""}`}
+          >
+            <colgroup>
+              {columns.map((column) => (
+                <col
+                  key={`${title}-col-${column.key}`}
+                  className={`${getColumnClass(column.key)} ${useEqualColumnLayout ? styles.equalCol : ""}`}
+                />
+              ))}
+              {showStatusAction ? <col className={`${styles.statusCol} ${useEqualColumnLayout ? styles.equalCol : ""}`} /> : null}
+              {showAction ? <col className={`${styles.actionCol} ${useEqualColumnLayout ? styles.equalCol : ""}`} /> : null}
+              {showPayAction ? <col className={`${styles.payCol} ${useEqualColumnLayout ? styles.equalCol : ""}`} /> : null}
+            </colgroup>
             <thead>
               <tr>
                 {columns.map((column) => (
-                  <th key={column.key} className={column.align === "right" ? styles.rightAlign : ""}>
+                  <th
+                    key={column.key}
+                    className={`${column.align === "right" ? styles.rightAlign : ""} ${getColumnClass(column.key)}`}
+                  >
                     <span className={styles.headerText}>
                       {column.header}
                       {contractSortable && column.key === "contractId" ? " ⇵" : ""}
                     </span>
                   </th>
                 ))}
-                {showStatusAction ? <th>STATUS</th> : null}
-                {showAction ? <th>ACTION</th> : null}
-                {showPayAction ? <th>PAY</th> : null}
+                {showStatusAction ? <th className={styles.statusCol}>STATUS</th> : null}
+                {showAction ? <th className={styles.actionCol}>ACTION</th> : null}
+                {showPayAction ? <th className={styles.payCol}>PAY</th> : null}
               </tr>
             </thead>
             <tbody>
               {currentRows.map((row, index) => (
                 <tr key={`${title}-${index}`}>
                   {columns.map((column) => (
-                    <td key={column.key} className={column.align === "right" ? styles.rightAlign : ""}>
+                    <td
+                      key={column.key}
+                      className={`${column.align === "right" ? styles.rightAlign : ""} ${getColumnClass(column.key)}`}
+                    >
                       {column.render(row)}
                     </td>
                   ))}
                   {showStatusAction ? (
-                    <td>
+                    <td className={styles.statusCol}>
                       <span
                         className={
                           row.status === "OVERDUE"
@@ -145,19 +225,35 @@ function TableSection<T extends Record<string, string> & { status?: string }>({
                     </td>
                   ) : null}
                   {showAction ? (
-                    <td>
+                    <td className={styles.actionCol}>
                       <div className={styles.actionIcons}>
-                        <button className={styles.iconBtn} aria-label="View details" type="button">
-                          <Eye size={14} color="#138f2d" />
+                        <button
+                          className={styles.iconBtn}
+                          aria-label="View details"
+                          type="button"
+                          onClick={() => onViewDetails?.(row)}
+                        >
+                          <BillingEyeIcon />
                         </button>
-                        <button className={styles.iconBtn} aria-label="Download" type="button">
-                          <Download size={14} color="#138f2d" />
-                        </button>
+                        <div className={styles.downloadTooltipWrap}>
+                          <button
+                            className={styles.iconBtn}
+                            aria-label="Download"
+                            type="button"
+                            onClick={() => onDownload?.(row)}
+                          >
+                            <Download size={14} color="#138f2d" />
+                          </button>
+                          <div className={styles.downloadTooltip} role="tooltip" aria-hidden="true">
+                            <span className={styles.downloadTooltipLabel}>Download</span>
+                            <span className={styles.downloadTooltipArrow} />
+                          </div>
+                        </div>
                       </div>
                     </td>
                   ) : null}
                   {showPayAction ? (
-                    <td>
+                    <td className={styles.payCol}>
                       <button className={styles.payBtn} type="button">
                         Pay
                       </button>
