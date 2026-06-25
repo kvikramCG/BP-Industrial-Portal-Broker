@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Modal from "../ui/modal-box";
+import { CustomSelect } from "../ui/custom-select";
 import styles from "../../../styles/submit-request-modal.module.css";
 
 type Priority = "HIGH" | "MEDIUM" | "LOW";
@@ -76,37 +77,36 @@ export function SubmitRequestModal({ isOpen, onClose }: SubmitRequestModalProps)
               <label htmlFor="meter" className={styles.label}>
                 Meter <span className={styles.required}>*</span>
               </label>
-              <select
+              <CustomSelect
                 id="meter"
-                name="meter"
                 value={formData.meter}
-                onChange={handleInputChange}
-                className={styles.select}
-              >
-                <option value="00313867">00313867</option>
-                <option value="00313868">00313868</option>
-                <option value="00313869">00313869</option>
-              </select>
+                searchable
+                options={[
+                  { label: "00313867", value: "00313867" },
+                  { label: "00313868", value: "00313868" },
+                  { label: "00313869", value: "00313869" },
+                ]}
+                onChange={(val) => setFormData((prev) => ({ ...prev, meter: val }))}
+              />
             </div>
 
             <div className={styles.formGroup}>
               <label htmlFor="requestType" className={styles.label}>
                 Request type <span className={styles.required}>*</span>
               </label>
-              <select
+              <CustomSelect
                 id="requestType"
-                name="requestType"
                 value={formData.requestType}
-                onChange={handleInputChange}
-                className={styles.select}
-              >
-                <option value=""></option>
-                <option value="Billing Dispute">Billing Dispute</option>
-                <option value="Information Request">Information Request</option>
-                <option value="Payment Issue">Payment Issue</option>
-                <option value="Service Query">Service Query</option>
-                <option value="Others">Others</option>
-              </select>
+                placeholder=""
+                options={[
+                  { label: "Billing/Invoice Query", value: "Billing/Invoice Query" },
+                  { label: "Missing Invoice", value: "Missing Invoice" },
+                  { label: "Balance/Payment Inquiry", value: "Balance/Payment Inquiry" },
+                  { label: "General Inquiry", value: "General Inquiry" },
+                  { label: "Other", value: "Other" },
+                ]}
+                onChange={(val) => setFormData((prev) => ({ ...prev, requestType: val }))}
+              />
             </div>
 
             <div className={styles.formGroup}>

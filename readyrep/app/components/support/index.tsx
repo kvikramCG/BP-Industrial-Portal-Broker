@@ -11,6 +11,7 @@ import {
 } from "./requests-table";
 import { SubmitRequestModal } from "./submit-request-modal";
 import { SupportRequestSidebar } from "./support-request-sidebar";
+import { CommentModal } from "./comment-modal";
 
 export function SupportRequests() {
   const [search, setSearch] = useState("");
@@ -18,6 +19,7 @@ export function SupportRequests() {
   const [page, setPage] = useState(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedCase, setSelectedCase] = useState<SupportRequest | null>(null);
+  const [selectedComment, setSelectedComment] = useState<string | null>(null);
 
   const filteredRows = useMemo(() => {
     const searchValue = search.toLowerCase().trim();
@@ -54,6 +56,7 @@ export function SupportRequests() {
           search={search}
           onSubmitRequest={() => setIsModalOpen(true)}
           onCaseClick={setSelectedCase}
+          onCommentClick={(comment) => setSelectedComment(comment)}
           onSearchChange={(value: string) => {
             setSearch(value);
             setPage(1);
@@ -72,6 +75,11 @@ export function SupportRequests() {
           isOpen={Boolean(selectedCase)}
           supportCase={selectedCase}
           onClose={() => setSelectedCase(null)}
+        />
+        <CommentModal
+          isOpen={Boolean(selectedComment)}
+          comment={selectedComment ?? ""}
+          onClose={() => setSelectedComment(null)}
         />
     </div>
   );

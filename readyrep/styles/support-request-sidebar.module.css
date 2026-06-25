@@ -171,7 +171,7 @@
 }
 
 .messageInput {
-  width: 325px;
+  width: 350px;
   height: 66px;
   border: 1px solid #000000;
   border-radius: 4px;
@@ -180,7 +180,7 @@
   font-size: 12px;
   resize: none;
   display: block;
-  margin-left: 20px;
+  margin-left: 10px;
 }
 
 .footerDivider {

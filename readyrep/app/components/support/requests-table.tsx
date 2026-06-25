@@ -1,7 +1,6 @@
 "use client";
 
 import styles from "../../../styles/support-requests.module.css";
-import { Input } from "../ui/input";
 import { PriorityPill } from "./priority-pill";
 import type { Priority } from "./priority-pill";
 import { Search, ChevronLeft, ChevronRight } from "lucide-react";
@@ -61,6 +60,7 @@ export function SupportRequestsTable({
   onPageChange,
   onSubmitRequest,
   onCaseClick,
+  onCommentClick,
 }: {
   rows: SupportRequest[];
   rowsPerPage: number;
@@ -71,6 +71,7 @@ export function SupportRequestsTable({
   onPageChange: (value: number) => void;
   onSubmitRequest: () => void;
   onCaseClick: (supportCase: SupportRequest) => void;
+  onCommentClick: (comment: string) => void;
 }) {
   const totalPages = Math.max(1, Math.ceil(rows.length / rowsPerPage));
   const start = (page - 1) * rowsPerPage;
@@ -152,7 +153,15 @@ export function SupportRequestsTable({
                   <PriorityPill priority={row.priority} />
                 </td>
                 <td>{row.subject}</td>
-                <td>{row.comments}</td>
+                <td>
+                  <button
+                    type="button"
+                    className={styles.commentButton}
+                    onClick={() => onCommentClick(row.comments)}
+                  >
+                    {row.comments}
+                  </button>
+                </td>
                 <td>
                   <span
                     className={`${styles.statusTag} ${
@@ -170,9 +179,7 @@ export function SupportRequestsTable({
             ))}
           </tbody>
         </table>
-      </div>
-
-      <div className={styles.pagination}>
+              <div className={styles.pagination}>
         <button
           type="button"
           className={styles.pageButton}
@@ -227,6 +234,7 @@ export function SupportRequestsTable({
           Next
           <ChevronRight size={24} />
         </button>
+      </div>  
       </div>
     </section>
   );
