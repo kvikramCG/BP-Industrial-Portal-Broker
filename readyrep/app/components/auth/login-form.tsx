@@ -54,27 +54,26 @@ export function LoginForm() {
 
     try {
       const response = await axios.post(
-        `https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/login`,
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/login`,
         {
-          email: formData.email,
+          emailId: formData.email,
           password: formData.password,
         }
       );
 
-      const { accessToken, refreshToken, user } = response.data;
+      const { token, expiry, username, userId } = response.data;
 
-      sessionStorage.setItem("accessToken", accessToken);
-      sessionStorage.setItem("refreshToken", refreshToken);
-
-      if (user) {
-        sessionStorage.setItem("userId", user.id ?? "");
-        sessionStorage.setItem("customerName", `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim());
-        sessionStorage.setItem("email", user.email ?? formData.email);
-        sessionStorage.setItem(
-          "initials",
-          `${user.firstName?.[0] ?? ""}${user.lastName?.[0] ?? ""}`.toUpperCase()
-        );
-      }
+      sessionStorage.setItem("accessToken", token);
+      sessionStorage.setItem("tokenExpiry", expiry);
+      sessionStorage.setItem("userId", String(userId));
+      sessionStorage.setItem("customerName", username ?? "");
+      sessionStorage.setItem("email", formData.email);
+      sessionStorage.setItem(
+        "initials",
+        username
+          ? username.split(" ").map((n: string) => n[0]).join("").toUpperCase()
+          : ""
+      );
 
       setFormData({ email: "", password: "" });
       router.push("/MyAccount");
