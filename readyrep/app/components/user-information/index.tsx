@@ -7,7 +7,7 @@ import UserAddress from "./user-address";
 import UserPassword from "./user-password";
 import styles from "../../../styles/user-information.module.css";
 
-const API_BASE_URL = process.env.BACKEND_BASE_URL;
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 const getAuthToken = (): string => sessionStorage.getItem("token") ?? "";
 
@@ -143,13 +143,13 @@ export default function UserInfoPage() {
 
     try {
       const token = getAuthToken();
-
+      const id = sessionStorage.getItem("id") ?? "1"; // Default to 1 if not found
       const response = await axios.get(
-        `${API_BASE_URL}/api/GetUserDetailById?id=1`,
+        `${API_BASE_URL}/api/GetUserDetailById?id=${id}`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
+            "Content-Type": "application/json"
           },
         }
       );
