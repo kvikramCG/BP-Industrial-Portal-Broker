@@ -50,6 +50,9 @@ jobs:
             cp -R readyrep/public readyrep/deploy-package/public
           fi
 
+          # Copy web.config so IIS knows to start Node.js via httpPlatformHandler
+          cp readyrep/web.config readyrep/deploy-package/web.config
+
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
         with:
