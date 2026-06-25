@@ -1,0 +1,81 @@
+.item {
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  margin: 0;
+}
+
+.trigger {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  font-family: "inter";
+  font-size: 14px;
+  font-weight: 500;
+  color: #252525;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  gap: 12px;
+}
+
+.trigger:hover {
+  background: #f9f9f9;
+}
+
+.trigger[data-state="open"] {
+  background: #f0faf0;
+  color: #007f00;
+}
+
+.chevron {
+  width: 18px;
+  height: 18px;
+  color: #007f00;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.trigger[data-state="open"] .chevron {
+  transform: rotate(180deg);
+}
+
+.contentWrapper {
+  overflow: hidden;
+}
+
+.contentWrapper[data-state="open"] {
+  animation: slideDown 0.2s ease;
+}
+
+.contentWrapper[data-state="closed"] {
+  animation: slideUp 0.2s ease;
+}
+
+.content {
+  padding: 0 20px 16px;
+  font-family: "inter";
+  font-size: 13px;
+  font-weight: 400;
+  color: #555555;
+  line-height: 1.6;
+  border-top: 1px solid #e0e0e0;
+  padding-top: 12px;
+}
+
+@keyframes slideDown {
+  from { height: 0; }
+  to { height: var(--radix-accordion-content-height); }
+}
+
+@keyframes slideUp {
+  from { height: var(--radix-accordion-content-height); }
+  to { height: 0; }
+}
