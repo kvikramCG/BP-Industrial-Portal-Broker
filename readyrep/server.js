@@ -10,7 +10,7 @@ app.prepare().then(() => {
   http.createServer((req, res) => {
     const parsedUrl = parse(req.url, true);
     handle(req, res, parsedUrl);
-  }).listen(3000, err => {
+  }).listen(process.env.PORT || 3000, err => {
     if (err) throw err;
     console.log('> Server started on http://localhost:3000');
   });

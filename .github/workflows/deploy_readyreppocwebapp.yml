@@ -6,7 +6,7 @@ name: Build and deploy Node.js app to Azure Web App - Readyreppocwebapp
 on:
   push:
     branches:
-      - deploy
+      - main
   workflow_dispatch:
 
 jobs:
@@ -28,12 +28,36 @@ jobs:
           npm install
           npm run build --if-present
           npm run test --if-present
+        working-directory: readyrep
+
+      - name: Prepare deployment package
+        run: |
+          rm -rf readyrep/deploy-package
+          if [ ! -d readyrep/build/standalone ]; then
+            echo "Missing Next.js standalone output at readyrep/build/standalone"
+            exit 1
+          fi
+          if [ ! -d readyrep/build/static ]; then
+            echo "Missing Next.js static assets at readyrep/build/static"
+            exit 1
+          fi
+          mkdir -p readyrep/deploy-package
+          
+          cp -R readyrep/build/standalone/* readyrep/deploy-package/
+          mkdir -p readyrep/deploy-package/build/static
+          cp -R readyrep/build/static/* readyrep/deploy-package/build/static
+          if [ -d readyrep/public ]; then
+            cp -R readyrep/public readyrep/deploy-package/public
+          fi
+
+          # Copy web.config so IIS knows to start Node.js via httpPlatformHandler
+          cp readyrep/web.config readyrep/deploy-package/web.config
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
         with:
           name: node-app
-          path: .
+          path: readyrep/deploy-package
 
   deploy:
     runs-on: ubuntu-latest
@@ -44,12 +68,13 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: node-app
+          path: readyrep/deploy-package
       
       - name: 'Deploy to Azure Web App'
         id: deploy-to-webapp
         uses: azure/webapps-deploy@v3
         with:
-          app-name: 'Readyreppocwebapp'
+          app-name: ${{ secrets.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
           slot-name: 'Production'
-          package: .
-          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE_43074984583F4ACEA736E1350F11D8C5 }}
+          package: readyrep/deploy-package
