@@ -7,10 +7,10 @@
 #
 # Prerequisites:
 #   1. Download the publish profile from Azure portal (App Service > Get publish profile)
-#   2. Add it as a GitHub secret named AZUREAPPSERVICE_PUBLISHPROFILE
+#   2. Add it as a GitHub secret named AZURE_WEBAPP_PUBLISH_PROFILE
 #   3. Set runtime env vars in Azure portal: App Service > Settings > Environment variables
 #      Required: CLIENT_ID, CLIENT_SECRET, SF_USERNAME, PASSWORD, NEXTAUTH_URL, NEXTAUTH_SECRET
-#      Also set: NODE_ENV=production  (iisnode does not use the npm start script)
+#      Also set: NODE_ENV=production
 
 name: Build and deploy Next.js app to Azure App Service
 
@@ -95,4 +95,4 @@ jobs:
           app-name: CG-BP-Industrial-Portal-pocappsvcfront
           slot-name: production
           package: deploy.zip
-          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
