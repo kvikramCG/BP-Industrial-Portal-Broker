@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import axios from "axios";
 import { Card, CardContent, CardHeader } from "../ui/card";
 import {
   Select,
@@ -21,6 +22,7 @@ import { usage } from "@/utils/api-url";
 import { getAsync } from "@/utils/api-request";
 
 type UsageStatus = "low" | "medium" | "high";
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export interface UsageData {
   usageDate: string;
@@ -51,6 +53,32 @@ type UsageApiResponse = {
     peakDemand?: number;
     currentMonthUsage?: number;
     usageVariance?: number;
+  };
+};
+
+type MeterSummaryResponse = {
+  meterId: string;
+  label: string;
+  lastUpdated: string;
+  currentMonthUsage: {
+    usageMWh: number;
+    vsLastMonthPercent: number;
+    vsLastMonthDirection: "up" | "down";
+  };
+  usageVsContracted: {
+    utilizedPercent: number;
+    usedMWh: number;
+    contractedMWh: number;
+  };
+  peakDemand: {
+    peakKW: number;
+    peakDate: string;
+  };
+  yoYChange: {
+    changePercent: number;
+    direction: "up" | "down";
+    comparedMWh: number;
+    comparedYear: number;
   };
 };
 
@@ -108,27 +136,115 @@ export default function UsageTab() {
   const [loading, setLoading] = useState(true);
   const [searchValue, setSearchValue] = useState("");
   const [filters, setFilters] = useState(defaultFilters);
-  const [contractId, setContractId] = useState("2453");
+  const [contractId, setContractId] = useState("all");
   const [contractSearchTerm, setContractSearchTerm] = useState("");
+  const [contracts, setContracts] = useState<{ contractId: string; label: string }[]>([]);
+  const [meterOptions, setMeterOptions] = useState<{ value: string; label: string }[]>([]);
+  const [lastUpdated, setLastUpdated] = useState("");
+  const [meterSummary, setMeterSummary] = useState<MeterSummaryResponse | null>(null);
 
-  // Mock contract IDs for navigation
-  const contractIds = ["2450", "2451", "2452", "2453", "2454", "2455"];
-  const currentContractIndex = contractIds.indexOf(contractId);
+  useEffect(() => {
+    const fetchContractDropdown = async () => {
+      try {
+        const token = sessionStorage.getItem("token") ?? "";
+        const res = await axios.get<{
+          lastUpdated: string;
+          contracts: { contractId: string; label: string }[];
+        }>(`${API_BASE_URL}/api/GetContractDropdown`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+        const fetched = res.data.contracts;
+        setContracts(fetched);
+        if (fetched.length > 0) {
+          setContractId(fetched[0].contractId);
+        }
+      } catch {
+        // keep empty; falls back to no items
+      }
+    };
+    fetchContractDropdown();
+  }, []);
+
+  const currentContractIndex = contracts.findIndex((c) => c.contractId === contractId);
+
+  useEffect(() => {
+    const fetchMeterDropdown = async () => {
+      try {
+        const token = sessionStorage.getItem("token") ?? "";
+        const res = await axios.get<{
+          lastUpdated: string;
+          meters: { meterId: string; label: string }[];
+        }>(`${API_BASE_URL}/api/GetMeterDropdown`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+        const data = res.data;
+        const options = data.meters.map((m) => ({ value: m.meterId, label: m.label }));
+        setMeterOptions(options);
+        if (options.length > 0) {
+          setFilters((prev) => ({ ...prev, utility: options[0].value }));
+        }
+        if (data.lastUpdated) {
+          const d = new Date(data.lastUpdated);
+          setLastUpdated(
+            d.toLocaleString("en-US", {
+              month: "numeric",
+              day: "numeric",
+              year: "2-digit",
+              hour: "numeric",
+              minute: "2-digit",
+              hour12: true,
+            })
+          );
+        }
+      } catch {
+        // keep empty; UsageFilters falls back to its defaults
+      }
+    };
+    fetchMeterDropdown();
+  }, []);
+
+  const fetchMeterSummary = useCallback(async () => {
+    try {
+      const token = sessionStorage.getItem("token") ?? "";
+      const res = await axios.get<MeterSummaryResponse>(
+        `${API_BASE_URL}/api/GetMeterSummary`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      setMeterSummary(res.data);
+    } catch {
+      // keep null; summaryMetrics will use fallback values
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchMeterSummary();
+  }, [fetchMeterSummary]);
 
   const handlePreviousContract = () => {
     if (currentContractIndex > 0) {
-      setContractId(contractIds[currentContractIndex - 1]);
+      setContractId(contracts[currentContractIndex - 1].contractId);
     }
   };
 
   const handleNextContract = () => {
-    if (currentContractIndex < contractIds.length - 1) {
-      setContractId(contractIds[currentContractIndex + 1]);
+    if (currentContractIndex < contracts.length - 1) {
+      setContractId(contracts[currentContractIndex + 1].contractId);
     }
   };
 
-  const filteredContractIds = contractIds.filter((id) =>
-    id.includes(contractSearchTerm.toLowerCase())
+  const filteredContracts = contracts.filter((c) =>
+    c.label.toLowerCase().includes(contractSearchTerm.toLowerCase())
   );
 
   const getUsage = useCallback(async () => {
@@ -194,34 +310,48 @@ export default function UsageTab() {
     () => [
       {
         title: "Total Usage",
-        value: (totalUsage || records.reduce((sum, record) => sum + record.usage, 0)).toFixed(0),
+        value: meterSummary
+          ? meterSummary.currentMonthUsage.usageMWh.toFixed(0)
+          : (totalUsage || records.reduce((sum, record) => sum + record.usage, 0)).toFixed(0),
         unit: "MWh",
-        subtitle: "12% + vs last month",
+        subtitle: meterSummary
+          ? `${meterSummary.currentMonthUsage.vsLastMonthPercent}% ${meterSummary.currentMonthUsage.vsLastMonthDirection === "up" ? "+" : "-"} vs last month`
+          : "12% + vs last month",
         icon: "/Images/TotalUsage.svg",
       },
       {
         title: "Peak Demand",
-        value: (peakUsage || 1.2).toFixed(1),
+        value: meterSummary
+          ? meterSummary.peakDemand.peakKW.toFixed(1)
+          : (peakUsage || 1.2).toFixed(1),
         unit: "kW",
-        subtitle: "May 8, 2026",
+        subtitle: meterSummary ? meterSummary.peakDemand.peakDate : "May 8, 2026",
         icon: "/Images/PeakDemand.svg",
       },
       {
         title: "Current Month Usage",
-        value: records.reduce((sum, record) => sum + record.usage, 0).toFixed(1),
+        value: meterSummary
+          ? meterSummary.usageVsContracted.usedMWh.toFixed(1)
+          : records.reduce((sum, record) => sum + record.usage, 0).toFixed(1),
         unit: "MWh",
-        subtitle: "92 MWh contracted",
+        subtitle: meterSummary
+          ? `${meterSummary.usageVsContracted.contractedMWh} MWh contracted`
+          : "92 MWh contracted",
         icon: "/Images/CurrentMonthUsage.svg",
       },
       {
         title: "Usage Variance",
-        value: (totalUsage > 0 ? Math.max(0, ((peakUsage - average) / Math.max(peakUsage, 1)) * 100) : 12.4).toFixed(1),
+        value: meterSummary
+          ? meterSummary.yoYChange.changePercent.toFixed(1)
+          : (totalUsage > 0 ? Math.max(0, ((peakUsage - average) / Math.max(peakUsage, 1)) * 100) : 12.4).toFixed(1),
         unit: "%",
-        subtitle: "148 MWh vs 2025",
+        subtitle: meterSummary
+          ? `${meterSummary.yoYChange.comparedMWh} MWh vs ${meterSummary.yoYChange.comparedYear}`
+          : "148 MWh vs 2025",
         icon: "/Images/UsageVariance.svg",
       },
     ],
-    [average, peakUsage, records, totalUsage]
+    [average, meterSummary, peakUsage, records, totalUsage]
   );
 
   const chartSource = usageData.length
@@ -287,9 +417,9 @@ export default function UsageTab() {
                     </svg>
                   </span>
                 </div>
-                {filteredContractIds.map((id) => (
-                  <SelectItem key={id} value={id}>
-                    {id}
+                {filteredContracts.map((c) => (
+                  <SelectItem key={c.contractId} value={c.contractId}>
+                    {c.label}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -299,7 +429,7 @@ export default function UsageTab() {
         <div className={styles.navigationButtons}>
           <button
             onClick={handlePreviousContract}
-            disabled={currentContractIndex === 0}
+            disabled={currentContractIndex <= 0}
             className={styles.navButton}
             aria-label="Previous contract"
           >
@@ -310,7 +440,7 @@ export default function UsageTab() {
           </button>
           <button
             onClick={handleNextContract}
-            disabled={currentContractIndex === contractIds.length - 1}
+            disabled={currentContractIndex === contracts.length - 1}
             className={styles.navButton}
             aria-label="Next contract"
           >
@@ -333,10 +463,12 @@ export default function UsageTab() {
           <CardHeader className={styles.summaryCardHeader}>
             <div className={styles.summaryHeaderRow}> 
               <div className={styles.summaryMeterBlock}>
-                <UsageFilters filters={filters} onFiltersChange={setFilters} compact />
+                <UsageFilters filters={filters} onFiltersChange={setFilters} compact meterOptions={meterOptions} />
               </div>
               <div className={styles.summaryUpdatedBlock}>
-                <div className={styles.lastUpdatedPill}>Last Updated On: 8/6/25, 1:59 PM</div>
+                <div className={styles.lastUpdatedPill}>
+                  {lastUpdated ? `Last updated on: ${lastUpdated}` : "Last Updated On: 8/6/25, 1:59 PM"}
+                </div>
               </div>
             </div>
           </CardHeader>
@@ -351,7 +483,7 @@ export default function UsageTab() {
       <section className={styles.sectionBlock}>
         <div className={styles.sectionHeaderRow}>
           <p className={styles.sectionHeading}>Usage Trend</p>
-          <UsageFilters filters={filters} onFiltersChange={setFilters} trend />
+          <UsageFilters filters={filters} onFiltersChange={setFilters} trend meterOptions={meterOptions} />
         </div>
 
         <Card className={styles.trendCard}>

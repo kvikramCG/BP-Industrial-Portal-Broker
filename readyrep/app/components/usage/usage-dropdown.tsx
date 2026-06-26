@@ -25,15 +25,16 @@ interface UsageFiltersProps {
   onFiltersChange: (filters: UsageFilterState) => void;
   compact?: boolean;
   trend?: boolean;
+  meterOptions?: { value: string; label: string }[];
 }
 
-const meterOptions = [
+const defaultMeterOptions = [
   { value: "Electricity", label: "All Meters (3)" },
   { value: "Water", label: "00313867" },
   { value: "Gas", label: "00313868" },
 ];
 
-export function UsageFilters({ filters, onFiltersChange, compact = false, trend = false }: UsageFiltersProps) {
+export function UsageFilters({ filters, onFiltersChange, compact = false, trend = false, meterOptions }: UsageFiltersProps) {
   const [searchTerm, setSearchTerm] = useState("");
 
   const toMMDDYYYY = (dateStr: string) => {
@@ -56,7 +57,9 @@ export function UsageFilters({ filters, onFiltersChange, compact = false, trend 
     onFiltersChange({ ...filters, [key]: value });
   };
 
-  const filteredOptions = meterOptions.filter((o) =>
+  const options = meterOptions && meterOptions.length > 0 ? meterOptions : defaultMeterOptions;
+
+  const filteredOptions = options.filter((o) =>
     o.label.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
