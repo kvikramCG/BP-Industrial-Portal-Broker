@@ -31,12 +31,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '18'
-          cache: 'npm'
-          cache-dependency-path: readyrep/package-lock.json
 
       - name: Install dependencies
         working-directory: readyrep
-        run: npm ci
+        run: npm install
 
       - name: Build Next.js app
         working-directory: readyrep
@@ -50,14 +48,14 @@ jobs:
         # - public/       : static assets served directly
         # - server.js     : custom HTTP server entry point
         # - next.config.ts + tsconfig.json : read by Next.js at startup
-        # - package.json + package-lock.json : Azure App Service Oryx runs npm ci on these
+        # - package.json  : App Service Oryx runs npm install from this (no lockfile —
+        #                   lockfile was Windows-generated and breaks Linux native deps)
         run: |
           mkdir -p deploy
           cp -r readyrep/.next deploy/.next
           rm -rf deploy/.next/cache
           cp -r readyrep/public deploy/public
           cp readyrep/package.json     deploy/package.json
-          cp readyrep/package-lock.json deploy/package-lock.json
           cp readyrep/server.js        deploy/server.js
           cp readyrep/next.config.ts   deploy/next.config.ts
           cp readyrep/tsconfig.json    deploy/tsconfig.json
