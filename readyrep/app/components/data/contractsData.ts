@@ -25,6 +25,24 @@ export const contracts = Array.from({ length: 50 }, (_, i) => {
     startDate: "8/1/2024",
     endDate: "8/1/2026",
 
+    documents: [
+      {
+        name: `Contract Agreement #${id}`,
+        type: "Agreement",
+        signedDate: "8/1/2024",
+      },
+      {
+        name: `Meter Addendum #${id}`,
+        type: "Amendment",
+        signedDate: "9/15/2024",
+      },
+      {
+        name: `Letter of Authorization #${id}`,
+        type: "Authorization",
+        signedDate: "10/10/2024",
+      },
+    ],
+
     // ✅ extra details
     term: "36 Month",
     daysRemaining: 30 + i,

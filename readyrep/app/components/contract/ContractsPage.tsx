@@ -18,13 +18,15 @@ const ContractsPage = () => {
         <div className="p-6 bg-gray-50 min-h-screen">
 
 
-            <h1 className="text-xl font-semibold mb-4">Contracts</h1>
+            <h1 className="contract-header-main font-bold mb-4">Contracts</h1>
 
             <MetricsBar />
             <ExpiringAlert />
 
             <div className="mt-6">
-                <h2 className="font-semibold mb-2">ALL CONTRACTS</h2>
+                <h2 className="font-semibold mb-2"
+                    style={{ fontSize: "18px" }}
+                >ALL CONTRACTS</h2>
 
             </div>
 

@@ -19,11 +19,10 @@ const ContractDropdown = ({
   );
 
   return (
-    <div className="contract-dropdown dropdown-common contract-dropdown-container">
-      {/* ✅ CLOSED VIEW */}
-      <div className="contract-label">Contract</div>
+    <div className="contract-select status-container">
+      <div className="status-label">Contract</div>
       <div
-        className="dropdown-header"
+        className="status-header"
         onClick={() => setIsOpen(!isOpen)}
       >
         <span>
@@ -31,51 +30,47 @@ const ContractDropdown = ({
             ? selectedContract
             : `All contracts (${contracts.length})`}
         </span>
-<svg
-  width="20"
-  height="20"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="#6b7280"
-  strokeWidth="2"
-  strokeLinecap="round"
-  strokeLinejoin="round"
->
-  <polyline points="6 9 12 15 18 9" />
-</svg>
-
+        <svg
+          className="status-arrow"
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#6b7280"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
       </div>
 
       {/* ✅ OPEN DROPDOWN */}
       {isOpen && (
-        <div className="dropdown-panel">
-          {/* ✅ Search appears ONLY when open */}
+        <div className="status-dropdown-list">
           <div className="dropdown-search">
             <input
               placeholder="Search here..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
-            🔍
           </div>
 
-          {/* ✅ All option */}
-          <div
-            className="dropdown-item"
-            onClick={() => {
-              setSelectedContract(null);
-              setIsOpen(false);
-            }}
-          >
-            All contracts ({contracts.length})
-          </div>
+          <div className="status-dropdown-options">
+            <div
+              className="status-item"
+              onClick={() => {
+                setSelectedContract(null);
+                setIsOpen(false);
+              }}
+            >
+              All contracts ({contracts.length})
+            </div>
 
-          {/* ✅ List */}
-          <div className="dropdown-list">
             {filtered.map((c) => (
               <div
                 key={c.id}
-                className="dropdown-item"
+                className="status-item"
                 onClick={() => {
                   setSelectedContract(c.id);
                   setIsOpen(false);
