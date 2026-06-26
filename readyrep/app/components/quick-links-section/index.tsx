@@ -20,6 +20,7 @@ const quickLinksData = [
     id: 3,
     title: "Download Invoice",
     icon: Download,
+    href: "/bills&payments",
   },
   {
     id: 4,

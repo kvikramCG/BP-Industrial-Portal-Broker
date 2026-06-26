@@ -3,57 +3,78 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "@/styles/usage-summary.module.css";
 import { ChevronDown, Calendar, Scale, Flame, ArrowLeftRight, Search } from "lucide-react";
+import {
+  type DropdownOption,
+  getMeterDropdown,
+  getMeterUsageSummary,
+  type UsageSummaryData,
+} from "@/services/homepage-summary";
 
-const metersList = [
-  { id: 1, label: "00313867" },
-  { id: 2, label: "00313868" },
-  { id: 3, label: "00313869" },
-];
-
-const usageMetrics = [
-  {
-    id: 1,
-    label: "CURRENT MONTH USAGE",
-    value: "850",
-    unit: "MWh",
-    badge: "12% + vs last month",
-    icon: Calendar,
+const fallbackUsageSummary: UsageSummaryData = {
+  currentMonthUsage: 850,
+  currentMonthUnit: "MWh",
+  usageVsContracted: 92,
+  usedMwh: 85,
+  contractedMwh: 92,
+  peakDemand: 100,
+  peakDemandUnit: "kW",
+  peakDemandDate: "Aug 4, 2025",
+  yoyChangePercent: 24,
+  yoyTrendText: "148 MWh vs 2024",
+  availableCards: {
+    currentMonthUsage: true,
+    usageVsContracted: true,
+    peakDemand: true,
+    yoyChange: true,
   },
-  {
-    id: 2,
-    label: "USAGE VS. CONTRACTED",
-    value: "92%",
-    subtext: "Utilized",
-    details: ["85 MWh used", "92 MWh Contracted"],
-    icon: Scale,
-  },
-  {
-    id: 3,
-    label: "PEAK DEMAND",
-    value: "100",
-    unit: "kW",
-    date: "Aug 4, 2025",
-    icon: Flame,
-  },
-  {
-    id: 4,
-    label: "YOY CHANGE",
-    value: "+24%",
-    trendText: "148 MWh vs 2024",
-    trendColor: "#dc2626",
-    icon: ArrowLeftRight,
-  },
-];
+};
 
 export const UsageSummarySection = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedMeter, setSelectedMeter] = useState<(typeof metersList)[0] | null>(null);
+  const [metersList, setMetersList] = useState<DropdownOption[]>([]);
+  const [selectedMeter, setSelectedMeter] = useState<DropdownOption | null>(null);
+  const [usageSummary, setUsageSummary] = useState<UsageSummaryData>(fallbackUsageSummary);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const filteredMeters = metersList.filter((meter) =>
     meter.label.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  useEffect(() => {
+    const loadMeters = async () => {
+      try {
+        const response = await getMeterDropdown();
+        setMetersList(response);
+      } catch {
+        setMetersList([]);
+      }
+    };
+
+    loadMeters();
+  }, []);
+
+  useEffect(() => {
+    if (!selectedMeter) {
+      const allMeter = metersList.find((meter) => meter.id === "all");
+      if (allMeter) {
+        setSelectedMeter(allMeter);
+      }
+    }
+  }, [metersList, selectedMeter]);
+
+  useEffect(() => {
+    const loadUsageSummary = async () => {
+      try {
+        const response = await getMeterUsageSummary(selectedMeter?.id);
+        setUsageSummary(response);
+      } catch {
+        setUsageSummary(fallbackUsageSummary);
+      }
+    };
+
+    loadUsageSummary();
+  }, [selectedMeter]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -71,13 +92,68 @@ export const UsageSummarySection = () => {
     };
   }, [isDropdownOpen]);
 
-  const handleMeterSelect = (meter: (typeof metersList)[0]) => {
+  const handleMeterSelect = (meter: DropdownOption) => {
     setSelectedMeter(meter);
     setIsDropdownOpen(false);
     setSearchQuery("");
   };
 
-  const displayLabel = selectedMeter ? selectedMeter.label : `All Meters (${metersList.length})`;
+  const allMeterOption = metersList.find((meter) => meter.id === "all") ?? metersList[0] ?? null;
+  const displayLabel = selectedMeter ? selectedMeter.label : allMeterOption?.label ?? "All Meters";
+  const yoyChangePercent = usageSummary.yoyChangePercent ?? 0;
+  const yoyTrendText = usageSummary.yoyTrendText ?? "";
+  const currentMonthUsage = usageSummary.currentMonthUsage ?? 0;
+  const currentMonthUnit = usageSummary.currentMonthUnit ?? "";
+  const usageVsContracted = usageSummary.usageVsContracted ?? 0;
+  const usedMwh = usageSummary.usedMwh ?? 0;
+  const contractedMwh = usageSummary.contractedMwh ?? 0;
+  const peakDemand = usageSummary.peakDemand ?? 0;
+  const peakDemandUnit = usageSummary.peakDemandUnit ?? "";
+  const peakDemandDate = usageSummary.peakDemandDate ?? "";
+
+  const usageMetrics = [
+    {
+      id: 1,
+      label: "CURRENT MONTH USAGE",
+      value: String(currentMonthUsage),
+      unit: currentMonthUnit,
+      badge: `${Math.abs(yoyChangePercent)}% ${yoyChangePercent >= 0 ? "+" : "-"} vs last month`,
+      icon: Calendar,
+    },
+    {
+      id: 2,
+      label: "USAGE VS. CONTRACTED",
+      value: `${usageVsContracted}%`,
+      subtext: "Utilized",
+      details: [
+        `${usedMwh} MWh used`,
+        `${contractedMwh} MWh Contracted`,
+      ],
+      icon: Scale,
+    },
+    {
+      id: 3,
+      label: "PEAK DEMAND",
+      value: String(peakDemand),
+      unit: peakDemandUnit,
+      date: peakDemandDate,
+      icon: Flame,
+    },
+    {
+      id: 4,
+      label: "YOY CHANGE",
+      value: `${yoyChangePercent >= 0 ? "+" : ""}${yoyChangePercent}%`,
+      trendText: yoyTrendText,
+      trendColor: yoyChangePercent >= 0 ? "#dc2626" : "#007F00",
+      icon: ArrowLeftRight,
+    },
+  ].filter((metric) => {
+    if (metric.id === 1) return usageSummary.availableCards.currentMonthUsage;
+    if (metric.id === 2) return usageSummary.availableCards.usageVsContracted;
+    if (metric.id === 3) return usageSummary.availableCards.peakDemand;
+    if (metric.id === 4) return usageSummary.availableCards.yoyChange;
+    return true;
+  });
 
   return (
     <div className={styles.usageSummaryContainer}>
@@ -110,9 +186,7 @@ export const UsageSummarySection = () => {
                 />
               </div>
               
-              <div className={styles.metersHeader}>
-                All Meters ({filteredMeters.length})
-              </div>
+              {/* <div className={styles.metersHeader}>Meters</div> */}
               
               <ul className={styles.metersList} role="listbox">
                 {filteredMeters.map((meter) => (
