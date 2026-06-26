@@ -4,6 +4,7 @@ import type React from "react";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import axios from "axios";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
@@ -52,29 +53,43 @@ export function LoginForm() {
     setLoading(true);
 
     try {
-      // Demo credentials
-      const DEMO_EMAIL = "karan.bisht@cginfinity.com";
-      const DEMO_PASSWORD = "password@123";
-
-      // Check against demo credentials
-      if (formData.email === DEMO_EMAIL && formData.password === DEMO_PASSWORD) {
-        // Simulate API call
-        await new Promise((resolve) => setTimeout(resolve, 1000));
-        
-        console.log("Login successful with:", formData);
-        
-        // Clear form and navigate
-        setFormData({ email: "", password: "" });
-        router.push("/MyAccount");
-      } else {
-        setError("Invalid email or password");
-      }
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Login failed. Please try again."
+      const response = await axios.post(
+        `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/login`,
+        {
+          emailId: formData.email,
+          password: formData.password,
+        }
       );
+
+      const { token, expiry, username, userId } = response.data;
+
+      sessionStorage.setItem("accessToken", token);
+      sessionStorage.setItem("tokenExpiry", expiry);
+      sessionStorage.setItem("userId", String(userId));
+      sessionStorage.setItem("customerName", username ?? "");
+      sessionStorage.setItem("email", formData.email);
+      sessionStorage.setItem(
+        "initials",
+        username
+          ? username.split(" ").map((n: string) => n[0]).join("").toUpperCase()
+          : ""
+      );
+
+      setFormData({ email: "", password: "" });
+      router.push("/home");
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        const status = err.response?.status;
+        if (status === 401 || status === 403) {
+          setError("Invalid email or password.");
+        } else if (status === 404) {
+          setError("Account not found.");
+        } else {
+          setError(err.response?.data?.message ?? "Login failed. Please try again.");
+        }
+      } else {
+        setError("An unexpected error occurred. Please try again.");
+      }
     } finally {
       setLoading(false);
     }
