@@ -1,76 +1,98 @@
-# Docs for Azure Static Web Apps: https://docs.microsoft.com/azure/static-web-apps/
-# More GitHub Actions for Azure: https://github.com/Azure/actions
+# Deploy Next.js app to Azure App Service (Windows / HttpPlatformHandler)
+# How it works on Windows App Service:
+#   - HttpPlatformHandler starts node.exe with server.js as the entry point
+#   - IIS assigns a random TCP port via %HTTP_PLATFORM_PORT%; web.config passes it as PORT
+#   - server.js listens on process.env.PORT and HttpPlatformHandler proxies IIS traffic to it
+#   - Oryx build runs npm ci to restore node_modules on first deployment
+#
+# Prerequisites:
+#   1. Download the publish profile from Azure portal (App Service > Get publish profile)
+#   2. Add it as a GitHub secret named AZUREAPPSERVICE_PUBLISHPROFILE
+#   3. Set runtime env vars in Azure portal: App Service > Settings > Environment variables
+#      Required: CLIENT_ID, CLIENT_SECRET, SF_USERNAME, PASSWORD, NEXTAUTH_URL, NEXTAUTH_SECRET
+#      Also set: NODE_ENV=production  (iisnode does not use the npm start script)
 
-name: Build and deploy Next.js app to Azure Static Web App
+name: Build and deploy Next.js app to Azure App Service
 
 on:
   push:
     branches:
       - main
-  pull_request:
-    types: [opened, synchronize, reopened, closed]
-    branches:
-      - main
   workflow_dispatch:
 
 jobs:
-  build_and_deploy:
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && github.event.action != 'closed')
+  build:
     runs-on: ubuntu-latest
-    name: Build and Deploy
 
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: true
 
-      - name: Debug — pre-deploy checks
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: readyrep/package-lock.json
+
+      - name: Install dependencies
+        working-directory: readyrep
+        run: npm ci
+
+      - name: Build Next.js app
+        working-directory: readyrep
+        run: npm run build
+        env:
+          NODE_ENV: production
+
+      - name: Prepare deployment package
+        # Copies only the runtime-required files into a deploy/ staging folder.
+        # - .next/        : compiled Next.js app (cache excluded to keep package small)
+        # - public/       : static assets served directly
+        # - server.js     : custom HTTP server entry point
+        # - next.config.ts + tsconfig.json : read by Next.js at startup
+        # - package.json + package-lock.json : Azure App Service Oryx runs npm ci on these
         run: |
-          echo "=== GITHUB_WORKSPACE ==="
-          echo "$GITHUB_WORKSPACE"
+          mkdir -p deploy
+          cp -r readyrep/.next deploy/.next
+          rm -rf deploy/.next/cache
+          cp -r readyrep/public deploy/public
+          cp readyrep/package.json     deploy/package.json
+          cp readyrep/package-lock.json deploy/package-lock.json
+          cp readyrep/server.js        deploy/server.js
+          cp readyrep/next.config.ts   deploy/next.config.ts
+          cp readyrep/tsconfig.json    deploy/tsconfig.json
+          cp readyrep/web.config       deploy/web.config
 
-          echo "=== Workspace root contents ==="
-          ls -la "$GITHUB_WORKSPACE"
+      - name: Zip deployment package
+        run: |
+          cd deploy
+          zip -r ../deploy.zip .
 
-          echo "=== readyrep directory ==="
-          ls -la "$GITHUB_WORKSPACE/readyrep" || echo "readyrep NOT found in GITHUB_WORKSPACE"
-
-          echo "=== Token check ==="
-          if [ -n "$SWA_TOKEN" ]; then
-            echo "Token is SET — length: ${#SWA_TOKEN} chars"
-            echo "Token first 6 chars: ${SWA_TOKEN:0:6}"
-            echo "Token last 4 chars: ${SWA_TOKEN: -4}"
-          else
-            echo "ERROR: Token is EMPTY"
-          fi
-        env:
-          SWA_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_MY_APP }}
-
-      - name: Build And Deploy
-        id: builddeploy
-        uses: Azure/static-web-apps-deploy@v1
+      - name: Upload artifact for deployment
+        uses: actions/upload-artifact@v4
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_MY_APP }}
-          repo_token: ${{ secrets.GITHUB_TOKEN }}
-          action: "upload"
-          app_location: "/readyrep"
-          api_location: ""
-          output_location: ""
-        env:
-          CLIENT_ID: ${{ secrets.CLIENT_ID }}
-          CLIENT_SECRET: ${{ secrets.CLIENT_SECRET }}
-          SF_USERNAME: ${{ secrets.SF_USERNAME }}
-          PASSWORD: ${{ secrets.PASSWORD }}
+          name: nextjs-app
+          path: deploy.zip
+          retention-days: 1
 
-  close_pull_request:
-    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+  deploy:
     runs-on: ubuntu-latest
-    name: Close Pull Request
+    needs: build
+    environment:
+      name: production
+      url: ${{ steps.deploy-to-webapp.outputs.webapp-url }}
 
     steps:
-      - name: Close Pull Request
-        id: closepullrequest
-        uses: Azure/static-web-apps-deploy@v1
+      - name: Download artifact from build job
+        uses: actions/download-artifact@v4
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_MY_APP }}
-          action: "close"
+          name: nextjs-app
+
+      - name: Deploy to Azure Web App
+        id: deploy-to-webapp
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: CG-BP-Industrial-Portal-pocappsvcfront
+          slot-name: production
+          package: deploy.zip
+          publish-profile: ${{ secrets.AZUREAPPSERVICE_PUBLISHPROFILE }}
