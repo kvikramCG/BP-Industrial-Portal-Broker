@@ -67,6 +67,8 @@ jobs:
           cp readyrep/next.config.ts   deploy/next.config.ts
           cp readyrep/tsconfig.json    deploy/tsconfig.json
           cp readyrep/web.config       deploy/web.config
+          # Create logs dir so HttpPlatformHandler can write node.log on first boot
+          mkdir -p deploy/logs
 
       - name: Zip deployment package
         run: |
