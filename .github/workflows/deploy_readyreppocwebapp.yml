@@ -42,18 +42,25 @@ jobs:
         env:
           NODE_ENV: production
 
+      - name: Prune dev dependencies after build
+        # Removes build-only packages (tailwindcss, typescript, eslint, etc.)
+        # leaving only production runtime deps (next, react, axios, next-auth, etc.)
+        working-directory: readyrep
+        run: npm prune --production
+
       - name: Prepare deployment package
         # Copies only the runtime-required files into a deploy/ staging folder.
         # - .next/        : compiled Next.js app (cache excluded to keep package small)
+        # - node_modules/ : production-only deps bundled so App Service needs no npm install
         # - public/       : static assets served directly
         # - server.js     : custom HTTP server entry point
         # - next.config.ts + tsconfig.json : read by Next.js at startup
-        # - package.json  : App Service Oryx runs npm install from this (no lockfile —
-        #                   lockfile was Windows-generated and breaks Linux native deps)
+        # - package.json  : reference; web.config : HttpPlatformHandler IIS config
         run: |
           mkdir -p deploy
           cp -r readyrep/.next deploy/.next
           rm -rf deploy/.next/cache
+          cp -r readyrep/node_modules deploy/node_modules
           cp -r readyrep/public deploy/public
           cp readyrep/package.json     deploy/package.json
           cp readyrep/server.js        deploy/server.js
