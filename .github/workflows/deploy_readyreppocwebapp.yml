@@ -34,7 +34,7 @@ jobs:
 
       - name: Install dependencies
         working-directory: readyrep
-        run: npm install
+        run: npm ci
 
       - name: Build Next.js app
         working-directory: readyrep

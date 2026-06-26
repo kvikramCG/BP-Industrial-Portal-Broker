@@ -20,10 +20,6 @@
 # production
 /build
 
-# package-lock is excluded: generated on Windows with platform-specific native
-# binaries (@tailwindcss/oxide) that break Linux CI. Regenerate with npm install.
-package-lock.json
-
 # misc
 .DS_Store
 # *.pem
