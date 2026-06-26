@@ -42,38 +42,19 @@ jobs:
         env:
           NODE_ENV: production
 
-      - name: Prune dev dependencies after build
-        # Removes build-only packages (tailwindcss, typescript, eslint, etc.)
-        # leaving only production runtime deps (next, react, axios, next-auth, etc.)
-        working-directory: readyrep
-        run: npm prune --production
-
       - name: Prepare deployment package
-        # Copies only the runtime-required files into a deploy/ staging folder.
-        # - .next/        : compiled Next.js app (cache excluded to keep package small)
-        # - node_modules/ : production-only deps bundled so App Service needs no npm install
-        # - public/       : static assets served directly
-        # - server.js     : custom HTTP server entry point
-        # - next.config.ts + tsconfig.json : read by Next.js at startup
-        # - package.json  : reference; web.config : HttpPlatformHandler IIS config
+        # Standalone mode: .next/standalone/ contains auto-generated server.js +
+        # only the modules that are actually imported (~50-100 MB vs 300-500 MB).
+        # Static assets and public/ must be copied in manually (Next.js requirement).
         run: |
-          mkdir -p deploy
-          cp -r readyrep/.next deploy/.next
-          rm -rf deploy/.next/cache
-          cp -r readyrep/node_modules deploy/node_modules
-          cp -r readyrep/public deploy/public
-          cp readyrep/package.json     deploy/package.json
-          cp readyrep/server.js        deploy/server.js
-          cp readyrep/next.config.ts   deploy/next.config.ts
-          cp readyrep/tsconfig.json    deploy/tsconfig.json
-          cp readyrep/web.config       deploy/web.config
-          # Create logs dir so HttpPlatformHandler can write node.log on first boot
-          mkdir -p deploy/logs
+          cp -r readyrep/public           readyrep/.next/standalone/public
+          cp -r readyrep/.next/static     readyrep/.next/standalone/.next/static
+          cp    readyrep/web.config       readyrep/.next/standalone/web.config
 
       - name: Zip deployment package
         run: |
-          cd deploy
-          zip -r ../deploy.zip .
+          cd readyrep/.next/standalone
+          zip -r ${{ github.workspace }}/deploy.zip .
 
       - name: Upload artifact for deployment
         uses: actions/upload-artifact@v4
