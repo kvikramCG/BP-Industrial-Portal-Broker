@@ -76,7 +76,7 @@ export function LoginForm() {
       );
 
       setFormData({ email: "", password: "" });
-      router.push("/MyAccount");
+      router.push("/home");
     } catch (err) {
       if (axios.isAxiosError(err)) {
         const status = err.response?.status;

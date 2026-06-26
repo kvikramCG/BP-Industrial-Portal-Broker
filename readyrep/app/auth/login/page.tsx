@@ -12,7 +12,7 @@ export default function LoginPage() {
         <div className={styles.header}>
           <div className={styles.logoSection}>
             <Image
-              src="/images/BPLogo.svg"
+              src="/Images/BPLogo.svg"
               alt="BP Logo"
               width={80}
               height={80}
@@ -20,7 +20,7 @@ export default function LoginPage() {
               priority
             />
           </div>
-          <img className={styles.title} alt="Billing Portal" src="/images/BillingPortal.svg" />
+          <Image className={styles.title} alt="Billing Portal" src="/Images/BillingPortal.svg" width={200} height={50} />
         </div>
 
         <div className={styles.content}>
