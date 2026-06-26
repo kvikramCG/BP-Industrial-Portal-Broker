@@ -8,11 +8,10 @@
   font-size: 14px;
   font-weight: bold;
   padding: 12px 32px;
-  /* background-color: #ffb81c; */
-  color: #000;
+  background-color: #007F00;
+  color: white;
   cursor: pointer;
-  transition: background-color 0.2s ease;
-  /* border: 2px solid red; */
+  transition: all 0.2s ease;
 }
 
 .button:disabled {
