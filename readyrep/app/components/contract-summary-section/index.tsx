@@ -3,62 +3,76 @@
 import React, { useEffect, useRef, useState } from "react";
 import styles from "@/styles/contract-summary.module.css";
 import { ChevronDown, FileText, CloudCog, Zap, Calendar, AlertTriangle, Search } from "lucide-react";
+import {
+  type ContractSummaryData,
+  type DropdownOption,
+  getContractDropdown,
+  getContractSummary,
+} from "@/services/homepage-summary";
 
-const contractsList = [
-  { id: 1, label: "2453" },
-  { id: 2, label: "2452" },
-  { id: 3, label: "2451" },
-];
-
-const contractMetrics = [
-  {
-    id: 1,
-    label: "ACTIVE CONTRACT",
-    value: "4",
-    icon: FileText,
-    iconColor: "#007F00",
+const fallbackContractSummary: ContractSummaryData = {
+  activeContract: 4,
+  totalMeter: 9,
+  totalContractVolume: 5200,
+  totalContractVolumeUnit: "MWh",
+  expiringIn30Days: 2,
+  expiringContract: 2,
+  expiringContractDetail: "60 Days",
+  availableCards: {
+    activeContract: true,
+    totalMeter: true,
+    totalContractVolume: true,
+    expiringIn30Days: true,
+    expiringContract: true,
   },
-  {
-    id: 2,
-    label: "TOTAL METER",
-    value: "9",
-    icon: CloudCog,
-    iconColor: "#007F00",
-  },
-  {
-    id: 3,
-    label: "TOTAL CONTRACT VOLUME",
-    value: "5200",
-    unit: "MMh",
-    icon: Zap,
-    iconColor: "#007F00",
-  },
-  {
-    id: 4,
-    label: "EXPIRING IN 30 DAYS",
-    value: "2",
-    icon: Calendar,
-    iconColor: "#007F00",
-  },
-  {
-    id: 5,
-    label: "EXPIRING CONTRACT",
-    value: "2",
-    icon: AlertTriangle,
-    iconColor: "#dc2626",
-    detail: "60 Days",
-  },
-];
+};
 
 export const ContractSummarySection = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedContract, setSelectedContract] = useState<(typeof contractsList)[0] | null>(null);
+  const [contractsList, setContractsList] = useState<DropdownOption[]>([]);
+  const [selectedContract, setSelectedContract] = useState<DropdownOption | null>(null);
+  const [contractSummary, setContractSummary] = useState<ContractSummaryData>(fallbackContractSummary);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const filteredContracts = contractsList.filter((contract) =>
     contract.label.toLowerCase().includes(searchQuery.toLowerCase())
   );
+
+  useEffect(() => {
+    const loadContracts = async () => {
+      try {
+        const response = await getContractDropdown();
+        setContractsList(response);
+      } catch {
+        setContractsList([]);
+      }
+    };
+
+    loadContracts();
+  }, []);
+
+  useEffect(() => {
+    if (!selectedContract) {
+      const allContract = contractsList.find((contract) => contract.id === "all");
+      if (allContract) {
+        setSelectedContract(allContract);
+      }
+    }
+  }, [contractsList, selectedContract]);
+
+  useEffect(() => {
+    const loadContractSummary = async () => {
+      try {
+        const response = await getContractSummary(selectedContract?.id);
+        setContractSummary(response);
+      } catch {
+        setContractSummary(fallbackContractSummary);
+      }
+    };
+
+    loadContractSummary();
+  }, [selectedContract]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -76,13 +90,68 @@ export const ContractSummarySection = () => {
     };
   }, [isDropdownOpen]);
 
-  const handleContractSelect = (contract: (typeof contractsList)[0]) => {
+  const handleContractSelect = (contract: DropdownOption) => {
     setSelectedContract(contract);
     setIsDropdownOpen(false);
     setSearchQuery("");
   };
 
-  const displayLabel = selectedContract ? selectedContract.label : `All Contracts (${contractsList.length})`;
+  const allContractOption = contractsList.find((contract) => contract.id === "all") ?? contractsList[0] ?? null;
+  const displayLabel = selectedContract ? selectedContract.label : allContractOption?.label ?? "All Contracts";
+  const activeContract = contractSummary.activeContract ?? 0;
+  const totalMeter = contractSummary.totalMeter ?? 0;
+  const totalContractVolume = contractSummary.totalContractVolume ?? 0;
+  const totalContractVolumeUnit = contractSummary.totalContractVolumeUnit ?? "";
+  const expiringIn30Days = contractSummary.expiringIn30Days ?? 0;
+  const expiringContract = contractSummary.expiringContract ?? 0;
+  const expiringContractDetail = contractSummary.expiringContractDetail ?? "";
+
+  const contractMetrics = [
+    {
+      id: 1,
+      label: "ACTIVE CONTRACT",
+      value: String(activeContract),
+      icon: FileText,
+      iconColor: "#007F00",
+    },
+    {
+      id: 2,
+      label: "TOTAL METER",
+      value: String(totalMeter),
+      icon: CloudCog,
+      iconColor: "#007F00",
+    },
+    {
+      id: 3,
+      label: "TOTAL CONTRACT VOLUME",
+      value: String(totalContractVolume),
+      unit: totalContractVolumeUnit,
+      icon: Zap,
+      iconColor: "#007F00",
+    },
+    {
+      id: 4,
+      label: "EXPIRING IN 30 DAYS",
+      value: String(expiringIn30Days),
+      icon: Calendar,
+      iconColor: "#007F00",
+    },
+    {
+      id: 5,
+      label: "EXPIRING CONTRACT",
+      value: String(expiringContract),
+      icon: AlertTriangle,
+      iconColor: "#dc2626",
+      detail: expiringContractDetail,
+    },
+  ].filter((metric) => {
+    if (metric.id === 1) return contractSummary.availableCards.activeContract;
+    if (metric.id === 2) return contractSummary.availableCards.totalMeter;
+    if (metric.id === 3) return contractSummary.availableCards.totalContractVolume;
+    if (metric.id === 4) return contractSummary.availableCards.expiringIn30Days;
+    if (metric.id === 5) return contractSummary.availableCards.expiringContract;
+    return true;
+  });
 
   return (
     <div className={styles.contractSummaryContainer}>
@@ -115,9 +184,7 @@ export const ContractSummarySection = () => {
                 />
               </div>
               
-              <div className={styles.contractsHeader}>
-                All Contracts ({filteredContracts.length})
-              </div>
+              {/* <div className={styles.contractsHeader}>Contracts</div> */}
               
               <ul className={styles.contractsList} role="listbox">
                 {filteredContracts.map((contract) => (
