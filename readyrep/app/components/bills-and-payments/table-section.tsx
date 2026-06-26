@@ -46,6 +46,7 @@ type TableSectionProps<T> = {
   contractSortable?: boolean;
   onViewDetails?: (row: T) => void;
   onDownload?: (row: T) => void;
+  onPay?: (row: T) => void;
   useEqualColumnLayout?: boolean;
   useEqualRowHeight?: boolean;
 };
@@ -92,6 +93,7 @@ function TableSection<T extends Record<string, string> & { status?: string }>({
   contractSortable,
   onViewDetails,
   onDownload,
+  onPay,
   useEqualColumnLayout,
   useEqualRowHeight,
 }: TableSectionProps<T>) {
@@ -254,7 +256,11 @@ function TableSection<T extends Record<string, string> & { status?: string }>({
                   ) : null}
                   {showPayAction ? (
                     <td className={styles.payCol}>
-                      <button className={styles.payBtn} type="button">
+                      <button
+                        className={styles.payBtn}
+                        type="button"
+                        onClick={() => onPay?.(row)}
+                      >
                         Pay
                       </button>
                     </td>

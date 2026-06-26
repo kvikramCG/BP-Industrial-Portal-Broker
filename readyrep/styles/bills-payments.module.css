@@ -1066,6 +1066,82 @@
   background: #006000;
 }
 
+/* Payment Modal Styles */
+.paymentModal {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: min(430px, calc(100vw - 24px));
+  background: #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+.paymentBody {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  padding: 14px 16px 16px;
+  background: #ffffff;
+}
+
+.paymentSummary {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ebebeb;
+  border-radius: 4px;
+  background: #f9f9f9;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.paymentSummary p {
+  margin: 0;
+  font-family: 'Roboto', sans-serif;
+  font-size: 13px;
+  color: #252530;
+}
+
+.paymentFieldGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.paymentLabel {
+  font-family: 'Roboto', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #252530;
+}
+
+.paymentInput {
+  width: 100%;
+  height: 40px;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  padding: 0 10px;
+  font-family: 'Roboto', sans-serif;
+  font-size: 14px;
+  color: #252530;
+  box-sizing: border-box;
+}
+
+.paymentInputError {
+  border-color: #d93025;
+}
+
+.paymentError {
+  margin: 0;
+  color: #d93025;
+  font-family: 'Roboto', sans-serif;
+  font-size: 12px;
+}
+
 @media (max-width: 640px) {
   .invoiceModal {
     width: calc(100vw - 16px);
@@ -1076,5 +1152,9 @@
   .buttonStack {
     width: 100%;
     justify-content: flex-end;
+  }
+
+  .paymentModal {
+    width: calc(100vw - 16px);
   }
 }
