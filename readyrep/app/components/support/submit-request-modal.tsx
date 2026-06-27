@@ -1,5 +1,6 @@
 "use client";
 
+import type React from "react";
 import { useState } from "react";
 import Modal from "../ui/modal-box";
 import { CustomSelect } from "../ui/custom-select";
@@ -84,7 +85,7 @@ export function SubmitRequestModal({ isOpen, onClose }: SubmitRequestModalProps)
                 options={[
                   { label: "00313867", value: "00313867" },
                   { label: "00313868", value: "00313868" },
-                  { label: "00313869", value: "00313869" },
+                  { label: "00313869", value: "00313869" }
                 ]}
                 onChange={(val) => setFormData((prev) => ({ ...prev, meter: val }))}
               />
