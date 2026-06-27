@@ -17,9 +17,12 @@
   display: flex;
   background: #fff;
   flex-direction: column;
-  overflow: visible;
+  overflow-y: auto;      
+  overflow-x: visible;   /* still allow horizontal content to escape if needed */
+  max-height: 90vh;      
   justify-content: center;
   align-items: center;
+  /* overflow: visible; */
 }
 
 .body {
