@@ -17,6 +17,7 @@ export function LoginForm() {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [portalType, setPortalType] = useState<"billing" | "broker">("billing");
   const router = useRouter();
 
   const validateEmail = (email: string) => {
@@ -97,6 +98,23 @@ export function LoginForm() {
 
   return (
     <form className={styles.form} onSubmit={handleLogin}>
+      <div className={styles.portalToggle}>
+        <button
+          type="button"
+          className={`${styles.portalToggleBtn} ${portalType === "billing" ? styles.portalToggleBtnActive : ""}`}
+          onClick={() => setPortalType("billing")}
+        >
+          Billing Portal
+        </button>
+        <button
+          type="button"
+          className={`${styles.portalToggleBtn} ${portalType === "broker" ? styles.portalToggleBtnActive : ""}`}
+          onClick={() => setPortalType("broker")}
+        >
+          Broker Portal
+        </button>
+      </div>
+
       <div className={styles.inputGroup}>
         <Label className={styles.label} htmlFor="email">
           Email

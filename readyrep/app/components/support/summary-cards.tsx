@@ -1,5 +1,6 @@
 "use client";
 
+import { Info } from "lucide-react";
 import styles from "../../../styles/support-requests.module.css";
 
 type SummaryCard = {
@@ -21,6 +22,9 @@ export function SummaryCards() {
     <div className={styles.summaryGrid}>
       {summaryCards.map((card) => (
         <article key={card.id} className={styles.summaryCard}>
+          <div className={styles.cardInfoIcon}>
+            <Info size={18} className={styles.infoIcon} />
+          </div>
           <div className={styles.cardContent}>
             <img src={card.tag} alt={card.title} className={styles.cardIcon} />
             <div className={styles.cardInfo}>
