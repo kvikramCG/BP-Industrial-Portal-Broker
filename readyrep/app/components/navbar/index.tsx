@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Bell, CircleHelp, CircleUserRound, LogOut, UserCircle2, X } from "lucide-react";
 import styles from "@/styles/navbar.module.css";
@@ -66,7 +66,7 @@ function onLogoClick() {
   window.location.href = "/home";
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
+const NavbarInner: React.FC<NavbarProps> = ({ onTabCallback }) => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -308,5 +308,13 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
         </div>
       </div>
     </header>
+  );
+};
+
+export const Navbar: React.FC<NavbarProps> = (props) => {
+  return (
+    <Suspense fallback={null}>
+      <NavbarInner {...props} />
+    </Suspense>
   );
 };
