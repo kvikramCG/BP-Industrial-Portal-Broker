@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 import { getAsync, postAsync } from "@/utils/api-request";
+import { Navbar } from "@/app/components/navbar";
 
 import styles from "../../../styles/forgot-password.module.css";
 import {
@@ -94,6 +95,7 @@ export default function ForgotPassword(){
 
     return(
         <>
+            <Navbar onTabCallback={handleTabCallback}/>
             {/* {!passwordUpdated && ( */}
             <div
                 className={styles.container}
