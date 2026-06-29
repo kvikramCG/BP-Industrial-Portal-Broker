@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import axios from "axios";
 import { Card, CardContent, CardHeader } from "../ui/card";
 import {
@@ -57,28 +57,50 @@ type UsageApiResponse = {
 };
 
 type MeterSummaryResponse = {
+  contractId: string;
   meterId: string;
   label: string;
   lastUpdated: string;
-  currentMonthUsage: {
-    usageMWh: number;
+  totalUsage: {
+    totalMWh: number;
     vsLastMonthPercent: number;
     vsLastMonthDirection: "up" | "down";
   };
-  usageVsContracted: {
-    utilizedPercent: number;
-    usedMWh: number;
+  currentMonthUsage: {
+    usageMWh: number;
     contractedMWh: number;
   };
   peakDemand: {
     peakKW: number;
     peakDate: string;
   };
-  yoYChange: {
+  usageVariance: {
     changePercent: number;
     direction: "up" | "down";
     comparedMWh: number;
     comparedYear: number;
+  };
+};
+
+type UsageTrendDataPoint = {
+  day: number;
+  actualUsageMWh: number;
+  contractedBlockedVolumeMWh: number;
+  marketIndexVolumeMWh: number;
+  averageTemperatureF: number;
+};
+
+type UsageTrendResponse = {
+  contractId: string;
+  meterId: string;
+  startDate: string;
+  endDate: string;
+  dataPoints: UsageTrendDataPoint[];
+  summary: {
+    totalUsageMWh: number;
+    contractedBlockedVolumeMWh: number;
+    marketIndexVolumeMWh: number;
+    contractCoveragePercent: number;
   };
 };
 
@@ -140,8 +162,10 @@ export default function UsageTab() {
   const [contractSearchTerm, setContractSearchTerm] = useState("");
   const [contracts, setContracts] = useState<{ contractId: string; label: string }[]>([]);
   const [meterOptions, setMeterOptions] = useState<{ value: string; label: string }[]>([]);
+  const allMeterOptions = useRef<{ value: string; label: string }[]>([]);
   const [lastUpdated, setLastUpdated] = useState("");
   const [meterSummary, setMeterSummary] = useState<MeterSummaryResponse | null>(null);
+  const [usageTrend, setUsageTrend] = useState<UsageTrendResponse | null>(null);
 
   useEffect(() => {
     const fetchContractDropdown = async () => {
@@ -186,6 +210,7 @@ export default function UsageTab() {
         const data = res.data;
         const options = data.meters.map((m) => ({ value: m.meterId, label: m.label }));
         setMeterOptions(options);
+        allMeterOptions.current = options;
         if (options.length > 0) {
           setFilters((prev) => ({ ...prev, utility: options[0].value }));
         }
@@ -209,27 +234,108 @@ export default function UsageTab() {
     fetchMeterDropdown();
   }, []);
 
-  const fetchMeterSummary = useCallback(async () => {
-    try {
-      const token = sessionStorage.getItem("token") ?? "";
-      const res = await axios.get<MeterSummaryResponse>(
-        `${API_BASE_URL}/api/GetMeterSummary`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
-      setMeterSummary(res.data);
-    } catch {
-      // keep null; summaryMetrics will use fallback values
-    }
-  }, []);
+  useEffect(() => {
+    if (!contractId || !filters.utility) return;
+    const fetchContractMeterSummary = async () => {
+      try {
+        const token = sessionStorage.getItem("token") ?? "";
+        const res = await axios.get<MeterSummaryResponse>(
+          `${API_BASE_URL}/api/GetContractMeterSummary?contractId=${encodeURIComponent(contractId)}&meterId=${encodeURIComponent(filters.utility)}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+        setMeterSummary(res.data);
+      } catch {
+        setMeterSummary(null);
+      }
+    };
+    fetchContractMeterSummary();
+  }, [contractId, filters.utility]);
 
   useEffect(() => {
-    fetchMeterSummary();
-  }, [fetchMeterSummary]);
+    if (!contractId || !filters.utility || !filters.startDate || !filters.endDate) return;
+    const toISODate = (mmddyyyy: string) => {
+      const [m, d, y] = mmddyyyy.split("/");
+      return `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+    };
+    const fetchUsageTrend = async () => {
+      try {
+        const token = sessionStorage.getItem("token") ?? "";
+        const res = await axios.get<UsageTrendResponse>(
+          `${API_BASE_URL}/api/GetUsageTrend?contractId=${encodeURIComponent(contractId)}&meterId=${encodeURIComponent(filters.utility)}&startDate=${toISODate(filters.startDate)}&endDate=${toISODate(filters.endDate)}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+        setUsageTrend(res.data);
+      } catch {
+        setUsageTrend(null);
+      }
+    };
+    fetchUsageTrend();
+  }, [contractId, filters.utility, filters.startDate, filters.endDate]);
+
+  useEffect(() => {
+    if (!contractId || contractId === "all") {
+      setMeterOptions(allMeterOptions.current);
+      if (allMeterOptions.current.length > 0) {
+        setFilters((prev) => ({ ...prev, utility: allMeterOptions.current[0].value }));
+      }
+      return;
+    }
+    const fetchMetersByContract = async () => {
+      try {
+        const token = sessionStorage.getItem("token") ?? "";
+        const res = await axios.get(
+          `${API_BASE_URL}/api/GetMeterIdsByContractId?contractId=${encodeURIComponent(contractId)}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+        console.log("[GetMeterIdsByContractId] raw response:", res.data);
+        const raw: unknown[] = Array.isArray(res.data) ? res.data : [];
+        const options = raw
+          .map((m: unknown) => {
+            const rec = m as Record<string, string>;
+            const value =
+              rec.meterId ?? rec.MeterId ?? rec.meterID ?? rec.MeterID ?? rec.id ?? "";
+            const label =
+              rec.label ?? rec.Label ?? rec.name ?? rec.Name ?? rec.meterName ?? value;
+            return { value, label };
+          })
+          .filter((o) => o.value);
+        if (options.length > 0) {
+          setMeterOptions(options);
+          setFilters((prev) => ({ ...prev, utility: options[0].value }));
+        } else {
+          // API returned nothing useful — restore all meters
+          console.warn("[GetMeterIdsByContractId] no usable meters in response, restoring all");
+          setMeterOptions(allMeterOptions.current);
+          if (allMeterOptions.current.length > 0) {
+            setFilters((prev) => ({ ...prev, utility: allMeterOptions.current[0].value }));
+          }
+        }
+      } catch (err) {
+        console.error("[GetMeterIdsByContractId] error:", err);
+        // on error restore all meters
+        setMeterOptions(allMeterOptions.current);
+        if (allMeterOptions.current.length > 0) {
+          setFilters((prev) => ({ ...prev, utility: allMeterOptions.current[0].value }));
+        }
+      }
+    };
+    fetchMetersByContract();
+  }, [contractId]);
 
   const handlePreviousContract = () => {
     if (currentContractIndex > 0) {
@@ -311,11 +417,11 @@ export default function UsageTab() {
       {
         title: "Total Usage",
         value: meterSummary
-          ? meterSummary.currentMonthUsage.usageMWh.toFixed(0)
+          ? meterSummary.totalUsage.totalMWh.toFixed(0)
           : (totalUsage || records.reduce((sum, record) => sum + record.usage, 0)).toFixed(0),
         unit: "MWh",
         subtitle: meterSummary
-          ? `${meterSummary.currentMonthUsage.vsLastMonthPercent}% ${meterSummary.currentMonthUsage.vsLastMonthDirection === "up" ? "+" : "-"} vs last month`
+          ? `${meterSummary.totalUsage.vsLastMonthPercent}% ${meterSummary.totalUsage.vsLastMonthDirection === "up" ? "+" : "-"} vs last month`
           : "12% + vs last month",
         icon: "/Images/TotalUsage.svg",
       },
@@ -331,22 +437,22 @@ export default function UsageTab() {
       {
         title: "Current Month Usage",
         value: meterSummary
-          ? meterSummary.usageVsContracted.usedMWh.toFixed(1)
+          ? meterSummary.currentMonthUsage.usageMWh.toFixed(1)
           : records.reduce((sum, record) => sum + record.usage, 0).toFixed(1),
         unit: "MWh",
         subtitle: meterSummary
-          ? `${meterSummary.usageVsContracted.contractedMWh} MWh contracted`
+          ? `${meterSummary.currentMonthUsage.contractedMWh} MWh contracted`
           : "92 MWh contracted",
         icon: "/Images/CurrentMonthUsage.svg",
       },
       {
         title: "Usage Variance",
         value: meterSummary
-          ? meterSummary.yoYChange.changePercent.toFixed(1)
+          ? meterSummary.usageVariance.changePercent.toFixed(1)
           : (totalUsage > 0 ? Math.max(0, ((peakUsage - average) / Math.max(peakUsage, 1)) * 100) : 12.4).toFixed(1),
         unit: "%",
         subtitle: meterSummary
-          ? `${meterSummary.yoYChange.comparedMWh} MWh vs ${meterSummary.yoYChange.comparedYear}`
+          ? `${meterSummary.usageVariance.comparedMWh} MWh vs ${meterSummary.usageVariance.comparedYear}`
           : "148 MWh vs 2025",
         icon: "/Images/UsageVariance.svg",
       },
@@ -354,15 +460,42 @@ export default function UsageTab() {
     [average, meterSummary, peakUsage, records, totalUsage]
   );
 
-  const chartSource = usageData.length
-    ? usageData
-    : records.map((record) => ({
-        usageDate: record.date,
-        usageAmount: record.usage,
-        Status: record.usage > 9 ? "high" : record.usage > 7 ? "medium" : "low",
+  const displayRecords = useMemo(() => {
+    if (usageTrend && usageTrend.dataPoints.length > 0) {
+      const [year, month] = usageTrend.startDate.split("T")[0].split("-").map(Number);
+      const pad = (n: number) => String(n).padStart(2, "0");
+      return usageTrend.dataPoints.map((dp) => ({
+        date: `${year}-${pad(month)}-${pad(dp.day)}`,
+        meterId: usageTrend.meterId,
+        usage: dp.actualUsageMWh,
+        contractedVolume: dp.contractedBlockedVolumeMWh,
+        marketVolume: dp.marketIndexVolumeMWh,
+        averageTemperature: dp.averageTemperatureF,
       }));
+    }
+    return records;
+  }, [usageTrend, records]);
 
-  const filteredRecords = records.filter((record) =>
+  const chartSource = useMemo(() => {
+    if (usageTrend && usageTrend.dataPoints.length > 0) {
+      const [year, month] = usageTrend.startDate.split("T")[0].split("-").map(Number);
+      const pad = (n: number) => String(n).padStart(2, "0");
+      return usageTrend.dataPoints.map((dp) => ({
+        usageDate: `${year}-${pad(month)}-${pad(dp.day)}`,
+        usageAmount: dp.actualUsageMWh,
+        Status: (dp.actualUsageMWh > 4 ? "high" : dp.actualUsageMWh > 2 ? "medium" : "low") as UsageStatus,
+      }));
+    }
+    return usageData.length
+      ? usageData
+      : records.map((r) => ({
+          usageDate: r.date,
+          usageAmount: r.usage,
+          Status: (r.usage > 9 ? "high" : r.usage > 7 ? "medium" : "low") as UsageStatus,
+        }));
+  }, [usageTrend, usageData, records]);
+
+  const filteredRecords = displayRecords.filter((record) =>
     record.meterId.toLowerCase().includes(searchValue.toLowerCase())
   );
 
@@ -488,17 +621,15 @@ export default function UsageTab() {
 
         <Card className={styles.trendCard}>
           <CardContent className={styles.trendCardContent}>
-            <UsageChart data={chartSource} loading={loading} records={records} />
+            <UsageChart data={chartSource} loading={loading} records={displayRecords} />
             <ChartSummaryStats
-              totalUsage={records.reduce((sum, record) => sum + record.usage, 0)}
-              contractedVolume={records.reduce((sum, record) => sum + record.contractedVolume, 0)}
-              marketVolume={records.reduce((sum, record) => sum + record.marketVolume, 0)}
-              contractCoverage={
-                records.length > 0
-                  ? (records.reduce((sum, record) => sum + record.contractedVolume, 0) / 
-                    records.reduce((sum, record) => sum + record.usage, 0)) * 100
-                  : 0
-              }
+              totalUsage={usageTrend ? usageTrend.summary.totalUsageMWh : displayRecords.reduce((s, r) => s + r.usage, 0)}
+              contractedVolume={usageTrend ? usageTrend.summary.contractedBlockedVolumeMWh : displayRecords.reduce((s, r) => s + r.contractedVolume, 0)}
+              marketVolume={usageTrend ? usageTrend.summary.marketIndexVolumeMWh : displayRecords.reduce((s, r) => s + r.marketVolume, 0)}
+              contractCoverage={usageTrend ? usageTrend.summary.contractCoveragePercent
+                : displayRecords.length > 0
+                  ? (displayRecords.reduce((s, r) => s + r.contractedVolume, 0) / displayRecords.reduce((s, r) => s + r.usage, 0)) * 100
+                  : 0}
             />
           </CardContent>
         </Card>
