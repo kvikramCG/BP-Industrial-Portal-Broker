@@ -27,4 +27,8 @@ body {
   
 }
 
+nav{
+  height:0;
+}
+
 .navbar { display: none !important; height: 0;}
