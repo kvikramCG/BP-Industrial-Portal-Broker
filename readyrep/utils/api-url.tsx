@@ -1,4 +1,4 @@
-const apiBaseURL = "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net";
+const apiBaseURL = "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net"; // Updated Base URL
 
 export const HomePage = {
   validateZipCode: apiBaseURL + "/services/apexrest/Zip_Code",
