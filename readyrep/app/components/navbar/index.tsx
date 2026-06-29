@@ -18,7 +18,7 @@ interface CustomerHelpline {
 }
 
 interface NavbarProps {
-  onTabCallback: (callbackData : string) => void;  
+  onTabCallback: (callbackData: string) => void;
 }
 
 function onLogoClick() {
