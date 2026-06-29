@@ -1,510 +1,334 @@
-.container {
-  background: #ffffff;
-  border-bottom: 1px solid #e7ebdf;
-  box-shadow: 0 2px 8px rgba(13, 30, 12, 0.08);
-  padding: 0 24px;
+/* Profile section styles */
+.profileSection {
   position: relative;
-  z-index: 30;
-}
-
-.subcontainer {
-  align-items: center;
   display: flex;
-  gap: 24px;
-  justify-content: space-between;
-  margin: 0 auto;
-  min-height: 56px;
-  width: 100%;
+  flex-direction: row;
+  /* flex-direction: row; */
+  /* justify-content: space-between; */
+  margin-left: 18px;
+  /* border: 2px solid red; */
+  gap: 6px;
 }
 
-.logoButton {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-  display: inline-flex;
-  flex: 0 0 auto;
-  justify-content: center;
-  padding: 0;
-}
-
-.logoMark {
-  display: block;
-  height: 38px;
-  object-fit: contain;
-  width: 38px;
-}
-
-.navLinks {
-  align-items: center;
-  display: flex;
-  flex: 1 1 auto;
-  gap: 24px;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.navLinks::-webkit-scrollbar {
+.tabMenu{
   display: none;
 }
 
-.navLink {
-  background: transparent;
-  border: 0;
-  color: #1f2521;
-  cursor: pointer;
-  flex: 0 0 auto;
-  font-family: var(--font-inter), sans-serif;
-  font-size: 12px;
+.profileInitials {
+  /* display: flex;
+  flex-direction: row;
+  justify-content: space-between; */
+  width: 35px;
+  height: 35px;
+  /* background: #28519e;  */
+  /* color: #fff; */
+  background: #b8dde1;
+
+  color: #28519e;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "roboto";
   font-weight: 500;
-  line-height: 1;
-  padding: 17px 0 11px;
-  position: relative;
-  transition: color 0.2s ease;
-  white-space: nowrap;
+
+  font-size: 16px;
+
+  line-height: 20px;
+  letter-spacing: 0%;
+
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  /* border: 2px solid red; */
 }
 
-.navLink::after {
-  background: transparent;
-  bottom: 4px;
-  content: "";
-  height: 2px;
-  left: 0;
-  position: absolute;
-  right: 0;
-}
-
-.navLink:hover {
-  color: #6b8f1a;
-}
-
-.navLinkActive {
-  color: #1f2521;
-}
-
-.navLinkActive::after {
-  background: #007F00;
-}
-
-.actions {
+.profileButton {
   align-items: center;
   display: flex;
-  flex: 0 0 auto;
-  gap: 14px;
-}
-
-.iconButton {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  color: #007F00;
-  cursor: pointer;
-  display: inline-flex;
-  height: 34px;
   justify-content: center;
   padding: 0;
-  position: relative;
-  width: 34px;
 }
 
-.icon {
-  height: 24px;
-  width: 24px;
-}
-
-.statusDot {
-  background: #7ab43a;
-  border: 3px solid #ffffff;
-  border-radius: 999px;
-  height: 11px;
-  position: absolute;
-  right: 1px;
-  top: 1px;
-  width: 11px;
-}
-
-.notificationContainer {
-  position: relative;
-}
-
-.notificationDropdown {
-  background: #ffffff;
-  border-left: 1px solid #e5e5e5;
-  border-radius: 0;
-  box-shadow: none;
-  height: calc(100vh - 56px);
-  max-height: none;
-  overflow-y: auto;
-  position: fixed;
-  right: 0;
-  top: 56px;
-  width: 340px;
-  z-index: 40;
-}
-
-.notificationHeader {
-  align-items: center;
-  border-bottom: 1px solid #e5e5e5;
-  display: flex;
-  justify-content: space-between;
-  padding: 10px 16px;
-}
-
-.notificationTitle {
-  color: #202233;
-  font-family: var(--font-inter), sans-serif;
-  font-size: 17px;
-  font-weight: 700;
-  margin: 0;
-}
-
-.closeButton {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  color: #666666;
+.arrowIcon {
+  color: #28519e;
+  transition: transform 0.2s ease-in-out;
+  height: 15px;
   cursor: pointer;
-  display: flex;
-  height: 28px;
-  justify-content: center;
-  padding: 0;
-  width: 28px;
+  width: 15px;
+
+  /* border: 2px solid red;  */
+  /* font-size: 16px; */
 }
 
-.closeIcon {
-  height: 20px;
-  width: 20px;
-}
+.profileMenu {
+  position: absolute;
+  top: 40px;
+  /* margin-left: 4px; */
+  /* left: 0; */
 
-.notificationList {
+  /* left: 4px; */
+  right: 0;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  min-width: 100px;
+  /* min-width: 120px; */
+  z-index: 10;
+  padding: 2px 2px;
   display: flex;
   flex-direction: column;
-  max-height: 500px;
-  overflow-y: auto;
-}
-
-.notificationItem {
-  align-items: flex-start;
-  border-bottom: 1px solid #f0f0f0;
-  display: flex;
-  gap: 12px;
-  padding: 12px 14px;
-}
-
-.notificationItem:last-child {
-  border-bottom: 0;
-}
-
-.notificationIconBox {
   align-items: center;
-  background: #e8f5e9;
-  border-radius: 8px;
-  display: flex;
-  flex-shrink: 0;
-  height: 36px;
-  justify-content: center;
-  width: 36px;
+  /* border: 2px solid red; */
 }
 
-.notificationIcon {
-  font-size: 18px;
-  line-height: 1;
-}
-
-.notificationContent {
-  flex: 1;
-}
-
-.notificationTitleRow {
-  align-items: center;
-  display: flex;
-  gap: 12px;
-  justify-content: space-between;
-  margin-bottom: 3px;
-}
-
-.notificationItemTitle {
-  color: #202233;
-  font-family: var(--font-inter), sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  margin: 0;
-}
-
-.notificationMeter {
-  color: #999999;
-  font-family: var(--font-inter), sans-serif;
-  font-size: 11px;
-  font-weight: 400;
-  white-space: nowrap;
-}
-
-.notificationMessage {
-  color: #666666;
-  font-family: var(--font-inter), sans-serif;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.35;
-  margin: 0 0 6px;
-}
-
-.notificationMeta {
-  align-items: center;
-  display: flex;
-  gap: 12px;
-  justify-content: space-between;
-}
-
-.notificationTime {
-  color: #999999;
-  font-family: var(--font-inter), sans-serif;
-  font-size: 10px;
-  font-weight: 400;
-}
-
-.notificationLink {
-  color: #007F00;
-  font-family: var(--font-inter), sans-serif;
-  font-size: 11px;
+.logoutButton {
+  color: red;
   font-weight: 600;
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 2px;
-  white-space: nowrap;
-}
-
-.notificationLink:hover {
-  color: #005c00;
-}
-
-.profileContainer {
-  position: relative;
-}
-
-.profileDropdown {
-  background: #ffffff;
-  border: 1px solid #e5e5e5;
-  border-radius: 14px;
-  box-shadow: 0 14px 30px rgba(16, 20, 14, 0.15);
-  overflow: hidden;
-  position: absolute;
-  right: 0;
-  top: calc(100% + 14px);
-  width: 240px;
-  z-index: 40;
-}
-
-.profileInfoBlock {
-  border-bottom: 1px solid #e5e5e5;
-  padding: 14px 12px 10px;
-}
-
-.profileName {
-  color: #202233;
-  font-family: var(--font-inter), sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1.15;
-  margin: 0 0 4px;
-}
-
-.profileEmail {
-  color: #999999;
-  font-family: var(--font-inter), sans-serif;
-  font-size: 12px;
-  font-weight: 400;
-  line-height: 1.18;
-  margin: 0;
-}
-
-.profileMenuItem {
-  align-items: center;
-  background: #ffffff;
-  border: 0;
-  border-bottom: 1px solid #e5e5e5;
+  font-size: 15px;
+  padding: 10px 0;
+  border: none;
+  background: none;
   cursor: pointer;
-  display: flex;
-  font-family: var(--font-inter), sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  gap: 10px;
-  padding: 10px 12px;
-  text-align: left;
+  text-align: center;
   width: 100%;
 }
-
-.profileMenuItem:last-child {
-  border-bottom: 0;
+.container {
+  /* padding: 0px 2%; */
+  padding: 0.5rem;
+  background-color: #ffffff;
+  /* box-shadow: 0px 2px 10px rgb(0 0 0 / 16%); */
+  /* display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative; */
+  min-height: 100%;
 }
 
-.profileMenuIcon {
-  height: 16px;
-  width: 16px;
+.item {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  /* border: 2px solid red; */
 }
 
-.userInfoMenuItem {
-  color: #007F00;
-  transition: background-color 0.2s ease;
+.navigationContainer {
+  display: flex;
+  flex-direction: row;
+  justify-content: end;
+  align-items: center;
+  gap: 25px;
 }
 
-.userInfoMenuItem:hover {
-  background-color: #f5f5f5;
+.helpline {
+  display: flex;
+  flex-direction: column;
+  /* align-items: center; */
+  text-wrap: nowrap;
 }
 
-.logoutMenuItem {
-  color: #cf3f08;
-  transition: background-color 0.2s ease;
+.navigationButton {
+  cursor: pointer;
+  background: #ffb81c;
+  color: black;
+  font-size: 14px;
+  border-radius: 2px;
+  margin-right: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6%;
 }
 
-.logoutMenuItem:hover {
-  background-color: #fff5f0;
+.callButton {
+  padding: 4% 0px;
+  cursor: pointer;
 }
+
+.text {
+  font-family: "inter";
+
+  font-weight: 700;
+  color: #28519e;
+  font-size: 16px;
+
+  line-height: 100%;
+  letter-spacing: 0%;
+}
+
+.subtitle {
+  font-family: "inter";
+
+  color: #28519e;
+
+  line-height: 100%;
+  letter-spacing: 0%;
+  margin-top: 5px;
+  font-weight: 400;
+}
+
+.loaderContainer {
+  display: flex;
+  justify-content: center;
+}
+
+.loader {
+  margin-top: 2.5px;
+  margin-right: 10px;
+  border: solid #28519e;
+  border-top: solid white;
+  border-radius: 1000%;
+  width: 15px;
+  height: 15px;
+  animation: spin 2s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
 
 @media (max-width: 900px) {
-  .container {
-    padding: 0 16px;
+  /* .container{
+    flex-direction: row !important;
+  } */
+  .subcontainer{
+    width: 400px !important;
   }
-
-  .subcontainer {
-    gap: 16px;
+  .profileMenu{
+    display: none;
   }
-
-  .navLinks {
-    gap: 18px;
+  .tabMenu{
+    display: block;
+    padding-inline-end: 0px;
   }
-
-  .notificationDropdown {
-    width: 300px;
-    right: 0;
-    top: 56px;
-    height: calc(100vh - 56px);
+  .tabContainer{
+    flex-wrap: wrap;
+    gap: 1%;
+    justify-content: center;
   }
-
-  .profileDropdown {
-    width: 220px;
+  /* .container {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 0.5rem 2%;
+    gap: 10px;
+    box-shadow: 0px 2px 20px 0px #00000014;
+  } */
+  .navigationContainer {
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-items: flex-end;
   }
-
-  .profileInfoBlock {
-    padding: 14px 12px 10px;
+  .item {
+    flex-direction: column;
+    /* align-items: flex-start; */
+    gap: 8px;
   }
-
-  .profileName {
-    font-size: 16px;
-    margin-bottom: 5px;
+  .profileSection {
+    margin-left: 0;
+    margin-top: 8px;
   }
-
-  .profileEmail {
-    font-size: 12px;
-  }
-
-  .profileMenuItem {
-    font-size: 13px;
-    padding: 10px 12px;
+  .text {
+    font-size: 14px;
+    line-height: 18px;
   }
 }
 
 @media (max-width: 600px) {
-  .container {
-    padding: 0 12px;
-  }
-
-  .subcontainer {
+  /* .container {
+    flex-direction: row !important;
+    align-items: center;
+    padding: 0.5rem 2%;
     gap: 12px;
-    min-height: 52px;
-  }
-
-  .navLinks {
-    gap: 16px;
-  }
-
-  .navLink {
-    font-size: 11px;
-    padding: 16px 0 10px;
-  }
-
-  .actions {
+  } */
+  .navigationContainer {
+    flex-direction: row;
     gap: 8px;
+    width: 100%;
   }
-
-  .iconButton {
-    height: 30px;
-    width: 30px;
+  .item {
+    flex-direction: column;
+    /* align-items: flex-start; */
+    gap: 6px;
+    width: 100%;
   }
-
-  .icon {
-    height: 21px;
-    width: 21px;
+  .profileSection {
+    margin-left: 0;
+    margin-top: 10px;
   }
-
-  .notificationDropdown {
-    right: 0;
-    top: 52px;
-    width: 280px;
-    height: calc(100vh - 52px);
-  }
-
-  .notificationItem {
-    padding: 12px 16px;
-  }
-
-  .notificationIconBox {
-    height: 40px;
-    width: 40px;
-  }
-
-  .notificationIcon {
-    font-size: 20px;
-  }
-
-  .notificationItemTitle {
-    font-size: 16px;
-  }
-
-  .notificationMessage {
-    font-size: 14px;
-  }
-
-  .profileDropdown {
-    right: 0;
-    width: 200px;
-  }
-
-  .profileInfoBlock {
-    padding: 12px 10px;
-  }
-
-  .profileName {
-    font-size: 14px;
-    margin-bottom: 4px;
-  }
-
-  .profileEmail {
-    font-size: 11px;
-  }
-
-  .profileMenuItem {
+  .text {
     font-size: 12px;
-    gap: 8px;
-    padding: 10px;
+    line-height: 15px;
   }
-
-  .profileMenuIcon {
-    height: 16px;
-    width: 16px;
+  .profileMenu {
+    right: 0;
+    left: auto;
+    min-width: 90px;
+  }
+  /* .item{
+    padding-left: 2.5rem;
+    padding-right: 1rem;
+  } */
+}
+ 
+@media (max-width: 430px) {
+  /* .container {
+    padding: 0.25rem 1%;
+    gap: 8px;
+  } */
+  .text {
+    font-size: 10px;
+  }
+  .profileInitials {
+    width: 28px;
+    height: 28px;
+    font-size: 12px;
+  }
+  .subcontainer{
+    width: 300px !important;
   }
 }
 
-@media (max-width: 430px) {
-  .container {
-    padding: 0 10px;
-  }
+.tabContainer{
+  padding: 1%;
+  /* border: 2px solid red ; */
+  display: flex;
+  /* flex-wrap: wrap; */
+  flex-direction: row;
+  justify-content: center;
+  /* width: 90%; */
+  /* align-self: center!important; */
+  gap: 1%;
+  /* justify-content: space-between; */
+}
 
-  .subcontainer {
-    gap: 10px;
-  }
+.tabTrigger{
+  /* padding-inline: 1%; */
+  /* border: 2px solid red ; */
+  /* text-align: top; */
+  width: 10%;
+  text-wrap: wrap;
+  font-size: 14px;
+}
+.tabActive{
+  /* border: 2px solid blue ; */
+  /* padding-top: 0 !important;
+  padding-bottom: 0 !important; */
+  padding-inline: 4% !important;
+  color: #fff;
+  background: #28519e;
+  width: 10%;
+  text-wrap: wrap;
+  font-size: 14px;
+}
 
-  .navLinks {
-    gap: 14px;
-  }
+.subcontainer{
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  justify-self: center;
 }
