@@ -1,4 +1,4 @@
-import { AllUsersSection } from "./all-users-section";
+import { AllUsersSection } from "../components/account-management/all-users-section";
 
 const accountSummaryItems = [
   { label: "Total Users", value: "4" },
