@@ -1,0 +1,97 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import logo from "./logo.png";
+import styles from "../../styles/forgotpassword-page.module.css";
+
+export default function ForgotPasswordPage() {
+	const [email, setEmail] = useState("");
+	const [error, setError] = useState("");
+
+	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+		event.preventDefault();
+
+		const trimmed = email.trim();
+		if (!trimmed) {
+			setError("Email is required");
+			return;
+		}
+
+		const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+		if (!emailPattern.test(trimmed)) {
+			setError("Please enter a valid email address");
+			return;
+		}
+
+		setError("");
+	};
+
+	return (
+		<main className={styles.page}>
+			<section className={styles.card}>
+				<div className={styles.brandWrap}>
+					<Image
+						src={logo}
+						alt="bp logo"
+						width={56}
+						height={74}
+						className={styles.logo}
+						priority
+					/>
+				</div>
+
+				<h1 className={styles.title}>Forgot Password?</h1>
+				<p className={styles.subtitle}>
+					Enter the email address associated with your account.
+					<br />
+					We&apos;ll send you a link to reset your password.
+				</p>
+
+				<form className={styles.form} onSubmit={handleSubmit} noValidate>
+					<label htmlFor="forgot-email" className={styles.label}>
+						Email
+					</label>
+					<input
+						id="forgot-email"
+						name="email"
+						type="email"
+						required
+						value={email}
+						onChange={(e) => {
+							setEmail(e.target.value);
+							if (error) {
+								setError("");
+							}
+						}}
+						className={`${styles.input} ${error ? styles.inputError : ""}`}
+					/>
+
+					{error ? <p className={styles.error}>{error}</p> : null}
+
+					<div className={styles.actionsGroup}>
+						<button type="submit" className={styles.submitBtn}>
+							Send Reset Link
+						</button>
+
+						<Link href="/auth/login" className={styles.backLink}>
+							Back to Sign In
+						</Link>
+					</div>
+				</form>
+
+				<div className={styles.helpCard}>
+					<p className={styles.helpTitle}>Can&apos;t remember your email?</p>
+					<p className={styles.helpText}>Find your account using your Contract ID.</p>
+					<button type="button" className={styles.helpLink}>
+						<span className={styles.helpLinkText}>Find Email</span>
+						<span className={styles.chevron} aria-hidden="true">
+							{">"}
+						</span>
+					</button>
+				</div>
+			</section>
+		</main>
+	);
+}

@@ -8,56 +8,6 @@
   gap: 32px;
 }
 
-.accountHeroSection {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.accountHeroTitle {
-  color: #2a2d38;
-  font-family: "inter";
-  font-size: 34px;
-  font-weight: 700;
-  line-height: 1.1;
-  margin: 0;
-}
-
-.accountHeroStats {
-  align-items: center;
-  background: linear-gradient(90deg, #1f9800 0%, #9dc300 100%);
-  border-radius: 6px;
-  display: grid;
-  gap: 12px;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  min-height: 74px;
-  padding: 10px 16px;
-}
-
-.accountHeroStatItem {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.accountHeroStatLabel {
-  color: #ffffff;
-  font-family: "inter";
-  font-size: 15px;
-  font-weight: 500;
-  line-height: 1.2;
-  margin: 0;
-}
-
-.accountHeroStatValue {
-  color: #ffffff;
-  font-family: "inter";
-  font-size: 31px;
-  font-weight: 700;
-  line-height: 1;
-  margin: 0;
-}
-
 /* Help Section */
 .helpSection {
   margin-bottom: 40px;
@@ -233,23 +183,6 @@
     gap: 20px;
     padding: 0 8px;
   }
-
-  .accountHeroTitle {
-    font-size: 30px;
-  }
-
-  .accountHeroStats {
-    min-height: 68px;
-  }
-
-  .accountHeroStatLabel {
-    font-size: 14px;
-  }
-
-  .accountHeroStatValue {
-    font-size: 28px;
-  }
-
   .servicesGrid {
     gap: 18px;
   }
@@ -268,25 +201,6 @@
     padding: 0 4px;
     width: 400px;
   }
-
-  .accountHeroTitle {
-    font-size: 26px;
-  }
-
-  .accountHeroStats {
-    gap: 10px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    min-height: 96px;
-  }
-
-  .accountHeroStatLabel {
-    font-size: 13px;
-  }
-
-  .accountHeroStatValue {
-    font-size: 24px;
-  }
-
   .servicesGrid {
     grid-template-columns: 1fr;
     gap: 10px;
@@ -317,30 +231,6 @@
 }
 
 @media (max-width:430px){
-  .accountHeroSection {
-    width: 300px;
-    justify-self: center;
-  }
-
-  .accountHeroTitle {
-    font-size: 24px;
-  }
-
-  .accountHeroStats {
-    border-radius: 6px;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    min-height: 108px;
-    padding: 10px 12px;
-  }
-
-  .accountHeroStatLabel {
-    font-size: 12px;
-  }
-
-  .accountHeroStatValue {
-    font-size: 22px;
-  }
-
   .helpSection{
     display: flex;
     flex-direction: column;
