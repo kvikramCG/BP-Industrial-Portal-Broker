@@ -1,45 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "../../../styles/bills-payments.module.css";
-import {
-  invoiceHistoryRows,
-  outstandingInvoices,
-  paymentHistoryRows,
-  summaryMetrics,
-} from "./data";
 import TableSection from "./table-section";
 import InvoiceModal from "./invoice-modal";
 import PaymentModal from "./payment-modal";
-import { InvoiceHistoryRow, OutstandingInvoice, PaymentHistoryRow } from "./types";
+import { InvoiceHistoryRow, OutstandingInvoice, PaymentHistoryRow, SummaryMetric } from "./types";
+import {
+  getBillingSummary,
+  getInvoiceDetail,
+  getInvoiceHistory,
+  getOutstandingInvoices,
+  getPaymentHistory,
+  InvoiceDetailData,
+  makePayment,
+} from "@/services/billing-service";
+import {
+  invoiceHistoryRows as invoiceHistoryFallback,
+  outstandingInvoices as outstandingInvoicesFallback,
+  paymentHistoryRows as paymentHistoryFallback,
+  summaryMetrics as summaryMetricsFallback,
+} from "./data";
 
 type InvoiceRow = OutstandingInvoice | InvoiceHistoryRow;
 
-type ChargeBreakdown = {
-  label: string;
-  amount: number;
-};
-
-type MeterCharge = {
-  meterId: string;
-  usage: string;
-  amount: number;
-};
-
-type InvoiceDocumentData = {
-  invoiceId: string;
-  invoiceDate: string;
-  contractId: string;
-  totalDue: string;
-  dueDate?: string;
-  pastDue?: string;
-  status?: string;
-  chargeBreakdown: ChargeBreakdown[];
-  totalAmount: number;
-  meterCharges: MeterCharge[];
-  totalMeterCharges: number;
-  columnDetails: Array<{ label: string; value: string }>;
-};
+type InvoiceDocumentData = InvoiceDetailData;
 
 const formatCurrency = (amount: number): string => {
   return new Intl.NumberFormat("en-US", {
@@ -50,11 +35,6 @@ const formatCurrency = (amount: number): string => {
   }).format(amount);
 };
 
-const parseCurrency = (value: string): number => {
-  const parsed = Number(value.replace(/[^0-9.-]/g, ""));
-  return Number.isFinite(parsed) ? parsed : 0;
-};
-
 const escapeHtml = (value: string): string => {
   return value
     .replace(/&/g, "&amp;")
@@ -62,58 +42,6 @@ const escapeHtml = (value: string): string => {
     .replace(/>/g, "&gt;")
     .replace(/\"/g, "&quot;")
     .replace(/'/g, "&#39;");
-};
-
-const buildInvoiceDataFromRow = (row: InvoiceRow): InvoiceDocumentData => {
-  const totalAmount = parseCurrency(row.totalDue);
-
-  const chargeBreakdown: ChargeBreakdown[] = [
-    { label: "Energy charge", amount: totalAmount * 0.72 },
-    { label: "Capacity charge", amount: totalAmount * 0.08 },
-    { label: "Renewable energy charge", amount: totalAmount * 0.04 },
-    { label: "Losses", amount: totalAmount * 0.03 },
-    { label: "Transmission charge", amount: totalAmount * 0.08 },
-    { label: "Taxes", amount: totalAmount * 0.05 },
-  ];
-
-  const meterCharges: MeterCharge[] = [
-    { meterId: "00313867", usage: "500 MWh", amount: totalAmount * 0.42 },
-    { meterId: "00313868", usage: "700 MWh", amount: totalAmount * 0.58 },
-  ];
-
-  const totalMeterCharges = meterCharges.reduce((sum, charge) => sum + charge.amount, 0);
-  const invoiceDate = "date" in row ? row.date : row.dueDate;
-
-  const columnDetails: Array<{ label: string; value: string }> = [
-    { label: "Invoice ID", value: row.invoiceId },
-    { label: "Contract ID", value: row.contractId },
-    { label: "Total Due", value: row.totalDue },
-  ];
-
-  if ("dueDate" in row) {
-    columnDetails.push({ label: "Due Date", value: row.dueDate });
-    columnDetails.push({ label: "Status", value: row.status });
-  }
-
-  if ("pastDue" in row) {
-    columnDetails.push({ label: "Date", value: row.date });
-    columnDetails.push({ label: "Past Due", value: row.pastDue });
-  }
-
-  return {
-    invoiceId: row.invoiceId,
-    invoiceDate,
-    contractId: row.contractId,
-    totalDue: row.totalDue,
-    dueDate: "dueDate" in row ? row.dueDate : undefined,
-    pastDue: "pastDue" in row ? row.pastDue : undefined,
-    status: "status" in row ? row.status : undefined,
-    chargeBreakdown,
-    totalAmount,
-    meterCharges,
-    totalMeterCharges,
-    columnDetails,
-  };
 };
 
 const createInvoiceWordDocument = (invoice: InvoiceDocumentData): string => {
@@ -215,19 +143,65 @@ const downloadInvoiceAsWord = (invoice: InvoiceDocumentData): void => {
 };
 
 export default function BillsAndPayments() {
+  const [summaryMetrics, setSummaryMetrics] = useState<SummaryMetric[]>(summaryMetricsFallback);
+  const [outstandingInvoices, setOutstandingInvoices] = useState<OutstandingInvoice[]>(outstandingInvoicesFallback);
+  const [invoiceHistoryRows, setInvoiceHistoryRows] = useState<InvoiceHistoryRow[]>(invoiceHistoryFallback);
+  const [paymentHistoryRows, setPaymentHistoryRows] = useState<PaymentHistoryRow[]>(paymentHistoryFallback);
+  const [apiError, setApiError] = useState<string>("");
   const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [selectedInvoiceData, setSelectedInvoiceData] = useState<InvoiceDocumentData | null>(null);
   const [selectedPaymentInvoice, setSelectedPaymentInvoice] = useState<OutstandingInvoice | null>(null);
+  const [isInvoiceLoading, setIsInvoiceLoading] = useState(false);
+  const [isPaymentSubmitting, setIsPaymentSubmitting] = useState(false);
+  const [paymentSubmitError, setPaymentSubmitError] = useState("");
 
-  const handleViewInvoice = (row: InvoiceRow) => {
-    setSelectedInvoiceData(buildInvoiceDataFromRow(row));
-    setIsInvoiceModalOpen(true);
+  const fetchData = async () => {
+    try {
+      console.log("Calling billing APIs");
+      setApiError("");
+      const summary = await getBillingSummary();
+      const outstanding = await getOutstandingInvoices();
+      const invoiceHistory = await getInvoiceHistory();
+      const paymentHistory = await getPaymentHistory();
+
+      setSummaryMetrics(summary);
+      setOutstandingInvoices(outstanding);
+      setInvoiceHistoryRows(invoiceHistory);
+      setPaymentHistoryRows(paymentHistory);
+    } catch (error) {
+      console.error("API error:", error);
+      setApiError("Unable to load billing data.");
+    }
   };
 
-  const handleDownloadInvoice = (row: InvoiceRow) => {
-    const invoiceData = buildInvoiceDataFromRow(row);
-    downloadInvoiceAsWord(invoiceData);
+  useEffect(() => {
+    console.log("Component mounted");
+    fetchData();
+  }, []);
+
+  const handleViewInvoice = async (row: InvoiceRow) => {
+    try {
+      setIsInvoiceLoading(true);
+      console.log("Calling billing APIs");
+      const details = await getInvoiceDetail(row.invoiceId);
+      setSelectedInvoiceData(details);
+      setIsInvoiceModalOpen(true);
+    } catch {
+      setApiError("Unable to fetch invoice details right now.");
+    } finally {
+      setIsInvoiceLoading(false);
+    }
+  };
+
+  const handleDownloadInvoice = async (row: InvoiceRow) => {
+    try {
+      console.log("Calling billing APIs");
+      const details = await getInvoiceDetail(row.invoiceId);
+      downloadInvoiceAsWord(details);
+    } catch {
+      setApiError("Unable to download invoice details right now.");
+    }
   };
 
   const handlePayInvoice = (row: OutstandingInvoice) => {
@@ -249,7 +223,29 @@ export default function BillsAndPayments() {
   const handleClosePaymentModal = () => {
     setIsPaymentModalOpen(false);
     setSelectedPaymentInvoice(null);
+    setPaymentSubmitError("");
   };
+
+  const handlePaymentSubmit = async (payload: {
+    invoiceId: string;
+    contractId: string;
+    accountNumber: string;
+    routingNumber: string;
+  }) => {
+    try {
+      setIsPaymentSubmitting(true);
+      setPaymentSubmitError("");
+      console.log("Calling billing APIs");
+      await makePayment(payload);
+      handleClosePaymentModal();
+      await fetchData();
+    } catch {
+      setPaymentSubmitError("Payment submission failed. Please check details and try again.");
+    } finally {
+      setIsPaymentSubmitting(false);
+    }
+  };
+
   const outstandingColumns = [
     {
       key: "invoiceId",
@@ -342,6 +338,10 @@ export default function BillsAndPayments() {
     <div className={styles.container}>
       <h1 className={styles.pageTitle}>Bills &amp; Payments</h1>
 
+      {apiError ? <p className={styles.paymentError}>{apiError}</p> : null}
+
+      {isInvoiceLoading ? <p className={styles.metricLabel}>Loading invoice details...</p> : null}
+
       <section className={styles.metricsStrip}>
         {summaryMetrics.map((metric) => (
           <article key={metric.label} className={styles.metricCard}>
@@ -416,6 +416,9 @@ export default function BillsAndPayments() {
           contractId={selectedPaymentInvoice.contractId}
           totalDue={selectedPaymentInvoice.totalDue}
           dueDate={selectedPaymentInvoice.dueDate}
+          onSubmit={handlePaymentSubmit}
+          isSubmitting={isPaymentSubmitting}
+          submitError={paymentSubmitError}
           onClose={handleClosePaymentModal}
         />
       )}
