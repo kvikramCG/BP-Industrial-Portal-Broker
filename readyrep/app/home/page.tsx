@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { HeroSection } from "../components/homepage-hero-section";
 import { Navbar } from "../components/navbar";
@@ -14,7 +15,9 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
-      <Navbar />
+      <Suspense fallback={null}>
+        <Navbar />
+      </Suspense>
       <div style={{ background: "#28519e", minHeight: "100vh" }}>
         <div style={{ minHeight: "fit-content" }}>
           <HeroSection />
