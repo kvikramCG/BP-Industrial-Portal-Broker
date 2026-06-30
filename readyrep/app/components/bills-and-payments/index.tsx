@@ -168,8 +168,12 @@ export default function BillsAndPayments() {
       setOutstandingInvoices(outstanding);
       setInvoiceHistoryRows(invoiceHistory);
       setPaymentHistoryRows(paymentHistory);
-    } catch (error) {
-      console.error("API error:", error);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : "Unable to load billing data.";
+      if (message.includes("Unauthorized")) {
+        setApiError("Billing access token is expired or invalid. Update NEXT_API_TOKEN and restart the app.");
+        return;
+      }
       setApiError("Unable to load billing data.");
     }
   };

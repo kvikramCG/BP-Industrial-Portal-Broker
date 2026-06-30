@@ -78,9 +78,14 @@ const requestJson = async <TResponse>(
 		},
 	});
 
+	const rawBody = await response.text();
+
 	if (!response.ok) {
-		const details = await response.text();
-		const preview = details.length > 500 ? `${details.slice(0, 500)}...` : details;
+		if (response.status === 401) {
+			throw new Error("Unauthorized: billing token is expired or invalid.");
+		}
+
+		const preview = rawBody.length > 500 ? `${rawBody.slice(0, 500)}...` : rawBody;
 		throw new Error(`${endpoint} failed with status ${response.status}. Response: ${preview}`);
 	}
 
@@ -88,7 +93,15 @@ const requestJson = async <TResponse>(
 		return {} as TResponse;
 	}
 
-	return (await response.json()) as TResponse;
+	if (!rawBody.trim()) {
+		return {} as TResponse;
+	}
+
+	try {
+		return JSON.parse(rawBody) as TResponse;
+	} catch {
+		throw new Error(`${endpoint} returned non-JSON response.`);
+	}
 };
 
 const asRecord = (value: unknown): Record<string, unknown> => {
@@ -97,34 +110,6 @@ const asRecord = (value: unknown): Record<string, unknown> => {
 	}
 
 	return value as Record<string, unknown>;
-};
-
-const getFirstRecord = (value: unknown): Record<string, unknown> => {
-	const record = asRecord(value);
-
-	const knownRecordKeys = [
-		"data",
-		"item",
-		"result",
-		"invoice",
-		"invoiceDetail",
-		"details",
-	];
-
-	for (const key of knownRecordKeys) {
-		const candidate = record[key];
-		if (candidate && typeof candidate === "object" && !Array.isArray(candidate)) {
-			return candidate as Record<string, unknown>;
-		}
-	}
-
-	for (const candidate of Object.values(record)) {
-		if (candidate && typeof candidate === "object" && !Array.isArray(candidate)) {
-			return candidate as Record<string, unknown>;
-		}
-	}
-
-	return record;
 };
 
 const getFirstArray = (value: unknown): unknown[] => {
@@ -325,39 +310,8 @@ export const getPaymentHistory = async (): Promise<PaymentHistoryRow[]> => {
 };
 
 export const getInvoiceDetail = async (invoiceId: string): Promise<InvoiceDetailData> => {
-	const endpointCandidates = ["GetInvoiceDetail", "GetInvoiceDetailsByInvoiceId"];
-	const queryCandidates: Record<string, string>[] = [
-		{ invoiceId },
-		{ InvoiceId: invoiceId },
-		{ invoiceID: invoiceId },
-	];
-
-	let payload: unknown;
-	let lastError: unknown;
-
-	for (const endpoint of endpointCandidates) {
-		for (const query of queryCandidates) {
-			try {
-				payload = await requestJson<unknown>(endpoint, { method: "GET" }, query);
-				lastError = undefined;
-				break;
-			} catch (error) {
-				lastError = error;
-			}
-		}
-
-		if (payload !== undefined) {
-			break;
-		}
-	}
-
-	if (payload === undefined) {
-		throw (lastError instanceof Error
-			? lastError
-			: new Error("Failed to load invoice detail."));
-	}
-
-	const details = getFirstRecord(payload);
+	const payload = await requestJson<unknown>("GetInvoiceDetail", { method: "GET" }, { invoiceId });
+	const details = asRecord(payload);
 
 	const totalAmount = readNumber(details, ["totalAmount", "totalDue", "TotalAmount", "TotalDue"]);
 	const chargeRows = getFirstArray(readValue(details, ["chargeBreakdown", "ChargeBreakdown"]));

@@ -1,5 +1,27 @@
 import { NextRequest, NextResponse } from "next/server";
 
+const parseTokenExpiry = (token: string): Date | null => {
+  try {
+    const [, payloadPart] = token.split(".");
+    if (!payloadPart) {
+      return null;
+    }
+
+    const normalized = payloadPart.replace(/-/g, "+").replace(/_/g, "/");
+    const paddingLength = (4 - (normalized.length % 4)) % 4;
+    const padded = normalized + "=".repeat(paddingLength);
+    const json = Buffer.from(padded, "base64").toString("utf8");
+    const payload = JSON.parse(json) as { exp?: number };
+
+    if (typeof payload.exp !== "number" || !Number.isFinite(payload.exp)) {
+      return null;
+    }
+
+    return new Date(payload.exp * 1000);
+  } catch {
+    return null;
+  }
+};
 
 const resolveApiBaseUrl = (): string => {
   const configured =
@@ -43,6 +65,14 @@ const forward = async (
   try {
     const { endpoint } = await context.params;
     const token = resolveAuthToken();
+    const expiresAt = parseTokenExpiry(token);
+
+    if (expiresAt && Date.now() >= expiresAt.getTime()) {
+      return NextResponse.json(
+        { error: "NEXT_API_TOKEN has expired. Please update .env.local and restart dev server." },
+        { status: 401 }
+      );
+    }
 
     const targetUrl = buildTargetUrl(endpoint, req.nextUrl.searchParams);
 
@@ -59,7 +89,31 @@ const forward = async (
     });
 
     const body = await upstreamResponse.text();
-    const contentType = upstreamResponse.headers.get("content-type") || "application/json";
+    const contentType = upstreamResponse.headers.get("content-type") || "text/plain";
+
+    if (!upstreamResponse.ok) {
+      const trimmed = body.trim();
+
+      if (!trimmed) {
+        return NextResponse.json(
+          {
+            error: `Billing API request failed: ${upstreamResponse.status} ${upstreamResponse.statusText}`,
+          },
+          { status: upstreamResponse.status }
+        );
+      }
+
+      return new NextResponse(body, {
+        status: upstreamResponse.status,
+        headers: {
+          "Content-Type": contentType,
+        },
+      });
+    }
+
+    if (!body.trim()) {
+      return NextResponse.json({}, { status: upstreamResponse.status });
+    }
 
     return new NextResponse(body, {
       status: upstreamResponse.status,
