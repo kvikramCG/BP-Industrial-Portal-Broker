@@ -14,7 +14,7 @@ const quickLinks: QuickLinkItem[] = [
     label: "Report Power Outage",
   },
   { img: "/Images/moving.svg",              label: "Moving Service" },
-  { img: "/Images/Payment.svg",       label: "Payment Issue" },
+  { img: "/Images/payment.svg",       label: "Payment Issue" },
   { img: "/Images/Usage Inquiry.svg",           label: "High Usage Inquiry" },
   { img: "/Images/Feedback.svg",               label: "Others" },
 ];

@@ -76,7 +76,7 @@ export function SupportRequests() {
     const token = sessionStorage.getItem("token") ?? sessionStorage.getItem("accessToken") ?? sessionStorage.getItem("bearerToken");
     axios
       .get<{ summary: SummaryData; cases: ApiCase[] }>(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/GetSupportCases`,
+        `https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/GetSupportCases`,
         {
           headers: {
             "Content-Type": "application/json",
