@@ -170,7 +170,7 @@ export default function UsageTab() {
   useEffect(() => {
     const fetchContractDropdown = async () => {
       try {
-        const token = sessionStorage.getItem("token") ?? "";
+        const token = sessionStorage.getItem("accessToken") ?? "";
         const res = await axios.get<{
           lastUpdated: string;
           contracts: { contractId: string; label: string }[];
@@ -197,7 +197,7 @@ export default function UsageTab() {
   useEffect(() => {
     const fetchMeterDropdown = async () => {
       try {
-        const token = sessionStorage.getItem("token") ?? "";
+        const token = sessionStorage.getItem("accessToken") ?? "";
         const res = await axios.get<{
           lastUpdated: string;
           meters: { meterId: string; label: string }[];
@@ -238,7 +238,7 @@ export default function UsageTab() {
     if (!contractId || !filters.utility) return;
     const fetchContractMeterSummary = async () => {
       try {
-        const token = sessionStorage.getItem("token") ?? "";
+        const token = sessionStorage.getItem("accessToken") ?? "";
         const res = await axios.get<MeterSummaryResponse>(
           `${API_BASE_URL}/api/GetContractMeterSummary?contractId=${encodeURIComponent(contractId)}&meterId=${encodeURIComponent(filters.utility)}`,
           {
@@ -264,7 +264,7 @@ export default function UsageTab() {
     };
     const fetchUsageTrend = async () => {
       try {
-        const token = sessionStorage.getItem("token") ?? "";
+        const token = sessionStorage.getItem("accessToken") ?? "";
         const res = await axios.get<UsageTrendResponse>(
           `${API_BASE_URL}/api/GetUsageTrend?contractId=${encodeURIComponent(contractId)}&meterId=${encodeURIComponent(filters.utility)}&startDate=${toISODate(filters.startDate)}&endDate=${toISODate(filters.endDate)}`,
           {
@@ -292,7 +292,7 @@ export default function UsageTab() {
     }
     const fetchMetersByContract = async () => {
       try {
-        const token = sessionStorage.getItem("token") ?? "";
+        const token = sessionStorage.getItem("accessToken") ?? "";
         const res = await axios.get(
           `${API_BASE_URL}/api/GetMeterIdsByContractId?contractId=${encodeURIComponent(contractId)}`,
           {
