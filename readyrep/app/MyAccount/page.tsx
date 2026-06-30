@@ -6,34 +6,24 @@ import Image from "next/image";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@radix-ui/react-tabs";
 import { OverviewTab } from "../components/overview";
 import styles from "../../styles/account.module.css";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import UsageTab from "../components/usage";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Navbar } from "../components/navbar";
+// import { UsageTab } from "../components/usage";
 import RebatesAndProgramsPage from "../components/rebates-and-programs";
 import AccountServices from "../components/account-service";
 import InteractionHistory from "../components/interaction-history";
 import BillsAndPayments from "../components/bills-and-payments";
-import { Support } from "../components/support";
+// import { Support } from "../components/support";
 import Profile from "../components/profile";
 import { MyAccountFooter } from "../components/my-account-footer";
 import { Button } from "../components/ui/button";
 import { sessionStorageKeys } from "@/utils/app.contants";
 
-const routeTabMap: Record<string, string> = {
-  "/usage": "usage",
-  "/bills&payments": "bills",
-  "/contracts": "services",
-  "/support-requests": "support",
-  "/account-management": "profile",
-};
-
 function MyAccountContent() {
   const router = useRouter();
-  const pathname = usePathname();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get("tab");
-  const routeTab = routeTabMap[pathname] || null;
-  const resolvedTab = tabParam || routeTab || "overview";
-  const [tab, setTab] = useState(resolvedTab);
+  const [tab, setTab] = useState(tabParam || "overview");
   const [windowWidth, setWindowWidth] = useState<number>(typeof window !== "undefined" ? window.innerWidth : 900);
   const [showTabsList, setShowTabsList] = useState(false);
   const [rerenderKey, setRerenderKey] = useState(0); 
@@ -113,17 +103,15 @@ function MyAccountContent() {
 
   // Update tab state when URL changes
   useEffect(() => {
-    if (resolvedTab !== tab) {
-      setTab(resolvedTab);
+    if (tabParam && tabParam !== tab) {
+      setTab(tabParam);
     }
-    sessionStorage.setItem("tab", resolvedTab);
-  }, [resolvedTab, tab]);
+  }, [tabParam, tab]);
 
   // Update URL when tab changes
   const handleTabChange = React.useCallback(
     (value: string) => {
       setTab(value);
-      sessionStorage.setItem("tab", value);
       sessionStorage.setItem("tablist", "false");
       window.dispatchEvent(new Event("tablistChanged"));
       const params = new URLSearchParams(Array.from(searchParams.entries()));
@@ -158,6 +146,8 @@ function MyAccountContent() {
 
   return (
     <>
+      <Navbar onTabCallback={handleTabCallback} />
+
       <div className={styles.container}
         style={{
                     backgroundImage: "url('/Images/login_background.png')",
@@ -276,9 +266,9 @@ function MyAccountContent() {
                 <OverviewTab />
               </TabsContent>
 
-              <TabsContent value="usage" className={styles.tabsContent}>
+              {/* <TabsContent value="usage" className={styles.tabsContent}>
                 <UsageTab />
-              </TabsContent>
+              </TabsContent> */}
 
               <TabsContent value="bills" className={styles.tabsContent}>
                 <BillsAndPayments />
@@ -300,9 +290,9 @@ function MyAccountContent() {
                 <Profile />
               </TabsContent>
 
-              <TabsContent value="support" className={styles.tabsContent}>
+              {/* <TabsContent value="support" className={styles.tabsContent}>
                 <Support />
-              </TabsContent>
+              </TabsContent> */}
               </>
               )}
             </Tabs>
