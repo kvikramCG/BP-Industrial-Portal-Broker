@@ -3,6 +3,13 @@
 import { Info } from "lucide-react";
 import styles from "../../../styles/support-requests.module.css";
 
+type SummaryData = {
+  openCases: number;
+  highPriorityCases: number;
+  awaitingResponse: number;
+  casesClosedThisMonth: number;
+};
+
 type SummaryCard = {
   id: string;
   title: string;
@@ -10,14 +17,14 @@ type SummaryCard = {
   tag: string;
 };
 
-const summaryCards: SummaryCard[] = [
-  { id: "open", title: "OPEN CASES", value: 1, tag: "/Images/Open Cases.svg" },
-  { id: "high", title: "HIGH PRIORITY CASES", value: 1, tag: "/Images/Alert.svg" },
-  { id: "awaiting", title: "AWAITING RESPONSE", value: 1, tag: "/Images/Past Due.svg" },
-  { id: "closed", title: "CASES CLOSED THIS MONTH", value: 2, tag: "/Images/Close.svg" },
-];
+export function SummaryCards({ summary }: { summary: SummaryData | null }) {
+  const summaryCards: SummaryCard[] = [
+    { id: "open", title: "OPEN CASES", value: summary?.openCases ?? 0, tag: "/Images/Open Cases.svg" },
+    { id: "high", title: "HIGH PRIORITY CASES", value: summary?.highPriorityCases ?? 0, tag: "/Images/Alert.svg" },
+    { id: "awaiting", title: "AWAITING RESPONSE", value: summary?.awaitingResponse ?? 0, tag: "/Images/Past Due.svg" },
+    { id: "closed", title: "CASES CLOSED THIS MONTH", value: summary?.casesClosedThisMonth ?? 0, tag: "/Images/Close.svg" },
+  ];
 
-export function SummaryCards() {
   return (
     <div className={styles.summaryGrid}>
       {summaryCards.map((card) => (
