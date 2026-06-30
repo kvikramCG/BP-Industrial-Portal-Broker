@@ -1,174 +1,145 @@
 "use client";
 
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import { Button } from "../ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "../ui/select";
-import { Badge } from "../ui/badge";
-
-import type { Status } from "../ui/badge";
+import { Input } from "../ui/input";
 import styles from "../../../styles/usage.module.css";
 
 interface UsageTableProps {
-  data: Array<{ usageDate: string; usageAmount: number; Status: string }>;
-  loading: boolean;
-  utility: string;
+  data: Array<{ date: string; meterId: string; usage: number }>;
+  loading?: boolean;
+  utility?: string;
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
 }
 
-export function UsageTable({ data, loading, utility }: UsageTableProps) {
+const exportCsv = (rows: UsageTableProps["data"]) => {
+  if (!rows.length) return;
+  const headers = ["DATE", "#METER", "USAGE (MWh)"];
+  const csvContent = [
+    headers.join(","),
+    ...rows.map((r) =>
+      [new Date(r.date).toLocaleDateString("en-US"), r.meterId, r.usage].join(",")
+    ),
+  ].join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv" });
+  const url = window.URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "usage-data.csv";
+  a.click();
+};
+
+export function UsageTable({
+  data,
+  loading,
+  utility,
+  searchValue = "",
+  onSearchChange,
+}: UsageTableProps) {
+  const [recordsPerPage, setRecordsPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(10);
 
-  const totalItems = data.length;
-  const totalPages = Math.ceil(totalItems / itemsPerPage);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const currentData = data.slice(startIndex, endIndex);
+  const filteredData = data.filter((row) =>
+    row.meterId.toLowerCase().includes(searchValue.toLowerCase())
+  );
 
-  // Map usage level to Status type and color using getUsageStatus
-  const getStatusType = (usageAmount: number): Status => {
-    const status = getUsageStatus(usageAmount);
-    switch (status) {
-      case "Low":
-        return "success";
-      case "Medium":
-        return "info";
-      case "High":
-        return "error";
-      default:
-        return "default";
-    }
-  };
-
-  if (loading) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>USAGE DATA</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="animate-pulse space-y-4">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="h-12 bg-gray-200 rounded"></div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  // Returns status string based on usageAmount
-  function getUsageStatus(usageAmount: number): string {
-    if (usageAmount > 300) return "High";
-    if (usageAmount > 150) return "Medium";
-    return "Low";
-  }
+  const totalPages = Math.ceil(filteredData.length / recordsPerPage);
+  const startIndex = (currentPage - 1) * recordsPerPage;
+  const paginatedData = filteredData.slice(
+    startIndex,
+    startIndex + recordsPerPage
+  );
 
   return (
-    <Card className={styles.tableCardContent}>
-      {/* <CardHeader>
-        <CardTitle className={styles.tableCardTitle}>USAGE DATA</CardTitle>
-      </CardHeader> */}
-      <CardContent className={styles.tableCardContent}>
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="bg-gray-800 text-white">
-                <th className="text-left p-3 font-medium">Date</th>
-                <th className="text-left p-3 font-medium">Usage</th>
-                <th className="text-left p-3 font-medium">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {currentData.map((item, index) => (
-                <tr key={index} className={`border-b hover:bg-gray-50 ${index % 2 === 1 ? "bg-[#F6F6F6]" : ""}`}>
-                  <td className={styles.tableCell}>{item.usageDate}</td>
-                  <td className={styles.tableCell}>
-                  {item.usageAmount}
-                  {utility === "Electricity" ? "kWh" : "gal"}
-                  </td>
-                  <td className={styles.tableCell}>
-                  <Badge status={getStatusType(item.usageAmount)}>
-                    {getUsageStatus(item.usageAmount)}
-                  </Badge>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+    <div className={styles.usageTableContainer}>
+      <div className={styles.tableSection}>
+        <h2 className={styles.tableTitle}>USAGE</h2>
+        <button
+          onClick={() => exportCsv(filteredData)}
+          className={styles.exportBtn}
+        >
+          Export
+        </button>
+      </div>
 
-        <div className={styles.totalPages}>
-          <div className={styles.tableCellFooter}>
-            Total Items: {totalItems}
-          </div>
+      <div className={styles.tableWrapper}>
+        {/* Total Entries Row with Controls */}
+        <div className={styles.totalEntriesRow}>
+          <span className={styles.totalEntriesText}>
+            Total Entries:&nbsp;<strong>{data.length}</strong>
+          </span>
 
-          <div className={styles.paginationContainer}>
-            <div className={styles.resultsPerPage}>
-              <span className={styles.tableCellFooter}>Results per page</span>
-              <Select
-                value={itemsPerPage.toString()}
-                onValueChange={(value: string) =>
-                  setItemsPerPage(Number(value))
-                }
+          <div className={styles.totalEntriesControls}>
+            <div className={styles.showRecordsGroup}>
+              <label className={styles.showRecordsLabel}>Show Records</label>
+              <select
+                value={recordsPerPage}
+                onChange={(e) => {
+                  setRecordsPerPage(Number(e.target.value));
+                  setCurrentPage(1);
+                }}
+                className={styles.recordsDropdown}
               >
-                <SelectTrigger className={styles.tableCellFooter}>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className={styles.tableCellFooter}>
-                  <SelectItem value="10">10</SelectItem>
-                  <SelectItem value="20">20</SelectItem>
-                  <SelectItem value="50">50</SelectItem>
-                </SelectContent>
-              </Select>
+                <option value={10}>10</option>
+                <option value={25}>25</option>
+                <option value={50}>50</option>
+              </select>
             </div>
 
-            <div className={styles.setPage}>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                disabled={currentPage === 1}
+            <div className={styles.tableSearchWrapper}>
+              <Input
+                type="text"
+                placeholder="Search by Meter #ID"
+                value={searchValue}
+                onChange={(e) => onSearchChange?.(e.target.value)}
+                className={styles.tableSearchInput}
+              />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className={styles.tableSearchIcon}
               >
-                Previous
-              </Button>
-
-              {[...Array(Math.min(3, totalPages))].map((_, i) => {
-                const pageNum = currentPage <= 2 ? i + 1 : currentPage - 1 + i;
-                if (pageNum > totalPages) return null;
-
-                return (
-                  <Button
-                    key={pageNum}
-                    variant={currentPage === pageNum ? "default" : "outline"}
-                    size="sm"
-                    onClick={() => setCurrentPage(pageNum)}
-                  >
-                    {pageNum}
-                  </Button>
-                );
-              })}
-
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() =>
-                  setCurrentPage((prev) => Math.min(prev + 1, totalPages))
-                }
-                disabled={currentPage === totalPages}
-              >
-                Next
-              </Button>
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
             </div>
           </div>
         </div>
-      </CardContent>
-    </Card>
+
+        {/* Header Row with Column Names Only */}
+        <div className={styles.headerRow}>
+          <div className={styles.headerCell + " " + styles.headerDate}>DATE</div>
+          <div className={styles.headerCell + " " + styles.headerMeter}>#METER</div>
+          <div className={styles.headerCell + " " + styles.headerUsage}>USAGE (MWh)</div>
+        </div>
+
+        {/* Table Body */}
+        <div className={styles.tableBody}>
+          {paginatedData.map((row, idx) => (
+            <div
+              key={idx}
+              className={styles.tableRow + " " + (idx % 2 === 0 ? styles.rowEven : styles.rowOdd)}
+            >
+              <div className={styles.tableCell + " " + styles.cellDate}>
+                {new Date(row.date).toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "numeric",
+                  day: "numeric",
+                })}
+              </div>
+              <div className={styles.tableCell + " " + styles.cellMeter}>{row.meterId}</div>
+              <div className={styles.tableCell + " " + styles.cellUsage}>{row.usage}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
   );
 }

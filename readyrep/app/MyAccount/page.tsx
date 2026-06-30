@@ -7,7 +7,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@radix-ui/react-tabs";
 import { OverviewTab } from "../components/overview";
 import styles from "../../styles/account.module.css";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { UsageTab } from "../components/usage";
+import UsageTab from "../components/usage";
 import RebatesAndProgramsPage from "../components/rebates-and-programs";
 import AccountServices from "../components/account-service";
 import InteractionHistory from "../components/interaction-history";

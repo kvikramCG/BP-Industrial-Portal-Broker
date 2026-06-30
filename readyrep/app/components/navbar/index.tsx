@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import React, { useEffect, useMemo, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Bell, CircleHelp, CircleUserRound, LogOut, UserCircle2, X } from "lucide-react";
 import styles from "@/styles/navbar.module.css";
 
@@ -73,7 +73,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
   const [profileName, setProfileName] = useState("Alex Johnson");
   const [profileEmail, setProfileEmail] = useState("alex.johnson@example.com");
   const pathname = usePathname();
-  const searchParams = useSearchParams();
 
   // useEffect(() => {
   //   const userId = sessionStorage.getItem("userId");
@@ -115,8 +114,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
     };
   }, [isProfileOpen, isNotificationsOpen]);
 
-  const currentTab = searchParams.get("tab") || /* sessionStorage.getItem("tab") */ "overview";
-
   const activeLabel = useMemo(() => {
     if (pathname === "/" || pathname === "/home") {
       return "Home";
@@ -128,11 +125,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
     }
 
     if (pathname === "/MyAccount") {
-      return navItems.find((item) => item.tab === currentTab)?.label || "Account Management";
+      return "Account Management";
     }
 
     return "";
-  }, [currentTab, pathname]);
+  }, [pathname]);
 
   const handleNavClick = (item: NavItem) => {
     if (item.tab) {
