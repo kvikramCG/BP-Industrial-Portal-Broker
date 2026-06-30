@@ -2,12 +2,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  output: "standalone",
-  // CRITICAL: Disable broken minifier
-  // swcMinify: false,
-  // Skip checks in Docker
   typescript: { ignoreBuildErrors: true },
   eslint: { ignoreDuringBuilds: true },
+  // Standalone mode: traces imports and bundles only used modules (~50-100 MB)
+  // vs full node_modules (~300-500 MB). Generates .next/standalone/server.js.
+  output: 'standalone',
 };
 
 export default nextConfig;
