@@ -54,7 +54,7 @@ export function LoginForm() {
 
     try {
       const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/login`,
+        `https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/login`,
         {
           emailId: formData.email,
           password: formData.password,
