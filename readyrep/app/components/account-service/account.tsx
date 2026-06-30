@@ -44,6 +44,13 @@ interface AccountServicesProps {
   onServiceAction?: (serviceId: string) => void;
 }
 
+const accountSummaryItems = [
+  { label: "Total Users", value: "4" },
+  { label: "Active Users", value: "4" },
+  { label: "Admin Users", value: "2" },
+  { label: "Pending Invitations", value: "1" },
+];
+
 const Account: React.FC<AccountServicesProps> = ({
   servicesData,
 
@@ -94,6 +101,18 @@ const Account: React.FC<AccountServicesProps> = ({
 
   return (
     <div className={styles.container}>
+      <section className={styles.accountHeroSection}>
+        <h1 className={styles.accountHeroTitle}>Account Management</h1>
+        <div className={styles.accountHeroStats}>
+          {accountSummaryItems.map((item) => (
+            <div key={item.label} className={styles.accountHeroStatItem}>
+              <p className={styles.accountHeroStatLabel}>{item.label}</p>
+              <p className={styles.accountHeroStatValue}>{item.value}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
       {/* Main Content */}
       <main className={styles.mainContent}>
         {/* Help Section */}
