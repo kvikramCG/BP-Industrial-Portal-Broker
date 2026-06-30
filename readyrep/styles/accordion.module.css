@@ -1,7 +1,17 @@
 .item {
-  border: 1px solid #e0e0e0;
+  border: 1px solid #EBEBEB;
   border-radius: 6px;
   overflow: hidden;
+  background: #ffffff;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.item[data-state="open"] {
+  border: 0.1px solid #007f00;
+  box-shadow: 0px 4px 8px -2px rgba(0, 0, 0, 0.1);
 }
 
 .header {
@@ -9,16 +19,19 @@
   margin: 0;
 }
 
+/* .accordionItem {
+} */
+
 .trigger {
   display: flex;
   flex: 1;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 20px;
-  font-family: "inter";
-  font-size: 14px;
-  font-weight: 500;
-  color: #252525;
+  padding: 0;
+  font-family: "Roboto", sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  color: #252530;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -26,14 +39,10 @@
   gap: 12px;
 }
 
-.trigger:hover {
-  background: #f9f9f9;
-}
-
+/* 
 .trigger[data-state="open"] {
-  background: #f0faf0;
-  color: #007f00;
-}
+  border: 1px solid #007F00;
+} */
 
 .chevron {
   width: 18px;
@@ -60,14 +69,12 @@
 }
 
 .content {
-  padding: 0 20px 16px;
-  font-family: "inter";
-  font-size: 13px;
-  font-weight: 400;
+  padding: 0;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  font-weight: 500;
   color: #555555;
   line-height: 1.6;
-  border-top: 1px solid #e0e0e0;
-  padding-top: 12px;
 }
 
 @keyframes slideDown {

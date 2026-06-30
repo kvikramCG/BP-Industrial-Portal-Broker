@@ -47,7 +47,7 @@ export function FaqAccordionSection() {
       <h2 className={styles.faqSectionTitle}>FREQUENTLY ASKED QUESTIONS</h2>
       <Accordion type="single" collapsible defaultValue="item-1" className={styles.accordion}>
         {faqItems.map((item) => (
-          <AccordionItem key={item.id} value={item.id}>
+          <AccordionItem key={item.id} value={item.id} className={styles.accordionItem}>
             <AccordionTrigger>{item.question}</AccordionTrigger>
             <AccordionContent>{item.answer}</AccordionContent>
           </AccordionItem>
