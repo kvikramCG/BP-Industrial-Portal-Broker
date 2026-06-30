@@ -22,7 +22,7 @@ import { usage } from "@/utils/api-url";
 import { getAsync } from "@/utils/api-request";
 
 type UsageStatus = "low" | "medium" | "high";
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+const API_BASE_URL = "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net";
 
 export interface UsageData {
   usageDate: string;
