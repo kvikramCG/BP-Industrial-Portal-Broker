@@ -7,7 +7,7 @@ import UserAddress from "./user-address";
 import UserPassword from "./user-password";
 import styles from "../../../styles/user-information.module.css";
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
+const API_BASE_URL = "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net";
 
 const getAuthToken = (): string => sessionStorage.getItem("token") ?? "";
 
