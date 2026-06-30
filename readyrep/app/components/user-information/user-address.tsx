@@ -15,6 +15,7 @@ type AddressInfo = {
 type UserAddressProps = {
   data: AddressInfo;
   isEditing: boolean;
+  isSaving?: boolean;
   onEdit: () => void;
   onCancel: () => void;
   onSave: () => void;
@@ -24,6 +25,7 @@ type UserAddressProps = {
 export default function UserAddress({
   data,
   isEditing,
+  isSaving = false,
   onEdit,
   onCancel,
   onSave,
@@ -40,76 +42,88 @@ export default function UserAddress({
           <>
             <div className={styles.formGridTwo}>
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>
+                <label className={styles.fieldLabel} htmlFor="user-address-line-1">
                   Address line 1 <span className={styles.requiredMark}>*</span>
                 </label>
                 <input
+                  id="user-address-line-1"
                   className={styles.textInput}
                   value={data.addressLine1}
+                  disabled={isSaving}
                   onChange={(event) => onChange("addressLine1", event.target.value)}
                 />
               </div>
 
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>Address line 2</label>
+                <label className={styles.fieldLabel} htmlFor="user-address-line-2">Address line 2</label>
                 <input
+                  id="user-address-line-2"
                   className={styles.textInput}
                   value={data.addressLine2}
+                  disabled={isSaving}
                   onChange={(event) => onChange("addressLine2", event.target.value)}
                 />
               </div>
 
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>
+                <label className={styles.fieldLabel} htmlFor="user-address-city">
                   City <span className={styles.requiredMark}>*</span>
                 </label>
                 <input
+                  id="user-address-city"
                   className={styles.textInput}
                   value={data.city}
+                  disabled={isSaving}
                   onChange={(event) => onChange("city", event.target.value)}
                 />
               </div>
 
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>
+                <label className={styles.fieldLabel} htmlFor="user-address-state">
                   State <span className={styles.requiredMark}>*</span>
                 </label>
                 <input
+                  id="user-address-state"
                   className={styles.textInput}
                   value={data.state}
+                  disabled={isSaving}
                   onChange={(event) => onChange("state", event.target.value)}
                 />
               </div>
 
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>
+                <label className={styles.fieldLabel} htmlFor="user-address-zip-code">
                   Zip code <span className={styles.requiredMark}>*</span>
                 </label>
                 <input
+                  id="user-address-zip-code"
                   className={styles.textInput}
                   value={data.zipCode}
+                  disabled={isSaving}
                   onChange={(event) => onChange("zipCode", event.target.value)}
                 />
               </div>
 
               <div className={styles.fieldGroup}>
-                <label className={styles.fieldLabel}>
+                <label className={styles.fieldLabel} htmlFor="user-address-country">
                   Country <span className={styles.requiredMark}>*</span>
                 </label>
                 <input
+                  id="user-address-country"
                   className={styles.textInput}
                   value={data.country}
+                  disabled={isSaving}
                   onChange={(event) => onChange("country", event.target.value)}
                 />
               </div>
             </div>
 
             <div className={styles.actionRow}>
-              <button type="button" className={styles.secondaryButton} onClick={onCancel}>
+              <button type="button" className={styles.secondaryButton} onClick={onCancel} disabled={isSaving}>
                 Cancel
               </button>
-              <button type="button" className={styles.primaryButton} onClick={onSave}>
-                Save
+              <button type="button" className={styles.primaryButton} onClick={onSave} disabled={isSaving}>
+                {isSaving ? "Saving..." : "Save"}
               </button>
             </div>
           </>

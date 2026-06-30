@@ -6,6 +6,35 @@
 	background: #f8f8fa;
 }
 
+.loadingContainer {
+	padding: 20px;
+	text-align: center;
+	color: #2b2f39;
+	background: #ffffff;
+	border: 1px solid #e6e8ec;
+	border-radius: 10px;
+}
+
+.successBanner,
+.errorBanner {
+	padding: 15px;
+	border-radius: 8px;
+	margin-bottom: 20px;
+	font-size: 0.94rem;
+}
+
+.successBanner {
+	color: #1e8d1e;
+	background-color: #e9fbe9;
+	border: 1px solid #c7edc7;
+}
+
+.errorBanner {
+	color: #d64545;
+	background-color: #ffe9e9;
+	border: 1px solid #ffcfcf;
+}
+
 .sectionBlock {
 	display: flex;
 	flex-direction: column;
@@ -118,6 +147,14 @@
 	border: 1px solid #1e8d1e;
 	background: #1e8d1e;
 	color: #ffffff;
+}
+
+.secondaryButton:disabled,
+.primaryButton:disabled,
+.passwordToggle:disabled,
+.textInput:disabled {
+	opacity: 0.65;
+	cursor: not-allowed;
 }
 
 .addressDisplay,

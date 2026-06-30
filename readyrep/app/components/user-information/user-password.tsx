@@ -12,6 +12,7 @@ type PasswordInfo = {
 type UserPasswordProps = {
   data: PasswordInfo;
   isEditing: boolean;
+  isSaving?: boolean;
   onEdit: () => void;
   onCancel: () => void;
   onSave: () => void;
@@ -21,6 +22,7 @@ type UserPasswordProps = {
 export default function UserPassword({
   data,
   isEditing,
+  isSaving = false,
   onEdit,
   onCancel,
   onSave,
@@ -38,19 +40,22 @@ export default function UserPassword({
     setVisible: (value: boolean) => void,
   ) => (
     <div className={styles.fieldGroup}>
-      <label className={styles.fieldLabel}>
+      <label className={styles.fieldLabel} htmlFor={`password-${field}`}>
         {label} <span className={styles.requiredMark}>*</span>
       </label>
       <div className={styles.passwordFieldWrap}>
         <input
+          id={`password-${field}`}
           className={styles.textInput}
           type={isVisible ? "text" : "password"}
           value={value}
+          disabled={isSaving}
           onChange={(event) => onChange(field, event.target.value)}
         />
         <button
           type="button"
           className={styles.passwordToggle}
+          disabled={isSaving}
           onClick={() => setVisible(!isVisible)}
           aria-label={isVisible ? `Hide ${label}` : `Show ${label}`}
         >
@@ -106,11 +111,11 @@ export default function UserPassword({
             </div>
 
             <div className={styles.actionRow}>
-              <button type="button" className={styles.secondaryButton} onClick={onCancel}>
+              <button type="button" className={styles.secondaryButton} onClick={onCancel} disabled={isSaving}>
                 Cancel
               </button>
-              <button type="button" className={styles.primaryButton} onClick={onSave}>
-                Update Password
+              <button type="button" className={styles.primaryButton} onClick={onSave} disabled={isSaving}>
+                {isSaving ? "Updating..." : "Update Password"}
               </button>
             </div>
           </>

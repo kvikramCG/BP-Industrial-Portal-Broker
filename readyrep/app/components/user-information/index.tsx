@@ -1,99 +1,19 @@
 "use client";
 
-import axios from "axios";
 import { useState, useEffect } from "react";
 import UserInfo from "./user-info";
 import UserAddress from "./user-address";
 import UserPassword from "./user-password";
 import styles from "../../../styles/user-information.module.css";
-
-const API_BASE_URL = "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net";
-
-const getAuthToken = (): string => sessionStorage.getItem("accessToken") ?? "";
-
-type PersonalInfo = {
-  name: string;
-  emailId: string;
-  contactNumber: string;
-  primaryBusinessNumber: string;
-};
-
-type AddressInfo = {
-  billingAddress: string;
-  addressLine1: string;
-  addressLine2: string;
-  city: string;
-  state: string;
-  zipCode: string;
-  country: string;
-};
-
-type PasswordInfo = {
-  currentPassword: string;
-  newPassword: string;
-  confirmPassword: string;
-};
-
-type ApiUserResponse = {
-  userId: number;
-  name: string;
-  emailId: string;
-  contactNumber: string;
-  primaryBusinessNumber: string;
-  address1: string;
-  address2: string;
-  city: string;
-  state: string;
-  zipcode: string;
-  country: string;
-  password: string;
-};
-
-type UpdateUserRequest = {
-  userId: number;
-  name: string;
-  emailId: string;
-  contactNumber: string;
-  primaryBusinessNumber: string;
-};
-
-type UpdateUserResponse = {
-  userId: number;
-  name: string;
-  emailId: string;
-  contactNumber: string;
-  primaryBusinessNumber: string;
-};
-
-type UpdateUserAddressRequest = {
-  userId: number;
-  address1: string;
-  address2: string;
-  city: string;
-  state: string;
-  zipcode: string;
-  country: string;
-};
-
-type UpdateUserAddressResponse = {
-  userId: number;
-  address1: string;
-  address2: string;
-  city: string;
-  state: string;
-  zipcode: string;
-  country: string;
-};
-
-type ChangePasswordRequest = {
-  UserId: number;
-  OldPassword: string;
-  NewPassword: string;
-};
-
-type ChangePasswordResponse = {
-  message: string;
-};
+import {
+  changePassword,
+  getUserInfo,
+  updateAddress,
+  updateUserInfo,
+  type AddressInfo,
+  type PasswordInfo,
+  type PersonalInfo,
+} from "@/services/user-service";
 
 const initialPersonalInfo: PersonalInfo = {
   name: "Alex Johnson",
@@ -130,7 +50,9 @@ export default function UserInfoPage() {
   const [userId, setUserId] = useState<number | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [currentPassword, setCurrentPassword] = useState<string>("");
+  const [isSavingPersonalInfo, setIsSavingPersonalInfo] = useState(false);
+  const [isSavingAddress, setIsSavingAddress] = useState(false);
+  const [isSavingPassword, setIsSavingPassword] = useState(false);
 
   // Fetch user data on component mount
   useEffect(() => {
@@ -142,51 +64,81 @@ export default function UserInfoPage() {
     setError(null);
 
     try {
-      const token = getAuthToken();
-      const id = sessionStorage.getItem("id") ?? "1"; // Default to 1 if not found
-      const response = await axios.get(
-        `${API_BASE_URL}/api/GetUserDetailById?id=${id}`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json"
-          },
-        }
-      );
-
-      const data: ApiUserResponse = response.data;
-      console.log("Fetched user data:", data);
-
-      // Store userId for later use in update calls
-      setUserId(data.userId);
-      setCurrentPassword(data.password);
-
-      // Map API response to component state (normalize field names)
-      setPersonalInfo({
-        name: data.name,
-        emailId: data.emailId,
-        contactNumber: data.contactNumber,
-        primaryBusinessNumber: data.primaryBusinessNumber,
-      });
-
-      setAddressInfo({
-        billingAddress: "Billing address",
-        addressLine1: data.address1,
-        addressLine2: data.address2,
-        city: data.city,
-        state: data.state,
-        zipCode: data.zipcode, // Normalize: zipcode -> zipCode
-        country: data.country,
-      });
-
-      // Reset password fields (don't display API response password)
+      const profile = await getUserInfo();
+      setUserId(profile.userId);
+      setPersonalInfo(profile.personalInfo);
+      setAddressInfo(profile.addressInfo);
       setPasswordInfo(initialPasswordInfo);
-    } catch (err: any) {
-      console.error("Error fetching user data:", err);
-      setError(err.message || "Failed to load user information");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to load user information";
+      setError(message);
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const clearMessages = () => {
+    setSuccessMessage(null);
+    setSaveError(null);
+  };
+
+  const isEmailValid = (email: string): boolean =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
+
+  const validatePersonalInfo = (): string | null => {
+    if (!personalInfo.name.trim()) {
+      return "Name is required.";
+    }
+
+    if (!personalInfo.emailId.trim() || !isEmailValid(personalInfo.emailId)) {
+      return "Please enter a valid email address.";
+    }
+
+    if (!personalInfo.contactNumber.trim()) {
+      return "Contact number is required.";
+    }
+
+    return null;
+  };
+
+  const validateAddressInfo = (): string | null => {
+    if (!addressInfo.addressLine1.trim()) {
+      return "Address line 1 is required.";
+    }
+
+    if (!addressInfo.city.trim() || !addressInfo.state.trim() || !addressInfo.country.trim()) {
+      return "City, state, and country are required.";
+    }
+
+    if (!addressInfo.zipCode.trim()) {
+      return "Zip code is required.";
+    }
+
+    if (!/^[a-zA-Z0-9\-\s]{3,12}$/.test(addressInfo.zipCode.trim())) {
+      return "Please enter a valid zip code.";
+    }
+
+    return null;
+  };
+
+  const validatePasswordInfo = (): string | null => {
+    if (!passwordInfo.currentPassword.trim()) {
+      return "Current password is required.";
+    }
+
+    if (!passwordInfo.newPassword.trim()) {
+      return "New password is required.";
+    }
+
+    if (passwordInfo.newPassword.length < 8) {
+      return "New password must be at least 8 characters.";
+    }
+
+    if (passwordInfo.newPassword !== passwordInfo.confirmPassword) {
+      return "New password and confirm password must match.";
+    }
+
+    return null;
   };
 
   const updatePersonalInfo = (field: keyof PersonalInfo, value: string) => {
@@ -201,200 +153,147 @@ export default function UserInfoPage() {
     setPasswordInfo((current) => ({ ...current, [field]: value }));
   };
 
-  // API call to update user details (personal info only)
   const callUpdateUserDetail = async () => {
     if (!userId) {
       setSaveError("User ID not found");
       return false;
     }
 
-    try {
-      const token = getAuthToken();
+    const validationError = validatePersonalInfo();
+    if (validationError) {
+      setSaveError(validationError);
+      return false;
+    }
 
-      const payload: UpdateUserRequest = {
+    try {
+      const payload = {
         userId: userId,
         name: personalInfo.name,
         emailId: personalInfo.emailId,
         contactNumber: personalInfo.contactNumber,
         primaryBusinessNumber: personalInfo.primaryBusinessNumber,
       };
-
-      console.log("Sending UpdateUserDetail request:", payload);
-
-      const response = await axios.post(
-        `${API_BASE_URL}/api/UpdateUserDetail`,
-        payload,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
-
-      const data: UpdateUserResponse = response.data;
-      console.log("Update successful:", data);
+      await updateUserInfo(payload);
 
       setSuccessMessage("User information updated successfully!");
       setSaveError(null);
-
-      // Auto-hide success message after 3 seconds
       setTimeout(() => setSuccessMessage(null), 3000);
 
       return true;
-    } catch (err: any) {
-      console.error("Error updating user details:", err);
-      setSaveError(err.message || "Failed to update user information");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to update user information";
+      setSaveError(message);
       setSuccessMessage(null);
       return false;
     }
   };
 
-  // API call to update user address
   const callUpdateUserAddress = async () => {
     if (!userId) {
       setSaveError("User ID not found");
       return false;
     }
 
-    try {
-      const token = getAuthToken();
+    const validationError = validateAddressInfo();
+    if (validationError) {
+      setSaveError(validationError);
+      return false;
+    }
 
-      const payload: UpdateUserAddressRequest = {
+    try {
+      const payload = {
         userId: userId,
-        address1: addressInfo.addressLine1,
-        address2: addressInfo.addressLine2,
+        addressLine1: addressInfo.addressLine1,
+        addressLine2: addressInfo.addressLine2,
         city: addressInfo.city,
         state: addressInfo.state,
-        zipcode: addressInfo.zipCode, // Normalize: zipCode -> zipcode
+        zipCode: addressInfo.zipCode,
         country: addressInfo.country,
       };
-
-      console.log("Sending UpdateUserAddress request:", payload);
-
-      const response = await axios.post(
-        `${API_BASE_URL}/api/UpdateUserAddress`,
-        payload,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
-
-      const data: UpdateUserAddressResponse = response.data;
-      console.log("Address update successful:", data);
+      await updateAddress(payload);
 
       setSuccessMessage("Address updated successfully!");
       setSaveError(null);
-
-      // Auto-hide success message after 3 seconds
       setTimeout(() => setSuccessMessage(null), 3000);
 
       return true;
-    } catch (err: any) {
-      console.error("Error updating address:", err);
-      setSaveError(err.message || "Failed to update address");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to update address";
+      setSaveError(message);
       setSuccessMessage(null);
       return false;
     }
   };
 
-  // API call to change password
   const callChangePassword = async () => {
     if (!userId) {
       setSaveError("User ID not found");
       return false;
     }
 
-    // Validation: new password and confirm password must match
-    if (passwordInfo.newPassword !== passwordInfo.confirmPassword) {
-      setSaveError("New password and confirm password do not match");
-      return false;
-    }
-
-    // Validation: new password cannot be empty
-    if (!passwordInfo.newPassword || passwordInfo.newPassword.trim() === "") {
-      setSaveError("New password cannot be empty");
-      return false;
-    }
-
-    // Validation: old password cannot be empty
-    if (!passwordInfo.currentPassword || passwordInfo.currentPassword.trim() === "") {
-      setSaveError("Current password cannot be empty");
+    const validationError = validatePasswordInfo();
+    if (validationError) {
+      setSaveError(validationError);
       return false;
     }
 
     try {
-      const token = getAuthToken();
+      const response = await changePassword({
+        userId,
+        oldPassword: passwordInfo.currentPassword,
+        newPassword: passwordInfo.newPassword,
+      });
 
-      const payload: ChangePasswordRequest = {
-        UserId: userId,
-        OldPassword: passwordInfo.currentPassword,
-        NewPassword: passwordInfo.newPassword,
-      };
-
-      console.log("Sending ChangePassword request:", { UserId: userId, OldPassword: "***", NewPassword: "***" });
-
-      const response = await axios.post(
-        `${API_BASE_URL}/api/ChangePassword`,
-        payload,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-          },
-        }
-      );
-
-      const data: ChangePasswordResponse = response.data;
-      console.log("Password change response:", data);
-
-      // Check for error message in response
-      if (data.message && data.message.toLowerCase().includes("incorrect")) {
-        setSaveError(data.message);
-        setSuccessMessage(null);
-        return false;
-      }
-
-      setSuccessMessage("Password changed successfully!");
+      setSuccessMessage(response.message || "Password changed successfully!");
       setSaveError(null);
-
-      // Update currentPassword to the new password for future API calls
-      setCurrentPassword(passwordInfo.newPassword);
-
-      // Auto-hide success message after 3 seconds
       setTimeout(() => setSuccessMessage(null), 3000);
 
       return true;
-    } catch (err: any) {
-      console.error("Error changing password:", err);
-      setSaveError(err.message || "Failed to change password");
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to change password";
+      setSaveError(message);
       setSuccessMessage(null);
       return false;
     }
   };
 
   const savePersonalInfo = async () => {
-    const success = await callUpdateUserDetail();
-    if (success) {
-      setIsEditingPersonalInfo(false);
+    clearMessages();
+    setIsSavingPersonalInfo(true);
+    try {
+      const success = await callUpdateUserDetail();
+      if (success) {
+        setIsEditingPersonalInfo(false);
+      }
+    } finally {
+      setIsSavingPersonalInfo(false);
     }
   };
 
   const saveAddressInfo = async () => {
-    const success = await callUpdateUserAddress();
-    if (success) {
-      setIsEditingAddress(false);
+    clearMessages();
+    setIsSavingAddress(true);
+    try {
+      const success = await callUpdateUserAddress();
+      if (success) {
+        setIsEditingAddress(false);
+      }
+    } finally {
+      setIsSavingAddress(false);
     }
   };
 
   const savePasswordInfo = async () => {
-    const success = await callChangePassword();
-    if (success) {
-      setIsEditingPassword(false);
-      setPasswordInfo(initialPasswordInfo);
+    clearMessages();
+    setIsSavingPassword(true);
+    try {
+      const success = await callChangePassword();
+      if (success) {
+        setIsEditingPassword(false);
+        setPasswordInfo(initialPasswordInfo);
+      }
+    } finally {
+      setIsSavingPassword(false);
     }
   };
 
@@ -403,11 +302,10 @@ export default function UserInfoPage() {
     setPasswordInfo(initialPasswordInfo);
   };
 
-  // Show error message if API fails
   if (error && !isLoading) {
     return (
       <div className={styles.pageShell}>
-        <div style={{ padding: "20px", color: "#d64545", backgroundColor: "#ffe0e0", borderRadius: "8px" }}>
+        <div className={styles.errorBanner}>
           <strong>Error:</strong> {error}
         </div>
       </div>
@@ -417,19 +315,17 @@ export default function UserInfoPage() {
   return (
     <div className={styles.pageShell}>
       {isLoading ? (
-        <div style={{ padding: "20px", textAlign: "center" }}>Loading user information...</div>
+        <div className={styles.loadingContainer}>Loading user information...</div>
       ) : (
         <>
-          {/* Success Message */}
           {successMessage && (
-            <div style={{ padding: "15px", color: "#1e8d1e", backgroundColor: "#e0ffe0", borderRadius: "8px", marginBottom: "20px" }}>
+            <div className={styles.successBanner}>
               {successMessage}
             </div>
           )}
 
-          {/* Error Message */}
           {saveError && (
-            <div style={{ padding: "15px", color: "#d64545", backgroundColor: "#ffe0e0", borderRadius: "8px", marginBottom: "20px" }}>
+            <div className={styles.errorBanner}>
               <strong>Error:</strong> {saveError}
             </div>
           )}
@@ -441,6 +337,7 @@ export default function UserInfoPage() {
             onCancel={() => setIsEditingPersonalInfo(false)}
             onSave={savePersonalInfo}
             onChange={updatePersonalInfo}
+            isSaving={isSavingPersonalInfo}
           />
 
           <UserAddress
@@ -450,6 +347,7 @@ export default function UserInfoPage() {
             onCancel={() => setIsEditingAddress(false)}
             onSave={saveAddressInfo}
             onChange={updateAddressInfo}
+            isSaving={isSavingAddress}
           />
 
           <UserPassword
@@ -459,6 +357,7 @@ export default function UserInfoPage() {
             onCancel={cancelPasswordEdit}
             onSave={savePasswordInfo}
             onChange={updatePasswordInfo}
+            isSaving={isSavingPassword}
           />
         </>
       )}

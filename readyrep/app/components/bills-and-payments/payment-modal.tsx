@@ -9,6 +9,14 @@ type PaymentModalProps = {
 	contractId: string;
 	totalDue: string;
 	dueDate: string;
+	onSubmit: (payload: {
+		invoiceId: string;
+		contractId: string;
+		accountNumber: string;
+		routingNumber: string;
+	}) => Promise<void>;
+	isSubmitting?: boolean;
+	submitError?: string;
 	onClose: () => void;
 };
 
@@ -18,6 +26,9 @@ export const PaymentModal = ({
 	contractId,
 	totalDue,
 	dueDate,
+	onSubmit,
+	isSubmitting = false,
+	submitError,
 	onClose,
 }: PaymentModalProps) => {
 	const [accountNumber, setAccountNumber] = useState("");
@@ -35,7 +46,7 @@ export const PaymentModal = ({
 		onClose();
 	};
 
-	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 
 		let hasError = false;
@@ -66,11 +77,16 @@ export const PaymentModal = ({
 			return;
 		}
 
-		resetAndClose();
+		await onSubmit({
+			invoiceId,
+			contractId,
+			accountNumber: accountTrimmed,
+			routingNumber: routingTrimmed,
+		});
 	};
 
 	return (
-		<div className={styles.invoiceModalOverlay} onClick={resetAndClose}>
+		<div className={styles.invoiceModalOverlay} onClick={isSubmitting ? undefined : resetAndClose}>
 			<div className={styles.paymentModal} onClick={(e) => e.stopPropagation()}>
 				<div className={styles.modalHeader}>
 					<h2 className={styles.modalHeaderTitle}>Make Payment</h2>
@@ -79,6 +95,7 @@ export const PaymentModal = ({
 						onClick={resetAndClose}
 						aria-label="Close payment modal"
 						type="button"
+						disabled={isSubmitting}
 					>
 						x
 					</button>
@@ -136,13 +153,15 @@ export const PaymentModal = ({
 						{routingError ? <p className={styles.paymentError}>{routingError}</p> : null}
 					</div>
 
+					{submitError ? <p className={styles.paymentError}>{submitError}</p> : null}
+
 					<div className={styles.modalFooter}>
 						<div className={styles.buttonStack}>
-							<button type="button" className={styles.buttonClose} onClick={resetAndClose}>
+							<button type="button" className={styles.buttonClose} onClick={resetAndClose} disabled={isSubmitting}>
 								Cancel
 							</button>
-							<button type="submit" className={styles.buttonDownload}>
-								Submit Payment
+							<button type="submit" className={styles.buttonDownload} disabled={isSubmitting}>
+								{isSubmitting ? "Processing..." : "Submit Payment"}
 							</button>
 						</div>
 					</div>
