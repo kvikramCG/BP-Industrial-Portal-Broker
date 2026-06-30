@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import { LoginForm } from "@/app/components/auth/login-form";
 import styles from "@/styles/login.module.css";
