@@ -1,61 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 
-type JwtClaims = {
-  exp?: number;
-  aud?: string | string[];
-  iss?: string;
-  sub?: string;
-};
-
-type TokenDiagnostics = {
-  tokenPresent: boolean;
-  tokenExpired: boolean | null;
-  expiresAt: string | null;
-  currentTime: string;
-  audience: string | string[] | null;
-  issuer: string | null;
-  subject: string | null;
-  authorizationHeaderFormat: string;
-};
-
-const parseJwtClaims = (token: string): JwtClaims => {
-  try {
-    const [, payloadPart] = token.split(".");
-    if (!payloadPart) {
-      return {};
-    }
-
-    const normalized = payloadPart.replace(/-/g, "+").replace(/_/g, "/");
-    const paddingLength = (4 - (normalized.length % 4)) % 4;
-    const padded = normalized + "=".repeat(paddingLength);
-    const json = Buffer.from(padded, "base64").toString("utf8");
-
-    return JSON.parse(json) as JwtClaims;
-  } catch {
-    return {};
-  }
-};
-
-const buildTokenDiagnostics = (token: string): TokenDiagnostics => {
-  const now = new Date();
-  const claims = parseJwtClaims(token);
-  const hasExp = typeof claims.exp === "number" && Number.isFinite(claims.exp);
-  const expiresAtDate = hasExp ? new Date(claims.exp! * 1000) : null;
-  const expired = expiresAtDate ? now.getTime() >= expiresAtDate.getTime() : null;
-
-  return {
-    tokenPresent: !!token,
-    tokenExpired: expired,
-    expiresAt: expiresAtDate ? expiresAtDate.toISOString() : null,
-    currentTime: now.toISOString(),
-    audience: claims.aud ?? null,
-    issuer: claims.iss ?? null,
-    subject: claims.sub ?? null,
-    authorizationHeaderFormat: `Bearer ${token}`.startsWith("Bearer ")
-      ? "Authorization: Bearer <token>"
-      : "INVALID",
-  };
-};
 
 const resolveApiBaseUrl = (): string => {
   const configured =
@@ -99,11 +43,6 @@ const forward = async (
   try {
     const { endpoint } = await context.params;
     const token = resolveAuthToken();
-    const diagnostics = buildTokenDiagnostics(token);
-
-    if (req.nextUrl.searchParams.get("diagnostics") === "1") {
-      return NextResponse.json(diagnostics);
-    }
 
     const targetUrl = buildTargetUrl(endpoint, req.nextUrl.searchParams);
 

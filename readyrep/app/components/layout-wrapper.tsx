@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { usePathname } from "next/navigation";
 import { Navbar } from "./navbar";
 import { Footer } from "./homepage-footer";
@@ -14,7 +15,11 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {shouldShowGlobalChrome && <Navbar />}
+      {shouldShowGlobalChrome && (
+        <Suspense fallback={null}>
+          <Navbar />
+        </Suspense>
+      )}
       {children}
       {shouldShowGlobalChrome && <Footer />}
     </>

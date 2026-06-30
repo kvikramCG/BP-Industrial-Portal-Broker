@@ -158,7 +158,6 @@ export default function BillsAndPayments() {
 
   const fetchData = async () => {
     try {
-      console.log("Calling billing APIs");
       setApiError("");
       const summary = await getBillingSummary();
       const outstanding = await getOutstandingInvoices();
@@ -176,14 +175,12 @@ export default function BillsAndPayments() {
   };
 
   useEffect(() => {
-    console.log("Component mounted");
     fetchData();
   }, []);
 
   const handleViewInvoice = async (row: InvoiceRow) => {
     try {
       setIsInvoiceLoading(true);
-      console.log("Calling billing APIs");
       const details = await getInvoiceDetail(row.invoiceId);
       setSelectedInvoiceData(details);
       setIsInvoiceModalOpen(true);
@@ -196,7 +193,6 @@ export default function BillsAndPayments() {
 
   const handleDownloadInvoice = async (row: InvoiceRow) => {
     try {
-      console.log("Calling billing APIs");
       const details = await getInvoiceDetail(row.invoiceId);
       downloadInvoiceAsWord(details);
     } catch {
@@ -235,7 +231,6 @@ export default function BillsAndPayments() {
     try {
       setIsPaymentSubmitting(true);
       setPaymentSubmitError("");
-      console.log("Calling billing APIs");
       await makePayment(payload);
       handleClosePaymentModal();
       await fetchData();
