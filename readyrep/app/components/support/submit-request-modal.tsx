@@ -2,6 +2,7 @@
 
 import type React from "react";
 import { useState } from "react";
+import axios from "axios";
 import Modal from "../ui/modal-box";
 import { CustomSelect } from "../ui/custom-select";
 import styles from "../../../styles/submit-request-modal.module.css";
@@ -11,9 +12,11 @@ type Priority = "HIGH" | "MEDIUM" | "LOW";
 interface SubmitRequestModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onSuccess?: () => void;
 }
 
-export function SubmitRequestModal({ isOpen, onClose }: SubmitRequestModalProps) {
+export function SubmitRequestModal({ isOpen, onClose, onSuccess }: SubmitRequestModalProps) {
+  const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     meter: "00313867",
     requestType: "",
@@ -39,10 +42,37 @@ export function SubmitRequestModal({ isOpen, onClose }: SubmitRequestModalProps)
     }));
   };
 
-  const handleSubmit = () => {
-    console.log("Submitted:", formData);
-    // Add your submit logic here
-    onClose();
+  const handleSubmit = async () => {
+    const token =
+      sessionStorage.getItem("token") ??
+      sessionStorage.getItem("accessToken") ??
+      sessionStorage.getItem("bearerToken");
+
+    setSubmitting(true);
+    try {
+      await axios.post(
+        `https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/AddSupportRequest`,
+        {
+          meter: formData.meter,
+          requestType: formData.requestType,
+          priority: formData.priority,
+          subject: formData.subject,
+          comments: formData.comment,
+        },
+        {
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+          },
+        }
+      );
+      handleCancel();
+      onSuccess?.();
+    } catch (err) {
+      console.error("Failed to submit support request:", err);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleCancel = () => {
@@ -59,6 +89,12 @@ export function SubmitRequestModal({ isOpen, onClose }: SubmitRequestModalProps)
   return (
     <Modal isOpen={isOpen} onClose={onClose}>
       <div className={styles.container}>
+        {submitting && (
+          <div className={styles.loadingOverlay}>
+            <div className={styles.spinner} />
+            <p className={styles.loadingText}>Submitting your request...</p>
+          </div>
+        )}
 
         <div className={styles.header}>
           <h2 className={styles.title}>Submit Support Request</h2>
@@ -181,10 +217,10 @@ export function SubmitRequestModal({ isOpen, onClose }: SubmitRequestModalProps)
         </div>
 
         <div className={styles.footer}>
-          <button type="button" className={styles.cancelButton} onClick={handleCancel}>
+          <button type="button" className={styles.cancelButton} onClick={handleCancel} disabled={submitting}>
             Cancel
           </button>
-          <button type="button" className={styles.submitButton} onClick={handleSubmit}>
+          <button type="button" className={styles.submitButton} onClick={handleSubmit} disabled={submitting}>
             Submit
           </button>
         </div>

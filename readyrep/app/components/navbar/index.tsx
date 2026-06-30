@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import React, { useEffect, useMemo, useState } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { Bell, CircleHelp, CircleUserRound, LogOut, UserCircle2, X } from "lucide-react";
 import styles from "@/styles/navbar.module.css";
 
@@ -73,7 +73,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
   const [profileName, setProfileName] = useState("Alex Johnson");
   const [profileEmail, setProfileEmail] = useState("alex.johnson@example.com");
   const pathname = usePathname();
-  const searchParams = useSearchParams();
 
   // useEffect(() => {
   //   const userId = sessionStorage.getItem("userId");
@@ -115,7 +114,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
     };
   }, [isProfileOpen, isNotificationsOpen]);
 
-  const currentTab = searchParams.get("tab") || /* sessionStorage.getItem("tab") */ "overview";
+  const currentTab =
+    typeof window !== "undefined"
+      ? new URLSearchParams(window.location.search).get("tab") || "overview"
+      : "overview";
 
   const activeLabel = useMemo(() => {
     if (pathname === "/" || pathname === "/home") {

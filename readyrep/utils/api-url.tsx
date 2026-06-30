@@ -1,4 +1,4 @@
-const apiBaseURL = "https://readyrep-dev-ed.develop.my.salesforce.com";
+const apiBaseURL = "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net"; // Updated Base URL
 
 export const HomePage = {
   validateZipCode: apiBaseURL + "/services/apexrest/Zip_Code",

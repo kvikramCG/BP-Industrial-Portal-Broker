@@ -17,7 +17,6 @@ export function LoginForm() {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  const [portalType, setPortalType] = useState<"billing" | "broker">("billing");
   const router = useRouter();
 
   const validateEmail = (email: string) => {
@@ -55,7 +54,7 @@ export function LoginForm() {
 
     try {
       const response = await axios.post(
-        `${process.env.NEXT_PUBLIC_API_BASE_URL}/api/login`,
+        `https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/login`,
         {
           emailId: formData.email,
           password: formData.password,
@@ -98,23 +97,6 @@ export function LoginForm() {
 
   return (
     <form className={styles.form} onSubmit={handleLogin}>
-      <div className={styles.portalToggle}>
-        <button
-          type="button"
-          className={`${styles.portalToggleBtn} ${portalType === "billing" ? styles.portalToggleBtnActive : ""}`}
-          onClick={() => setPortalType("billing")}
-        >
-          Billing Portal
-        </button>
-        <button
-          type="button"
-          className={`${styles.portalToggleBtn} ${portalType === "broker" ? styles.portalToggleBtnActive : ""}`}
-          onClick={() => setPortalType("broker")}
-        >
-          Broker Portal
-        </button>
-      </div>
-
       <div className={styles.inputGroup}>
         <Label className={styles.label} htmlFor="email">
           Email
