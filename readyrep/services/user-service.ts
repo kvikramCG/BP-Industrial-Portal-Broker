@@ -97,16 +97,16 @@ const getToken = (): string => {
   if (typeof window === "undefined") {
     return "";
   }
-
-  return sessionStorage.getItem("token") ?? "";
+  // Login stores the token under "accessToken" (set by login-form.tsx).
+  return sessionStorage.getItem("accessToken") ?? "";
 };
 
 const getSessionUserId = (): number => {
   if (typeof window === "undefined") {
     return 1;
   }
-
-  const rawUserId = sessionStorage.getItem("id") ?? "1";
+  // Login stores the user id under "userId" (set by login-form.tsx).
+  const rawUserId = sessionStorage.getItem("userId") ?? "1";
   const parsed = Number(rawUserId);
   return Number.isNaN(parsed) ? 1 : parsed;
 };

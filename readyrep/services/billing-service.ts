@@ -40,9 +40,78 @@ export type MakePaymentPayload = {
 
 const API_PROXY_BASE = "/api/billing";
 
+/**
+ * Read the access token stored by the login flow.
+ * Returns an empty string when running server-side (SSR).
+ */
+const getAccessToken = (): string => {
+	if (typeof window === "undefined") {
+		return "";
+	}
+	return sessionStorage.getItem("accessToken") ?? "";
+};
+
+/**
+ * Decode the JWT payload and return the expiry as a Date.
+ * Returns null for non-JWT strings or malformed tokens.
+ */
+const parseTokenExpiry = (token: string): Date | null => {
+	try {
+		const parts = token.split(".");
+		if (parts.length !== 3) {
+			return null;
+		}
+		const payloadPart = parts[1];
+		const normalized = payloadPart.replace(/-/g, "+").replace(/_/g, "/");
+		const paddingLength = (4 - (normalized.length % 4)) % 4;
+		const padded = normalized + "=".repeat(paddingLength);
+		const json = atob(padded);
+		const payload = JSON.parse(json) as { exp?: number };
+		if (typeof payload.exp !== "number" || !Number.isFinite(payload.exp)) {
+			return null;
+		}
+		return new Date(payload.exp * 1000);
+	} catch {
+		return null;
+	}
+};
+
+/**
+ * Returns true if the token is present and its expiry has already passed.
+ */
+const isTokenExpired = (token: string): boolean => {
+	if (!token) {
+		return true;
+	}
+	const expiresAt = parseTokenExpiry(token);
+	if (!expiresAt) {
+		return false; // non-JWT token — let the server decide
+	}
+	return Date.now() >= expiresAt.getTime();
+};
+
+/**
+ * Redirect to the login page on the client side.
+ */
+const redirectToLogin = (): void => {
+	if (typeof window !== "undefined") {
+		sessionStorage.clear();
+		window.location.replace("/auth/login");
+	}
+};
+
 const buildHeaders = (): HeadersInit => {
+	const token = getAccessToken();
+
+	if (isTokenExpired(token)) {
+		redirectToLogin();
+		// Return minimal headers; the redirect will cancel any in-flight request.
+		return { "Content-Type": "application/json" };
+	}
+
 	return {
 		"Content-Type": "application/json",
+		...(token ? { Authorization: `Bearer ${token}` } : {}),
 	};
 };
 
@@ -82,7 +151,8 @@ const requestJson = async <TResponse>(
 
 	if (!response.ok) {
 		if (response.status === 401) {
-			throw new Error("Unauthorized: billing token is expired or invalid.");
+			redirectToLogin();
+			throw new Error("Unauthorized: session expired. Redirecting to login.");
 		}
 
 		const preview = rawBody.length > 500 ? `${rawBody.slice(0, 500)}...` : rawBody;
