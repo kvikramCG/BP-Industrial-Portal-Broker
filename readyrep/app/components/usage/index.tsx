@@ -1,7 +1,16 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import axios from "axios";
 import { Card, CardContent, CardHeader } from "../ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../ui/select";
+import { Input } from "../ui/input";
 import { UsageChart } from "./usage-charts";
 import { UsageTable } from "./usage-table";
 import { UsageStats } from "./usage-stats";
@@ -13,6 +22,7 @@ import { usage } from "@/utils/api-url";
 import { getAsync } from "@/utils/api-request";
 
 type UsageStatus = "low" | "medium" | "high";
+const API_BASE_URL = "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net";
 
 export interface UsageData {
   usageDate: string;
@@ -43,6 +53,54 @@ type UsageApiResponse = {
     peakDemand?: number;
     currentMonthUsage?: number;
     usageVariance?: number;
+  };
+};
+
+type MeterSummaryResponse = {
+  contractId: string;
+  meterId: string;
+  label: string;
+  lastUpdated: string;
+  totalUsage: {
+    totalMWh: number;
+    vsLastMonthPercent: number;
+    vsLastMonthDirection: "up" | "down";
+  };
+  currentMonthUsage: {
+    usageMWh: number;
+    contractedMWh: number;
+  };
+  peakDemand: {
+    peakKW: number;
+    peakDate: string;
+  };
+  usageVariance: {
+    changePercent: number;
+    direction: "up" | "down";
+    comparedMWh: number;
+    comparedYear: number;
+  };
+};
+
+type UsageTrendDataPoint = {
+  day: number;
+  actualUsageMWh: number;
+  contractedBlockedVolumeMWh: number;
+  marketIndexVolumeMWh: number;
+  averageTemperatureF: number;
+};
+
+type UsageTrendResponse = {
+  contractId: string;
+  meterId: string;
+  startDate: string;
+  endDate: string;
+  dataPoints: UsageTrendDataPoint[];
+  summary: {
+    totalUsageMWh: number;
+    contractedBlockedVolumeMWh: number;
+    marketIndexVolumeMWh: number;
+    contractCoveragePercent: number;
   };
 };
 
@@ -100,6 +158,200 @@ export default function UsageTab() {
   const [loading, setLoading] = useState(true);
   const [searchValue, setSearchValue] = useState("");
   const [filters, setFilters] = useState(defaultFilters);
+  const [contractId, setContractId] = useState("all");
+  const [contractSearchTerm, setContractSearchTerm] = useState("");
+  const [contracts, setContracts] = useState<{ contractId: string; label: string }[]>([]);
+  const [meterOptions, setMeterOptions] = useState<{ value: string; label: string }[]>([]);
+  const allMeterOptions = useRef<{ value: string; label: string }[]>([]);
+  const [lastUpdated, setLastUpdated] = useState("");
+  const [meterSummary, setMeterSummary] = useState<MeterSummaryResponse | null>(null);
+  const [usageTrend, setUsageTrend] = useState<UsageTrendResponse | null>(null);
+
+  useEffect(() => {
+    const fetchContractDropdown = async () => {
+      try {
+        const token = sessionStorage.getItem("accessToken") ?? "";
+        const res = await axios.get<{
+          lastUpdated: string;
+          contracts: { contractId: string; label: string }[];
+        }>(`${API_BASE_URL}/api/GetContractDropdown`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+        const fetched = res.data.contracts;
+        setContracts(fetched);
+        if (fetched.length > 0) {
+          setContractId(fetched[0].contractId);
+        }
+      } catch {
+        // keep empty; falls back to no items
+      }
+    };
+    fetchContractDropdown();
+  }, []);
+
+  const currentContractIndex = contracts.findIndex((c) => c.contractId === contractId);
+
+  useEffect(() => {
+    const fetchMeterDropdown = async () => {
+      try {
+        const token = sessionStorage.getItem("accessToken") ?? "";
+        const res = await axios.get<{
+          lastUpdated: string;
+          meters: { meterId: string; label: string }[];
+        }>(`${API_BASE_URL}/api/GetMeterDropdown`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+        const data = res.data;
+        const options = data.meters.map((m) => ({ value: m.meterId, label: m.label }));
+        setMeterOptions(options);
+        allMeterOptions.current = options;
+        if (options.length > 0) {
+          setFilters((prev) => ({ ...prev, utility: options[0].value }));
+        }
+        if (data.lastUpdated) {
+          const d = new Date(data.lastUpdated);
+          setLastUpdated(
+            d.toLocaleString("en-US", {
+              month: "numeric",
+              day: "numeric",
+              year: "2-digit",
+              hour: "numeric",
+              minute: "2-digit",
+              hour12: true,
+            })
+          );
+        }
+      } catch {
+        // keep empty; UsageFilters falls back to its defaults
+      }
+    };
+    fetchMeterDropdown();
+  }, []);
+
+  useEffect(() => {
+    if (!contractId || !filters.utility) return;
+    const fetchContractMeterSummary = async () => {
+      try {
+        const token = sessionStorage.getItem("accessToken") ?? "";
+        const res = await axios.get<MeterSummaryResponse>(
+          `${API_BASE_URL}/api/GetContractMeterSummary?contractId=${encodeURIComponent(contractId)}&meterId=${encodeURIComponent(filters.utility)}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+        setMeterSummary(res.data);
+      } catch {
+        setMeterSummary(null);
+      }
+    };
+    fetchContractMeterSummary();
+  }, [contractId, filters.utility]);
+
+  useEffect(() => {
+    if (!contractId || !filters.utility || !filters.startDate || !filters.endDate) return;
+    const toISODate = (mmddyyyy: string) => {
+      const [m, d, y] = mmddyyyy.split("/");
+      return `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+    };
+    const fetchUsageTrend = async () => {
+      try {
+        const token = sessionStorage.getItem("accessToken") ?? "";
+        const res = await axios.get<UsageTrendResponse>(
+          `${API_BASE_URL}/api/GetUsageTrend?contractId=${encodeURIComponent(contractId)}&meterId=${encodeURIComponent(filters.utility)}&startDate=${toISODate(filters.startDate)}&endDate=${toISODate(filters.endDate)}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+        setUsageTrend(res.data);
+      } catch {
+        setUsageTrend(null);
+      }
+    };
+    fetchUsageTrend();
+  }, [contractId, filters.utility, filters.startDate, filters.endDate]);
+
+  useEffect(() => {
+    if (!contractId || contractId === "all") {
+      setMeterOptions(allMeterOptions.current);
+      if (allMeterOptions.current.length > 0) {
+        setFilters((prev) => ({ ...prev, utility: allMeterOptions.current[0].value }));
+      }
+      return;
+    }
+    const fetchMetersByContract = async () => {
+      try {
+        const token = sessionStorage.getItem("accessToken") ?? "";
+        const res = await axios.get(
+          `${API_BASE_URL}/api/GetMeterIdsByContractId?contractId=${encodeURIComponent(contractId)}`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+              "Content-Type": "application/json",
+            },
+          }
+        );
+        console.log("[GetMeterIdsByContractId] raw response:", res.data);
+        const raw: unknown[] = Array.isArray(res.data) ? res.data : [];
+        const options = raw
+          .map((m: unknown) => {
+            const rec = m as Record<string, string>;
+            const value =
+              rec.meterId ?? rec.MeterId ?? rec.meterID ?? rec.MeterID ?? rec.id ?? "";
+            const label =
+              rec.label ?? rec.Label ?? rec.name ?? rec.Name ?? rec.meterName ?? value;
+            return { value, label };
+          })
+          .filter((o) => o.value);
+        if (options.length > 0) {
+          setMeterOptions(options);
+          setFilters((prev) => ({ ...prev, utility: options[0].value }));
+        } else {
+          // API returned nothing useful — restore all meters
+          console.warn("[GetMeterIdsByContractId] no usable meters in response, restoring all");
+          setMeterOptions(allMeterOptions.current);
+          if (allMeterOptions.current.length > 0) {
+            setFilters((prev) => ({ ...prev, utility: allMeterOptions.current[0].value }));
+          }
+        }
+      } catch (err) {
+        console.error("[GetMeterIdsByContractId] error:", err);
+        // on error restore all meters
+        setMeterOptions(allMeterOptions.current);
+        if (allMeterOptions.current.length > 0) {
+          setFilters((prev) => ({ ...prev, utility: allMeterOptions.current[0].value }));
+        }
+      }
+    };
+    fetchMetersByContract();
+  }, [contractId]);
+
+  const handlePreviousContract = () => {
+    if (currentContractIndex > 0) {
+      setContractId(contracts[currentContractIndex - 1].contractId);
+    }
+  };
+
+  const handleNextContract = () => {
+    if (currentContractIndex < contracts.length - 1) {
+      setContractId(contracts[currentContractIndex + 1].contractId);
+    }
+  };
+
+  const filteredContracts = contracts.filter((c) =>
+    c.label.toLowerCase().includes(contractSearchTerm.toLowerCase())
+  );
 
   const getUsage = useCallback(async () => {
     setLoading(true);
@@ -164,45 +416,86 @@ export default function UsageTab() {
     () => [
       {
         title: "Total Usage",
-        value: (totalUsage || records.reduce((sum, record) => sum + record.usage, 0)).toFixed(0),
+        value: meterSummary
+          ? meterSummary.totalUsage.totalMWh.toFixed(0)
+          : (totalUsage || records.reduce((sum, record) => sum + record.usage, 0)).toFixed(0),
         unit: "MWh",
-        subtitle: "",
+        subtitle: meterSummary
+          ? `${meterSummary.totalUsage.vsLastMonthPercent}% ${meterSummary.totalUsage.vsLastMonthDirection === "up" ? "+" : "-"} vs last month`
+          : "12% + vs last month",
         icon: "/Images/TotalUsage.svg",
       },
       {
         title: "Peak Demand",
-        value: (peakUsage || 1.2).toFixed(1),
-        unit: "MW",
-        subtitle: "",
+        value: meterSummary
+          ? meterSummary.peakDemand.peakKW.toFixed(1)
+          : (peakUsage || 1.2).toFixed(1),
+        unit: "kW",
+        subtitle: meterSummary ? meterSummary.peakDemand.peakDate : "May 8, 2026",
         icon: "/Images/PeakDemand.svg",
       },
       {
         title: "Current Month Usage",
-        value: records.reduce((sum, record) => sum + record.usage, 0).toFixed(1),
+        value: meterSummary
+          ? meterSummary.currentMonthUsage.usageMWh.toFixed(1)
+          : records.reduce((sum, record) => sum + record.usage, 0).toFixed(1),
         unit: "MWh",
-        subtitle: "",
+        subtitle: meterSummary
+          ? `${meterSummary.currentMonthUsage.contractedMWh} MWh contracted`
+          : "92 MWh contracted",
         icon: "/Images/CurrentMonthUsage.svg",
       },
       {
         title: "Usage Variance",
-        value: (totalUsage > 0 ? Math.max(0, ((peakUsage - average) / Math.max(peakUsage, 1)) * 100) : 12.4).toFixed(1),
+        value: meterSummary
+          ? meterSummary.usageVariance.changePercent.toFixed(1)
+          : (totalUsage > 0 ? Math.max(0, ((peakUsage - average) / Math.max(peakUsage, 1)) * 100) : 12.4).toFixed(1),
         unit: "%",
-        subtitle: "",
+        subtitle: meterSummary
+          ? `${meterSummary.usageVariance.comparedMWh} MWh vs ${meterSummary.usageVariance.comparedYear}`
+          : "148 MWh vs 2025",
         icon: "/Images/UsageVariance.svg",
       },
     ],
-    [average, peakUsage, records, totalUsage]
+    [average, meterSummary, peakUsage, records, totalUsage]
   );
 
-  const chartSource = usageData.length
-    ? usageData
-    : records.map((record) => ({
-        usageDate: record.date,
-        usageAmount: record.usage,
-        Status: record.usage > 9 ? "high" : record.usage > 7 ? "medium" : "low",
+  const displayRecords = useMemo(() => {
+    if (usageTrend && usageTrend.dataPoints.length > 0) {
+      const [year, month] = usageTrend.startDate.split("T")[0].split("-").map(Number);
+      const pad = (n: number) => String(n).padStart(2, "0");
+      return usageTrend.dataPoints.map((dp) => ({
+        date: `${year}-${pad(month)}-${pad(dp.day)}`,
+        meterId: usageTrend.meterId,
+        usage: dp.actualUsageMWh,
+        contractedVolume: dp.contractedBlockedVolumeMWh,
+        marketVolume: dp.marketIndexVolumeMWh,
+        averageTemperature: dp.averageTemperatureF,
       }));
+    }
+    return records;
+  }, [usageTrend, records]);
 
-  const filteredRecords = records.filter((record) =>
+  const chartSource = useMemo(() => {
+    if (usageTrend && usageTrend.dataPoints.length > 0) {
+      const [year, month] = usageTrend.startDate.split("T")[0].split("-").map(Number);
+      const pad = (n: number) => String(n).padStart(2, "0");
+      return usageTrend.dataPoints.map((dp) => ({
+        usageDate: `${year}-${pad(month)}-${pad(dp.day)}`,
+        usageAmount: dp.actualUsageMWh,
+        Status: (dp.actualUsageMWh > 4 ? "high" : dp.actualUsageMWh > 2 ? "medium" : "low") as UsageStatus,
+      }));
+    }
+    return usageData.length
+      ? usageData
+      : records.map((r) => ({
+          usageDate: r.date,
+          usageAmount: r.usage,
+          Status: (r.usage > 9 ? "high" : r.usage > 7 ? "medium" : "low") as UsageStatus,
+        }));
+  }, [usageTrend, usageData, records]);
+
+  const filteredRecords = displayRecords.filter((record) =>
     record.meterId.toLowerCase().includes(searchValue.toLowerCase())
   );
 
@@ -218,10 +511,83 @@ export default function UsageTab() {
 
   return (
     <div className={styles.usagePage}>
+      {/* Page Title */}
+      <h1 className={styles.usagePageTitle}>Usage</h1>
+
+      {/* Contract ID Section */}
+      <div className={styles.contractIdSection}>
+        <div className={styles.contractIdBlock}>
+          <label className={styles.contractLabel}>Contract ID</label>
+          <div className={styles.contractDropdown}>
+            <Select value={contractId} onValueChange={setContractId}>
+              <SelectTrigger className={styles.selectTrigger}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className={styles.selectContent}>
+                <div className={styles.selectSearchWrap}>
+                  <Input
+                    type="text"
+                    placeholder="Search here..."
+                    value={contractSearchTerm}
+                    onChange={(e) => setContractSearchTerm(e.target.value)}
+                    className={styles.selectSearchInput}
+                    onKeyDown={(e) => e.stopPropagation()}
+                  />
+                  <span className={styles.selectSearchIcon}>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
+                      <circle cx="11" cy="11" r="8" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                  </span>
+                </div>
+                {filteredContracts.map((c) => (
+                  <SelectItem key={c.contractId} value={c.contractId}>
+                    {c.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </div>
+        <div className={styles.navigationButtons}>
+          <button
+            onClick={handlePreviousContract}
+            disabled={currentContractIndex <= 0}
+            className={styles.navButton}
+            aria-label="Previous contract"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <polyline points="15 18 9 12 15 6" />
+            </svg>
+            Previous
+          </button>
+          <button
+            onClick={handleNextContract}
+            disabled={currentContractIndex === contracts.length - 1}
+            className={styles.navButton}
+            aria-label="Next contract"
+          >
+            Next
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
       <section className={styles.sectionBlock}>
         <div className={styles.sectionTitleRow}>
           <div>
-            <p className={styles.pageTitle}>Usage</p>
             <p className={styles.sectionEyebrow}>Usage Summary</p>
           </div>
         </div>
@@ -230,10 +596,12 @@ export default function UsageTab() {
           <CardHeader className={styles.summaryCardHeader}>
             <div className={styles.summaryHeaderRow}> 
               <div className={styles.summaryMeterBlock}>
-                <UsageFilters filters={filters} onFiltersChange={setFilters} compact />
+                <UsageFilters filters={filters} onFiltersChange={setFilters} compact meterOptions={meterOptions} />
               </div>
               <div className={styles.summaryUpdatedBlock}>
-                <div className={styles.lastUpdatedPill}>Last Updated On: 8/6/25, 1:59 PM</div>
+                <div className={styles.lastUpdatedPill}>
+                  {lastUpdated ? `Last updated on: ${lastUpdated}` : "Last Updated On: 8/6/25, 1:59 PM"}
+                </div>
               </div>
             </div>
           </CardHeader>
@@ -248,22 +616,20 @@ export default function UsageTab() {
       <section className={styles.sectionBlock}>
         <div className={styles.sectionHeaderRow}>
           <p className={styles.sectionHeading}>Usage Trend</p>
-          <UsageFilters filters={filters} onFiltersChange={setFilters} trend />
+          <UsageFilters filters={filters} onFiltersChange={setFilters} trend meterOptions={meterOptions} />
         </div>
 
         <Card className={styles.trendCard}>
           <CardContent className={styles.trendCardContent}>
-            <UsageChart data={chartSource} loading={loading} records={records} />
+            <UsageChart data={chartSource} loading={loading} records={displayRecords} />
             <ChartSummaryStats
-              totalUsage={records.reduce((sum, record) => sum + record.usage, 0)}
-              contractedVolume={records.reduce((sum, record) => sum + record.contractedVolume, 0)}
-              marketVolume={records.reduce((sum, record) => sum + record.marketVolume, 0)}
-              contractCoverage={
-                records.length > 0
-                  ? (records.reduce((sum, record) => sum + record.contractedVolume, 0) / 
-                    records.reduce((sum, record) => sum + record.usage, 0)) * 100
-                  : 0
-              }
+              totalUsage={usageTrend ? usageTrend.summary.totalUsageMWh : displayRecords.reduce((s, r) => s + r.usage, 0)}
+              contractedVolume={usageTrend ? usageTrend.summary.contractedBlockedVolumeMWh : displayRecords.reduce((s, r) => s + r.contractedVolume, 0)}
+              marketVolume={usageTrend ? usageTrend.summary.marketIndexVolumeMWh : displayRecords.reduce((s, r) => s + r.marketVolume, 0)}
+              contractCoverage={usageTrend ? usageTrend.summary.contractCoveragePercent
+                : displayRecords.length > 0
+                  ? (displayRecords.reduce((s, r) => s + r.contractedVolume, 0) / displayRecords.reduce((s, r) => s + r.usage, 0)) * 100
+                  : 0}
             />
           </CardContent>
         </Card>

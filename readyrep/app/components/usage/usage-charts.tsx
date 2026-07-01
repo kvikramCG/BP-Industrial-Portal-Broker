@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  Area,
+  Bar,
   CartesianGrid,
   ComposedChart,
   XAxis,
@@ -43,6 +43,37 @@ export function UsageChart({ data, loading, records }: UsageChartProps) {
     return () => window.removeEventListener("resize", syncViewport);
   }, []);
 
+  const CustomTooltip = ({ active, payload, label }: { active?: boolean; payload?: Array<{ dataKey: string; value: number }>; label?: number }) => {
+    if (!active || !payload || !payload.length) return null;
+
+    const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const refDate = records[0] ? new Date(records[0].date) : new Date();
+    const dateLabel = `${monthNames[refDate.getMonth()]} ${label}, ${refDate.getFullYear()}`;
+
+    const rows: Array<{ color: string; label: string; value: string }> = [];
+    payload.forEach((p) => {
+      if (p.dataKey === "usage") rows.push({ color: "#2ca02c", label: "Actual", value: `${p.value.toFixed(1)} MWh` });
+      if (p.dataKey === "contracted") rows.push({ color: "#3b82f6", label: "Contract", value: `${p.value.toFixed(1)} MWh` });
+      if (p.dataKey === "market") rows.push({ color: "#fb923c", label: "Market", value: `${p.value.toFixed(1)} MWh` });
+      if (p.dataKey === "temperature") rows.push({ color: "#8b5cf6", label: "Avg. Temperature", value: `${p.value.toFixed(0)}°F` });
+    });
+
+    return (
+      <div style={{ backgroundColor: "#1f2937", borderRadius: "8px", padding: "10px 14px", minWidth: "200px" }}>
+        <p style={{ margin: "0 0 8px", fontWeight: 700, fontSize: "13px", color: "#ffffff" }}>{dateLabel}</p>
+        {rows.map((row) => (
+          <div key={row.label} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "16px", marginBottom: "4px" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+              <span style={{ width: "10px", height: "10px", borderRadius: "2px", backgroundColor: row.color, flexShrink: 0 }} />
+              <span style={{ fontSize: "12px", color: "#d1d5db" }}>{row.label}</span>
+            </div>
+            <span style={{ fontSize: "12px", color: "#ffffff", fontWeight: 500 }}>{row.value}</span>
+          </div>
+        ))}
+      </div>
+    );
+  };
+
   const chartData = useMemo(
     () =>
       records.map((record, index) => {
@@ -79,51 +110,35 @@ export function UsageChart({ data, loading, records }: UsageChartProps) {
       <div className={styles.chartLegendRow}>
         <div className={styles.legendItem}>
           <label className={styles.toggleSwitch}>
-            <input
-              type="checkbox"
-              checked={showActual}
-              onChange={(e) => setShowActual(e.target.checked)}
-            />
+            <input type="checkbox" checked={showActual} onChange={(e) => setShowActual(e.target.checked)} />
             <span className={styles.toggleSlider} style={{ backgroundColor: showActual ? '#2ca02c' : '#d1d5db' }} />
           </label>
-          <span>Actual Usage (MWh)</span>
-          <span className={styles.legendStrokeActual} />
+          <span>Actual usage (MWh)</span>
+          <span className={styles.legendColorBox} style={{ backgroundColor: '#2ca02c' }} />
         </div>
         <div className={styles.legendItem}>
           <label className={styles.toggleSwitch}>
-            <input
-              type="checkbox"
-              checked={showContracted}
-              onChange={(e) => setShowContracted(e.target.checked)}
-            />
+            <input type="checkbox" checked={showContracted} onChange={(e) => setShowContracted(e.target.checked)} />
             <span className={styles.toggleSlider} style={{ backgroundColor: showContracted ? '#3b82f6' : '#d1d5db' }} />
           </label>
-          <span>Contracted / Blocked Volume (MWh)</span>
-          <span className={styles.legendStrokeContracted} />
+          <span>Contracted / Blocked volume (MWh)</span>
+          <span className={styles.legendColorBox} style={{ backgroundColor: '#3b82f6' }} />
         </div>
         <div className={styles.legendItem}>
           <label className={styles.toggleSwitch}>
-            <input
-              type="checkbox"
-              checked={showMarket}
-              onChange={(e) => setShowMarket(e.target.checked)}
-            />
+            <input type="checkbox" checked={showMarket} onChange={(e) => setShowMarket(e.target.checked)} />
             <span className={styles.toggleSlider} style={{ backgroundColor: showMarket ? '#fb923c' : '#d1d5db' }} />
           </label>
-          <span>Market / Index Volume (MWh)</span>
-          <span className={styles.legendStrokeMarket} />
+          <span>Market / Index volume (MWh)</span>
+          <span className={styles.legendColorBox} style={{ backgroundColor: '#fb923c' }} />
         </div>
         <div className={styles.legendItem}>
           <label className={styles.toggleSwitch}>
-            <input
-              type="checkbox"
-              checked={showTemperature}
-              onChange={(e) => setShowTemperature(e.target.checked)}
-            />
+            <input type="checkbox" checked={showTemperature} onChange={(e) => setShowTemperature(e.target.checked)} />
             <span className={styles.toggleSlider} style={{ backgroundColor: showTemperature ? '#8b5cf6' : '#d1d5db' }} />
           </label>
-          <span>Average Temperature (°F)</span>
-          <span className={styles.legendStrokeTemperature} />
+          <span>Average temperature (°F)</span>
+          <span className={styles.legendColorBox} style={{ backgroundColor: '#8b5cf6' }} />
         </div>
       </div>
 
@@ -169,16 +184,9 @@ export function UsageChart({ data, loading, records }: UsageChartProps) {
               width={isMobileChart ? 34 : 46}
               label={undefined}
             />
-            <Tooltip 
-              contentStyle={{ 
-                backgroundColor: "#ffffff", 
-                border: "1px solid #d1d5db",
-                borderRadius: "8px",
-                padding: "8px 12px"
-              }}
-            />
+            <Tooltip content={<CustomTooltip />} cursor={{ fill: "rgba(0,0,0,0.04)" }} />
             <ReferenceLine y={8} stroke="#3b82f6" strokeDasharray="6 6" />
-            {showActual && <Area type="monotone" dataKey="usage" stroke="#2ca02c" fill="#dff1df" fillOpacity={0.5} strokeWidth={isMobileChart ? 1.6 : 2} isAnimationActive={false} />}
+            {showActual && <Bar dataKey="usage" fill="#2ca02c" isAnimationActive={false} />}
             {showContracted && <Line type="monotone" dataKey="contracted" stroke="#3b82f6" strokeDasharray="6 6" dot={false} strokeWidth={isMobileChart ? 1.6 : 2} isAnimationActive={false} />}
             {showMarket && <Line type="monotone" dataKey="market" stroke="#fb923c" dot={false} strokeWidth={isMobileChart ? 1.6 : 2} isAnimationActive={false} />}
             {showTemperature && <Line yAxisId="temperature" type="monotone" dataKey="temperature" stroke="#8b5cf6" strokeDasharray="4 4" dot={isMobileChart ? false : { r: 4, fill: "#8b5cf6" }} strokeWidth={isMobileChart ? 1.6 : 2} isAnimationActive={false} />}
