@@ -34,14 +34,57 @@ const resolveApiBaseUrl = (): string => {
   return configured.trim().replace(/\/$/, "");
 };
 
-const resolveAuthToken = (): string => {
-  const token = process.env.NEXT_API_TOKEN || process.env.NEXT_PUBLIC_API_TOKEN;
-
-  if (!token || !token.trim()) {
-    throw new Error("Missing NEXT_API_TOKEN for billing API authentication.");
+/**
+ * Resolve the bearer token to forward to the upstream billing API.
+ *
+ * Priority:
+ *   1. Token forwarded by the browser client in its Authorization header
+ *      (the logged-in user's accessToken stored in sessionStorage).
+ *   2. NEXT_API_TOKEN env var as a fallback (e.g., service-to-service or dev).
+ *
+ * A 401 is returned if neither source yields a valid token.
+ */
+const resolveToken = (req: NextRequest): { token: string } | { error: NextResponse } => {
+  // 1. Prefer the user's token from the incoming request Authorization header.
+  const authHeader = req.headers.get("authorization");
+  if (authHeader?.startsWith("Bearer ")) {
+    const userToken = authHeader.slice(7).trim();
+    if (userToken) {
+      const expiresAt = parseTokenExpiry(userToken);
+      if (expiresAt && Date.now() >= expiresAt.getTime()) {
+        return {
+          error: NextResponse.json(
+            { error: "Session token has expired. Please log in again." },
+            { status: 401 }
+          ),
+        };
+      }
+      return { token: userToken };
+    }
   }
 
-  return token.trim();
+  // 2. Fall back to the static env token (non-user requests / dev environment).
+  const envToken = process.env.NEXT_API_TOKEN || process.env.NEXT_PUBLIC_API_TOKEN;
+  if (envToken?.trim()) {
+    const token = envToken.trim();
+    const expiresAt = parseTokenExpiry(token);
+    if (expiresAt && Date.now() >= expiresAt.getTime()) {
+      return {
+        error: NextResponse.json(
+          { error: "NEXT_API_TOKEN has expired. Please update .env.local and restart the dev server." },
+          { status: 401 }
+        ),
+      };
+    }
+    return { token };
+  }
+
+  return {
+    error: NextResponse.json(
+      { error: "No valid authentication token available. Please log in." },
+      { status: 401 }
+    ),
+  };
 };
 
 const buildTargetUrl = (endpoint: string, searchParams: URLSearchParams): string => {
@@ -64,16 +107,13 @@ const forward = async (
 ): Promise<NextResponse> => {
   try {
     const { endpoint } = await context.params;
-    const token = resolveAuthToken();
-    const expiresAt = parseTokenExpiry(token);
+    const resolved = resolveToken(req);
 
-    if (expiresAt && Date.now() >= expiresAt.getTime()) {
-      return NextResponse.json(
-        { error: "NEXT_API_TOKEN has expired. Please update .env.local and restart dev server." },
-        { status: 401 }
-      );
+    if ("error" in resolved) {
+      return resolved.error;
     }
 
+    const { token } = resolved;
     const targetUrl = buildTargetUrl(endpoint, req.nextUrl.searchParams);
 
     const headers: HeadersInit = {
