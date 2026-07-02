@@ -827,7 +827,7 @@ history-pagination {
   width: 100%;
   max-width: 1240px;
   margin: 0 auto;
-  padding: 28px 30px 40px;
+  padding: 10px 0px;
   background: #f8fafc;
   font-family: "Roboto", "Inter", Arial, Helvetica, sans-serif;
 }

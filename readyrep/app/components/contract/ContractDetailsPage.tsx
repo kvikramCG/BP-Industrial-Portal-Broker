@@ -1,7 +1,32 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import axios from "axios";
 import Link from "next/link";
+import SkeletonCard from "../ui/skeleton-card";
+
+interface OutstandingInvoice {
+  id: string;
+  totalDue: string;
+  date: string;
+  pastDue: string;
+  status: string;
+}
+
+interface InvoiceHistoryItem {
+  id: string;
+  date: string;
+  totalDue: string;
+  pastDue: string;
+}
+
+interface PaymentHistoryItem {
+  id: string;
+  invoiceId: string;
+  date: string;
+  type: string;
+  amount: string;
+}
 import {
   ComposedChart,
   Bar,
@@ -185,215 +210,6 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
     { date: "5/10/2027",  type: "Contract Amendment",          description: "Added peak demand management terms",                                 document: "Amendment #21 - Peak Demand Management" },
   ];
 
-  const invoiceData = [
-    { id: "INV100", totalDue: "$496,000.00",  date: "6/28/2026",  pastDue: "$0.00",       status: "DUE" },
-    { id: "INV099", totalDue: "$238,920.00",  date: "5/28/2026",  pastDue: "$0.00",       status: "DUE" },
-    { id: "INV098", totalDue: "$412,750.00",  date: "5/14/2026",  pastDue: "$0.00",       status: "DUE" },
-    { id: "INV097", totalDue: "$598,300.00",  date: "4/30/2026",  pastDue: "$42,500.00",  status: "OVERDUE" },
-    { id: "INV096", totalDue: "$327,850.00",  date: "4/15/2026",  pastDue: "$0.00",       status: "DUE" },
-    { id: "INV095", totalDue: "$486,120.00",  date: "4/1/2026",   pastDue: "$28,750.00",  status: "OVERDUE" },
-    { id: "INV094", totalDue: "$514,600.00",  date: "3/28/2026",  pastDue: "$0.00",       status: "DUE" },
-    { id: "INV093", totalDue: "$372,430.00",  date: "3/14/2026",  pastDue: "$15,000.00",  status: "OVERDUE" },
-    { id: "INV092", totalDue: "$445,780.00",  date: "2/28/2026",  pastDue: "$0.00",       status: "DUE" },
-    { id: "INV091", totalDue: "$623,100.00",  date: "2/14/2026",  pastDue: "$55,000.00",  status: "OVERDUE" },
-    { id: "INV090", totalDue: "$289,560.00",  date: "1/31/2026",  pastDue: "$0.00",       status: "DUE" },
-    { id: "INV089", totalDue: "$534,870.00",  date: "1/15/2026",  pastDue: "$0.00",       status: "DUE" },
-    { id: "INV088", totalDue: "$398,240.00",  date: "12/31/2025", pastDue: "$22,000.00",  status: "OVERDUE" },
-    { id: "INV087", totalDue: "$467,990.00",  date: "12/15/2025", pastDue: "$0.00",       status: "DUE" },
-    { id: "INV086", totalDue: "$312,670.00",  date: "11/30/2025", pastDue: "$0.00",       status: "DUE" },
-    { id: "INV085", totalDue: "$589,450.00",  date: "11/15/2025", pastDue: "$38,500.00",  status: "OVERDUE" },
-    { id: "INV084", totalDue: "$421,830.00",  date: "10/31/2025", pastDue: "$0.00",       status: "DUE" },
-    { id: "INV083", totalDue: "$256,780.00",  date: "10/15/2025", pastDue: "$0.00",       status: "DUE" },
-    { id: "INV082", totalDue: "$647,200.00",  date: "9/30/2025",  pastDue: "$61,000.00",  status: "OVERDUE" },
-    { id: "INV081", totalDue: "$378,940.00",  date: "9/15/2025",  pastDue: "$0.00",       status: "DUE" },
-  ];
-
-  const invoiceHistoryData = [
-    { id: "INV080", date: "9/1/2025",   totalDue: "$496,000.00",  pastDue: "$0.00" },
-    { id: "INV079", date: "8/15/2025",  totalDue: "$238,920.00",  pastDue: "$15,000.00" },
-    { id: "INV078", date: "8/1/2025",   totalDue: "$412,750.00",  pastDue: "$0.00" },
-    { id: "INV077", date: "7/15/2025",  totalDue: "$598,300.00",  pastDue: "$42,500.00" },
-    { id: "INV076", date: "7/1/2025",   totalDue: "$327,850.00",  pastDue: "$0.00" },
-    { id: "INV075", date: "6/15/2025",  totalDue: "$486,120.00",  pastDue: "$28,750.00" },
-    { id: "INV074", date: "6/1/2025",   totalDue: "$514,600.00",  pastDue: "$0.00" },
-    { id: "INV073", date: "5/15/2025",  totalDue: "$372,430.00",  pastDue: "$0.00" },
-    { id: "INV072", date: "5/1/2025",   totalDue: "$445,780.00",  pastDue: "$17,500.00" },
-    { id: "INV071", date: "4/15/2025",  totalDue: "$623,100.00",  pastDue: "$0.00" },
-    { id: "INV070", date: "4/1/2025",   totalDue: "$289,560.00",  pastDue: "$0.00" },
-    { id: "INV069", date: "3/15/2025",  totalDue: "$534,870.00",  pastDue: "$33,000.00" },
-    { id: "INV068", date: "3/1/2025",   totalDue: "$398,240.00",  pastDue: "$0.00" },
-    { id: "INV067", date: "2/15/2025",  totalDue: "$467,990.00",  pastDue: "$0.00" },
-    { id: "INV066", date: "2/1/2025",   totalDue: "$312,670.00",  pastDue: "$0.00" },
-    { id: "INV065", date: "1/15/2025",  totalDue: "$589,450.00",  pastDue: "$45,000.00" },
-    { id: "INV064", date: "1/1/2025",   totalDue: "$421,830.00",  pastDue: "$0.00" },
-    { id: "INV063", date: "12/15/2024", totalDue: "$256,780.00",  pastDue: "$0.00" },
-    { id: "INV062", date: "12/1/2024",  totalDue: "$647,200.00",  pastDue: "$0.00" },
-    { id: "INV061", date: "11/15/2024", totalDue: "$378,940.00",  pastDue: "$22,000.00" },
-    { id: "INV060", date: "11/1/2024",  totalDue: "$503,120.00",  pastDue: "$0.00" },
-    { id: "INV059", date: "10/15/2024", totalDue: "$334,560.00",  pastDue: "$0.00" },
-    { id: "INV058", date: "10/1/2024",  totalDue: "$612,880.00",  pastDue: "$52,500.00" },
-    { id: "INV057", date: "9/15/2024",  totalDue: "$289,340.00",  pastDue: "$0.00" },
-    { id: "INV056", date: "9/1/2024",   totalDue: "$457,650.00",  pastDue: "$0.00" },
-    { id: "INV055", date: "8/15/2024",  totalDue: "$391,780.00",  pastDue: "$18,000.00" },
-    { id: "INV054", date: "8/1/2024",   totalDue: "$548,920.00",  pastDue: "$0.00" },
-    { id: "INV053", date: "7/15/2024",  totalDue: "$267,430.00",  pastDue: "$0.00" },
-    { id: "INV052", date: "7/1/2024",   totalDue: "$634,100.00",  pastDue: "$38,000.00" },
-    { id: "INV051", date: "6/15/2024",  totalDue: "$412,560.00",  pastDue: "$0.00" },
-    { id: "INV050", date: "6/1/2024",   totalDue: "$356,780.00",  pastDue: "$0.00" },
-    { id: "INV049", date: "5/15/2024",  totalDue: "$589,230.00",  pastDue: "$0.00" },
-    { id: "INV048", date: "5/1/2024",   totalDue: "$478,340.00",  pastDue: "$29,500.00" },
-    { id: "INV047", date: "4/15/2024",  totalDue: "$312,670.00",  pastDue: "$0.00" },
-    { id: "INV046", date: "4/1/2024",   totalDue: "$567,890.00",  pastDue: "$0.00" },
-    { id: "INV045", date: "3/15/2024",  totalDue: "$423,450.00",  pastDue: "$0.00" },
-    { id: "INV044", date: "3/1/2024",   totalDue: "$298,760.00",  pastDue: "$12,000.00" },
-    { id: "INV043", date: "2/15/2024",  totalDue: "$645,230.00",  pastDue: "$0.00" },
-    { id: "INV042", date: "2/1/2024",   totalDue: "$387,560.00",  pastDue: "$0.00" },
-    { id: "INV041", date: "1/15/2024",  totalDue: "$512,340.00",  pastDue: "$44,000.00" },
-    { id: "INV040", date: "1/1/2024",   totalDue: "$276,890.00",  pastDue: "$0.00" },
-    { id: "INV039", date: "12/15/2023", totalDue: "$598,120.00",  pastDue: "$0.00" },
-    { id: "INV038", date: "12/1/2023",  totalDue: "$445,670.00",  pastDue: "$0.00" },
-    { id: "INV037", date: "11/15/2023", totalDue: "$334,560.00",  pastDue: "$25,000.00" },
-    { id: "INV036", date: "11/1/2023",  totalDue: "$623,780.00",  pastDue: "$0.00" },
-    { id: "INV035", date: "10/15/2023", totalDue: "$489,230.00",  pastDue: "$0.00" },
-    { id: "INV034", date: "10/1/2023",  totalDue: "$356,780.00",  pastDue: "$0.00" },
-    { id: "INV033", date: "9/15/2023",  totalDue: "$512,450.00",  pastDue: "$35,000.00" },
-    { id: "INV032", date: "9/1/2023",   totalDue: "$398,670.00",  pastDue: "$0.00" },
-    { id: "INV031", date: "8/15/2023",  totalDue: "$267,890.00",  pastDue: "$0.00" },
-    { id: "INV030", date: "8/1/2023",   totalDue: "$578,340.00",  pastDue: "$0.00" },
-    { id: "INV029", date: "7/15/2023",  totalDue: "$445,120.00",  pastDue: "$18,500.00" },
-    { id: "INV028", date: "7/1/2023",   totalDue: "$312,560.00",  pastDue: "$0.00" },
-    { id: "INV027", date: "6/15/2023",  totalDue: "$634,780.00",  pastDue: "$0.00" },
-    { id: "INV026", date: "6/1/2023",   totalDue: "$389,450.00",  pastDue: "$0.00" },
-    { id: "INV025", date: "5/15/2023",  totalDue: "$256,780.00",  pastDue: "$22,000.00" },
-    { id: "INV024", date: "5/1/2023",   totalDue: "$567,230.00",  pastDue: "$0.00" },
-    { id: "INV023", date: "4/15/2023",  totalDue: "$423,670.00",  pastDue: "$0.00" },
-    { id: "INV022", date: "4/1/2023",   totalDue: "$298,450.00",  pastDue: "$0.00" },
-    { id: "INV021", date: "3/15/2023",  totalDue: "$645,890.00",  pastDue: "$48,000.00" },
-    { id: "INV020", date: "3/1/2023",   totalDue: "$378,120.00",  pastDue: "$0.00" },
-    { id: "INV019", date: "2/15/2023",  totalDue: "$512,670.00",  pastDue: "$0.00" },
-    { id: "INV018", date: "2/1/2023",   totalDue: "$289,340.00",  pastDue: "$0.00" },
-    { id: "INV017", date: "1/15/2023",  totalDue: "$623,450.00",  pastDue: "$32,500.00" },
-    { id: "INV016", date: "1/1/2023",   totalDue: "$467,890.00",  pastDue: "$0.00" },
-    { id: "INV015", date: "12/15/2022", totalDue: "$334,120.00",  pastDue: "$0.00" },
-    { id: "INV014", date: "12/1/2022",  totalDue: "$589,670.00",  pastDue: "$0.00" },
-    { id: "INV013", date: "11/15/2022", totalDue: "$445,230.00",  pastDue: "$19,500.00" },
-    { id: "INV012", date: "11/1/2022",  totalDue: "$312,890.00",  pastDue: "$0.00" },
-    { id: "INV011", date: "10/15/2022", totalDue: "$634,560.00",  pastDue: "$0.00" },
-    { id: "INV010", date: "10/1/2022",  totalDue: "$378,230.00",  pastDue: "$0.00" },
-    { id: "INV009", date: "9/15/2022",  totalDue: "$256,780.00",  pastDue: "$27,000.00" },
-    { id: "INV008", date: "9/1/2022",   totalDue: "$567,450.00",  pastDue: "$0.00" },
-    { id: "INV007", date: "8/15/2022",  totalDue: "$423,120.00",  pastDue: "$0.00" },
-    { id: "INV006", date: "4/1/2026",   totalDue: "$496,000.00",  pastDue: "$0.00" },
-    { id: "INV005", date: "3/1/2026",   totalDue: "$238,920.00",  pastDue: "$15,000.00" },
-    { id: "INV004", date: "2/1/2026",   totalDue: "$412,750.00",  pastDue: "$0.00" },
-    { id: "INV003", date: "1/1/2026",   totalDue: "$598,300.00",  pastDue: "$42,500.00" },
-    { id: "INV002", date: "12/1/2025",  totalDue: "$327,850.00",  pastDue: "$0.00" },
-    { id: "INV001", date: "11/1/2025",  totalDue: "$486,120.00",  pastDue: "$28,750.00" },
-  ];
-
-  const paymentData = [
-    { id: "PAY100", invoiceId: "INV080", date: "9/8/2025",   type: "ACH",  amount: "$496,000.00" },
-    { id: "PAY099", invoiceId: "INV079", date: "8/22/2025",  type: "ACH",  amount: "$238,920.00" },
-    { id: "PAY098", invoiceId: "INV078", date: "8/8/2025",   type: "Wire", amount: "$412,750.00" },
-    { id: "PAY097", invoiceId: "INV077", date: "7/22/2025",  type: "ACH",  amount: "$598,300.00" },
-    { id: "PAY096", invoiceId: "INV076", date: "7/8/2025",   type: "ACH",  amount: "$327,850.00" },
-    { id: "PAY095", invoiceId: "INV075", date: "6/22/2025",  type: "Wire", amount: "$486,120.00" },
-    { id: "PAY094", invoiceId: "INV074", date: "6/8/2025",   type: "ACH",  amount: "$514,600.00" },
-    { id: "PAY093", invoiceId: "INV073", date: "5/22/2025",  type: "ACH",  amount: "$372,430.00" },
-    { id: "PAY092", invoiceId: "INV072", date: "5/8/2025",   type: "ACH",  amount: "$445,780.00" },
-    { id: "PAY091", invoiceId: "INV071", date: "4/22/2025",  type: "Wire", amount: "$623,100.00" },
-    { id: "PAY090", invoiceId: "INV070", date: "4/8/2025",   type: "ACH",  amount: "$289,560.00" },
-    { id: "PAY089", invoiceId: "INV069", date: "3/22/2025",  type: "ACH",  amount: "$534,870.00" },
-    { id: "PAY088", invoiceId: "INV068", date: "3/8/2025",   type: "ACH",  amount: "$398,240.00" },
-    { id: "PAY087", invoiceId: "INV067", date: "2/22/2025",  type: "Wire", amount: "$467,990.00" },
-    { id: "PAY086", invoiceId: "INV066", date: "2/8/2025",   type: "ACH",  amount: "$312,670.00" },
-    { id: "PAY085", invoiceId: "INV065", date: "1/22/2025",  type: "ACH",  amount: "$589,450.00" },
-    { id: "PAY084", invoiceId: "INV064", date: "1/8/2025",   type: "ACH",  amount: "$421,830.00" },
-    { id: "PAY083", invoiceId: "INV063", date: "12/22/2024", type: "Wire", amount: "$256,780.00" },
-    { id: "PAY082", invoiceId: "INV062", date: "12/8/2024",  type: "ACH",  amount: "$647,200.00" },
-    { id: "PAY081", invoiceId: "INV061", date: "11/22/2024", type: "ACH",  amount: "$378,940.00" },
-    { id: "PAY080", invoiceId: "INV060", date: "11/8/2024",  type: "ACH",  amount: "$503,120.00" },
-    { id: "PAY079", invoiceId: "INV059", date: "10/22/2024", type: "Wire", amount: "$334,560.00" },
-    { id: "PAY078", invoiceId: "INV058", date: "10/8/2024",  type: "ACH",  amount: "$612,880.00" },
-    { id: "PAY077", invoiceId: "INV057", date: "9/22/2024",  type: "ACH",  amount: "$289,340.00" },
-    { id: "PAY076", invoiceId: "INV056", date: "9/8/2024",   type: "ACH",  amount: "$457,650.00" },
-    { id: "PAY075", invoiceId: "INV055", date: "8/22/2024",  type: "Wire", amount: "$391,780.00" },
-    { id: "PAY074", invoiceId: "INV054", date: "8/8/2024",   type: "ACH",  amount: "$548,920.00" },
-    { id: "PAY073", invoiceId: "INV053", date: "7/22/2024",  type: "ACH",  amount: "$267,430.00" },
-    { id: "PAY072", invoiceId: "INV052", date: "7/8/2024",   type: "ACH",  amount: "$634,100.00" },
-    { id: "PAY071", invoiceId: "INV051", date: "6/22/2024",  type: "Wire", amount: "$412,560.00" },
-    { id: "PAY070", invoiceId: "INV050", date: "6/8/2024",   type: "ACH",  amount: "$356,780.00" },
-    { id: "PAY069", invoiceId: "INV049", date: "5/22/2024",  type: "ACH",  amount: "$589,230.00" },
-    { id: "PAY068", invoiceId: "INV048", date: "5/8/2024",   type: "ACH",  amount: "$478,340.00" },
-    { id: "PAY067", invoiceId: "INV047", date: "4/22/2024",  type: "Wire", amount: "$312,670.00" },
-    { id: "PAY066", invoiceId: "INV046", date: "4/8/2024",   type: "ACH",  amount: "$567,890.00" },
-    { id: "PAY065", invoiceId: "INV045", date: "3/22/2024",  type: "ACH",  amount: "$423,450.00" },
-    { id: "PAY064", invoiceId: "INV044", date: "3/8/2024",   type: "ACH",  amount: "$298,760.00" },
-    { id: "PAY063", invoiceId: "INV043", date: "2/22/2024",  type: "Wire", amount: "$645,230.00" },
-    { id: "PAY062", invoiceId: "INV042", date: "2/8/2024",   type: "ACH",  amount: "$387,560.00" },
-    { id: "PAY061", invoiceId: "INV041", date: "1/22/2024",  type: "ACH",  amount: "$512,340.00" },
-    { id: "PAY060", invoiceId: "INV040", date: "1/8/2024",   type: "ACH",  amount: "$276,890.00" },
-    { id: "PAY059", invoiceId: "INV039", date: "12/22/2023", type: "Wire", amount: "$598,120.00" },
-    { id: "PAY058", invoiceId: "INV038", date: "12/8/2023",  type: "ACH",  amount: "$445,670.00" },
-    { id: "PAY057", invoiceId: "INV037", date: "11/22/2023", type: "ACH",  amount: "$334,560.00" },
-    { id: "PAY056", invoiceId: "INV036", date: "11/8/2023",  type: "ACH",  amount: "$623,780.00" },
-    { id: "PAY055", invoiceId: "INV035", date: "10/22/2023", type: "Wire", amount: "$489,230.00" },
-    { id: "PAY054", invoiceId: "INV034", date: "10/8/2023",  type: "ACH",  amount: "$356,780.00" },
-    { id: "PAY053", invoiceId: "INV033", date: "9/22/2023",  type: "ACH",  amount: "$512,450.00" },
-    { id: "PAY052", invoiceId: "INV032", date: "9/8/2023",   type: "ACH",  amount: "$398,670.00" },
-    { id: "PAY051", invoiceId: "INV031", date: "8/22/2023",  type: "Wire", amount: "$267,890.00" },
-    { id: "PAY050", invoiceId: "INV030", date: "8/8/2023",   type: "ACH",  amount: "$578,340.00" },
-    { id: "PAY049", invoiceId: "INV029", date: "7/22/2023",  type: "ACH",  amount: "$445,120.00" },
-    { id: "PAY048", invoiceId: "INV028", date: "7/8/2023",   type: "ACH",  amount: "$312,560.00" },
-    { id: "PAY047", invoiceId: "INV027", date: "6/22/2023",  type: "Wire", amount: "$634,780.00" },
-    { id: "PAY046", invoiceId: "INV026", date: "6/8/2023",   type: "ACH",  amount: "$389,450.00" },
-    { id: "PAY045", invoiceId: "INV025", date: "5/22/2023",  type: "ACH",  amount: "$256,780.00" },
-    { id: "PAY044", invoiceId: "INV024", date: "5/8/2023",   type: "ACH",  amount: "$567,230.00" },
-    { id: "PAY043", invoiceId: "INV023", date: "4/22/2023",  type: "Wire", amount: "$423,670.00" },
-    { id: "PAY042", invoiceId: "INV022", date: "4/8/2023",   type: "ACH",  amount: "$298,450.00" },
-    { id: "PAY041", invoiceId: "INV021", date: "3/22/2023",  type: "ACH",  amount: "$645,890.00" },
-    { id: "PAY040", invoiceId: "INV020", date: "3/8/2023",   type: "ACH",  amount: "$378,120.00" },
-    { id: "PAY039", invoiceId: "INV019", date: "2/22/2023",  type: "Wire", amount: "$512,670.00" },
-    { id: "PAY038", invoiceId: "INV018", date: "2/8/2023",   type: "ACH",  amount: "$289,340.00" },
-    { id: "PAY037", invoiceId: "INV017", date: "1/22/2023",  type: "ACH",  amount: "$623,450.00" },
-    { id: "PAY036", invoiceId: "INV016", date: "1/8/2023",   type: "ACH",  amount: "$467,890.00" },
-    { id: "PAY035", invoiceId: "INV015", date: "12/22/2022", type: "Wire", amount: "$334,120.00" },
-    { id: "PAY034", invoiceId: "INV014", date: "12/8/2022",  type: "ACH",  amount: "$589,670.00" },
-    { id: "PAY033", invoiceId: "INV013", date: "11/22/2022", type: "ACH",  amount: "$445,230.00" },
-    { id: "PAY032", invoiceId: "INV012", date: "11/8/2022",  type: "ACH",  amount: "$312,890.00" },
-    { id: "PAY031", invoiceId: "INV011", date: "10/22/2022", type: "Wire", amount: "$634,560.00" },
-    { id: "PAY030", invoiceId: "INV010", date: "10/8/2022",  type: "ACH",  amount: "$378,230.00" },
-    { id: "PAY029", invoiceId: "INV009", date: "9/22/2022",  type: "ACH",  amount: "$256,780.00" },
-    { id: "PAY028", invoiceId: "INV008", date: "9/8/2022",   type: "ACH",  amount: "$567,450.00" },
-    { id: "PAY027", invoiceId: "INV007", date: "8/22/2022",  type: "Wire", amount: "$423,120.00" },
-    { id: "PAY026", invoiceId: "INV006", date: "4/8/2026",   type: "ACH",  amount: "$496,000.00" },
-    { id: "PAY025", invoiceId: "INV005", date: "3/8/2026",   type: "ACH",  amount: "$238,920.00" },
-    { id: "PAY024", invoiceId: "INV004", date: "2/8/2026",   type: "ACH",  amount: "$412,750.00" },
-    { id: "PAY023", invoiceId: "INV003", date: "1/8/2026",   type: "Wire", amount: "$598,300.00" },
-    { id: "PAY022", invoiceId: "INV002", date: "12/8/2025",  type: "ACH",  amount: "$327,850.00" },
-    { id: "PAY021", invoiceId: "INV001", date: "11/8/2025",  type: "ACH",  amount: "$486,120.00" },
-    { id: "PAY020", invoiceId: "INV080", date: "9/15/2025",  type: "ACH",  amount: "$496,000.00" },
-    { id: "PAY019", invoiceId: "INV079", date: "8/29/2025",  type: "Wire", amount: "$238,920.00" },
-    { id: "PAY018", invoiceId: "INV078", date: "8/15/2025",  type: "ACH",  amount: "$412,750.00" },
-    { id: "PAY017", invoiceId: "INV077", date: "7/29/2025",  type: "ACH",  amount: "$598,300.00" },
-    { id: "PAY016", invoiceId: "INV076", date: "7/15/2025",  type: "ACH",  amount: "$327,850.00" },
-    { id: "PAY015", invoiceId: "INV075", date: "6/29/2025",  type: "Wire", amount: "$486,120.00" },
-    { id: "PAY014", invoiceId: "INV074", date: "6/15/2025",  type: "ACH",  amount: "$514,600.00" },
-    { id: "PAY013", invoiceId: "INV073", date: "5/29/2025",  type: "ACH",  amount: "$372,430.00" },
-    { id: "PAY012", invoiceId: "INV072", date: "5/15/2025",  type: "ACH",  amount: "$445,780.00" },
-    { id: "PAY011", invoiceId: "INV071", date: "4/29/2025",  type: "Wire", amount: "$623,100.00" },
-    { id: "PAY010", invoiceId: "INV070", date: "4/15/2025",  type: "ACH",  amount: "$289,560.00" },
-    { id: "PAY009", invoiceId: "INV069", date: "3/29/2025",  type: "ACH",  amount: "$534,870.00" },
-    { id: "PAY008", invoiceId: "INV068", date: "3/15/2025",  type: "ACH",  amount: "$398,240.00" },
-    { id: "PAY007", invoiceId: "INV067", date: "2/28/2025",  type: "Wire", amount: "$467,990.00" },
-    { id: "PAY006", invoiceId: "INV066", date: "2/15/2025",  type: "ACH",  amount: "$312,670.00" },
-    { id: "PAY005", invoiceId: "INV065", date: "1/29/2025",  type: "ACH",  amount: "$589,450.00" },
-    { id: "PAY004", invoiceId: "INV004", date: "4/8/2026",   type: "ACH",  amount: "$496,000.00" },
-    { id: "PAY003", invoiceId: "INV003", date: "3/9/2026",   type: "ACH",  amount: "$496,000.00" },
-    { id: "PAY002", invoiceId: "INV002", date: "2/16/2026",  type: "ACH",  amount: "$412,750.00" },
-    { id: "PAY001", invoiceId: "INV001", date: "2/11/2026",  type: "ACH",  amount: "$412,750.00" },
-  ];
-
   const metersData = [
     { meterId: "00313867", uan: "—", ldc: "23220644990", utility: "Northeast Electric",     serviceAddress: "456 Oak Street, Dallas, TX 75201",                   status: "ACTIVE",   startDate: "5/1/2024",   stopDate: "—",          annualUsage: "1,248,750" },
     { meterId: "00313866", uan: "—", ldc: "23220644991", utility: "Metro Energy Services",  serviceAddress: "789 Pine Street, Houston, TX 77002",                  status: "ACTIVE",   startDate: "8/15/2024",  stopDate: "—",          annualUsage: "1,087,320" },
@@ -497,6 +313,90 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
     { meterId: "00313768", uan: "—", ldc: "23220645089", utility: "Metro Energy Services",   serviceAddress: "012 Ginger Drive, McKinney, TX 75071",                status: "ACTIVE",   startDate: "8/1/2027",   stopDate: "—",          annualUsage: "1,234,560" },
   ];
 
+  const [outstandingInvoices, setOutstandingInvoices] = useState<OutstandingInvoice[]>([]);
+  const [outstandingLoading, setOutstandingLoading] = useState(false);
+  const [outstandingError, setOutstandingError] = useState<string | null>(null);
+
+  const [invoiceHistory, setInvoiceHistory] = useState<InvoiceHistoryItem[]>([]);
+  const [invoiceHistoryLoading, setInvoiceHistoryLoading] = useState(false);
+  const [invoiceHistoryError, setInvoiceHistoryError] = useState<string | null>(null);
+
+  const [paymentHistory, setPaymentHistory] = useState<PaymentHistoryItem[]>([]);
+  const [paymentHistoryLoading, setPaymentHistoryLoading] = useState(false);
+  const [paymentHistoryError, setPaymentHistoryError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const BASE = "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api";
+
+    const fetchAllInvoiceData = async () => {
+      const accessToken = sessionStorage.getItem("accessToken");
+      const headers = { Authorization: `Bearer ${accessToken}` };
+
+      setOutstandingLoading(true);
+      setInvoiceHistoryLoading(true);
+      setPaymentHistoryLoading(true);
+      setOutstandingError(null);
+      setInvoiceHistoryError(null);
+      setPaymentHistoryError(null);
+
+      const [outstandingResult, invoiceHistoryResult, paymentHistoryResult] =
+        await Promise.allSettled([
+          axios.get(`${BASE}/GetOutstandingInvoices`, { headers }),
+          axios.get(`${BASE}/GetInvoiceHistory`, { headers }),
+          axios.get(`${BASE}/GetPaymentHistory`, { headers }),
+        ]);
+
+      if (outstandingResult.status === "fulfilled") {
+        const mapped = (outstandingResult.value.data.invoices ?? []).map(
+          (inv: { invoiceId: string; totalDue: number; dueDate: string; status: string }) => ({
+            id: inv.invoiceId,
+            totalDue: `$${Number(inv.totalDue).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+            date: inv.dueDate,
+            pastDue: "$0.00",
+            status: inv.status,
+          })
+        );
+        setOutstandingInvoices(mapped);
+      } else {
+        setOutstandingError("Failed to load outstanding invoices.");
+      }
+      setOutstandingLoading(false);
+
+      if (invoiceHistoryResult.status === "fulfilled") {
+        const mapped = (invoiceHistoryResult.value.data.invoices ?? []).map(
+          (inv: { invoiceId: string; date: string; totalDue: number; pastDue: number }) => ({
+            id: inv.invoiceId,
+            date: inv.date,
+            totalDue: `$${Number(inv.totalDue).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+            pastDue: `$${Number(inv.pastDue).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+          })
+        );
+        setInvoiceHistory(mapped);
+      } else {
+        setInvoiceHistoryError("Failed to load invoice history.");
+      }
+      setInvoiceHistoryLoading(false);
+
+      if (paymentHistoryResult.status === "fulfilled") {
+        const mapped = (paymentHistoryResult.value.data.payments ?? []).map(
+          (pay: { paymentId: string; invoiceId: string; date: string; type: string; amount: number }) => ({
+            id: pay.paymentId,
+            invoiceId: pay.invoiceId,
+            date: pay.date,
+            type: pay.type,
+            amount: `$${Number(pay.amount).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+          })
+        );
+        setPaymentHistory(mapped);
+      } else {
+        setPaymentHistoryError("Failed to load payment history.");
+      }
+      setPaymentHistoryLoading(false);
+    };
+
+    fetchAllInvoiceData();
+  }, []);
+
   const [searchQuery, setSearchQuery] = useState("");
   const [recordsPerPage, setRecordsPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
@@ -550,7 +450,7 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
     currentPage * recordsPerPage
   );
 
-  const filteredInvoiceData = invoiceData.filter((item) => {
+  const filteredInvoiceData = outstandingInvoices.filter((item) => {
     const normalized = invoiceSearchQuery.toLowerCase();
     return item.id.toLowerCase().includes(normalized);
   });
@@ -562,7 +462,7 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
     invoicePage * invoiceRecordsPerPage
   );
 
-  const filteredInvoiceHistoryData = invoiceHistoryData.filter((item) => {
+  const filteredInvoiceHistoryData = invoiceHistory.filter((item) => {
     const normalized = invoiceHistorySearchQuery.toLowerCase();
     return item.id.toLowerCase().includes(normalized);
   });
@@ -574,7 +474,7 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
     invoiceHistoryPage * invoiceHistoryRecordsPerPage
   );
 
-  const filteredPaymentData = paymentData.filter((item) => {
+  const filteredPaymentData = paymentHistory.filter((item) => {
     const normalized = paymentSearchQuery.toLowerCase();
     return item.id.toLowerCase().includes(normalized) || item.invoiceId.toLowerCase().includes(normalized);
   });
@@ -985,8 +885,9 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
           {/* ── OUTSTANDING INVOICES ── */}
           <h3 className="invoice-section-title">OUTSTANDING INVOICES</h3>
           <div className="history-table-section">
+            {outstandingError && <p style={{ color: "red", marginBottom: "8px" }}>{outstandingError}</p>}
             <div className="history-controls-row contract-history-controls-row">
-              <div className="history-summary-text">Total entries: {filteredInvoiceData.length}</div>
+              <div className="history-summary-text">Total entries: {outstandingLoading ? "—" : filteredInvoiceData.length}</div>
               <div className="history-actions contract-history-actions">
                 <div className="history-action-item contract-history-action-item records-select-item">
                   <label htmlFor="invoice-records-per-page">Show records</label>
@@ -1015,6 +916,13 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
               </div>
             </div>
 
+            {outstandingLoading ? (
+              <div style={{ marginTop: 12 }}>
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <SkeletonCard key={`inv-sk-${i}`} height={44} />
+                ))}
+              </div>
+            ) : (
             <div className="contract-history-table-container">
               <table className="contract-history-table invoice-outstanding-table">
                 <thead>
@@ -1063,6 +971,7 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
                 </tbody>
               </table>
             </div>
+            )}
 
             <div className="history-pagination contract-history-pagination">
               <button className="page-btn nav prev" aria-label="Previous page" disabled={invoicePage === 1} onClick={() => setInvoicePage((p) => Math.max(1, p - 1))}>
@@ -1099,8 +1008,9 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
           {/* ── INVOICE HISTORY ── */}
           <h3 className="invoice-section-title">INVOICE HISTORY</h3>
           <div className="history-table-section">
+            {invoiceHistoryError && <p style={{ color: "red", marginBottom: "8px" }}>{invoiceHistoryError}</p>}
             <div className="history-controls-row contract-history-controls-row">
-              <div className="history-summary-text">Total entries: {filteredInvoiceHistoryData.length}</div>
+              <div className="history-summary-text">Total entries: {invoiceHistoryLoading ? "—" : filteredInvoiceHistoryData.length}</div>
               <div className="history-actions contract-history-actions">
                 <div className="history-action-item contract-history-action-item records-select-item">
                   <label htmlFor="invoice-history-records-per-page">Show records</label>
@@ -1129,6 +1039,13 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
               </div>
             </div>
 
+            {invoiceHistoryLoading ? (
+              <div style={{ marginTop: 12 }}>
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <SkeletonCard key={`ih-sk-${i}`} height={44} />
+                ))}
+              </div>
+            ) : (
             <div className="contract-history-table-container">
               <table className="contract-history-table invoice-history-table">
                 <thead>
@@ -1169,6 +1086,7 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
                 </tbody>
               </table>
             </div>
+            )}
 
             <div className="history-pagination contract-history-pagination">
               <button className="page-btn nav prev" aria-label="Previous page" disabled={invoiceHistoryPage === 1} onClick={() => setInvoiceHistoryPage((p) => Math.max(1, p - 1))}>
@@ -1205,8 +1123,9 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
           {/* ── PAYMENT HISTORY ── */}
           <h3 className="invoice-section-title">PAYMENT HISTORY</h3>
           <div className="history-table-section">
+            {paymentHistoryError && <p style={{ color: "red", marginBottom: "8px" }}>{paymentHistoryError}</p>}
             <div className="history-controls-row contract-history-controls-row">
-              <div className="history-summary-text">Total entries: {filteredPaymentData.length}</div>
+              <div className="history-summary-text">Total entries: {paymentHistoryLoading ? "—" : filteredPaymentData.length}</div>
               <div className="history-actions contract-history-actions">
                 <div className="history-action-item contract-history-action-item records-select-item">
                   <label htmlFor="payment-records-per-page">Show records</label>
@@ -1235,6 +1154,13 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
               </div>
             </div>
 
+            {paymentHistoryLoading ? (
+              <div style={{ marginTop: 12 }}>
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <SkeletonCard key={`pay-sk-${i}`} height={44} />
+                ))}
+              </div>
+            ) : (
             <div className="contract-history-table-container">
               <table className="contract-history-table invoice-payment-table">
                 <thead>
@@ -1259,6 +1185,7 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
                 </tbody>
               </table>
             </div>
+            )}
 
             <div className="history-pagination contract-history-pagination">
               <button className="page-btn nav prev" aria-label="Previous page" disabled={paymentPage === 1} onClick={() => setPaymentPage((p) => Math.max(1, p - 1))}>
