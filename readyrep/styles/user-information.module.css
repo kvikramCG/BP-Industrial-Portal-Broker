@@ -1,0 +1,249 @@
+.pageShell {
+	display: flex;
+	flex-direction: column;
+	gap: 2rem;
+	padding: 1.5rem;
+	background: #f8f8fa;
+}
+
+.loadingContainer {
+	padding: 20px;
+	text-align: center;
+	color: #2b2f39;
+	background: #ffffff;
+	border: 1px solid #e6e8ec;
+	border-radius: 10px;
+}
+
+.successBanner,
+.errorBanner {
+	padding: 15px;
+	border-radius: 8px;
+	margin-bottom: 20px;
+	font-size: 0.94rem;
+}
+
+.successBanner {
+	color: #1e8d1e;
+	background-color: #e9fbe9;
+	border: 1px solid #c7edc7;
+}
+
+.errorBanner {
+	color: #d64545;
+	background-color: #ffe9e9;
+	border: 1px solid #ffcfcf;
+}
+
+.sectionBlock {
+	display: flex;
+	flex-direction: column;
+	gap: 0.85rem;
+}
+
+.sectionHeading {
+	margin: 0;
+	font-size: 1.28rem;
+	font-weight: 700;
+	color: #2b2f39;
+	text-transform: uppercase;
+}
+
+.userInfoHeading {
+	text-transform: none;
+	font-size: 1.72rem;
+}
+
+.sectionCard {
+	border: 1px solid #e6e8ec;
+	border-radius: 10px;
+	background: #ffffff;
+	padding: 0.9rem 1rem 1.05rem;
+}
+
+.sectionSubheading {
+	font-size: 0.92rem;
+	color: #7b7f88;
+	margin-bottom: 0.85rem;
+}
+
+.infoGridFour,
+.formGridFour {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 1rem 1.25rem;
+}
+
+.infoGridFour {
+	margin-bottom: 1.35rem;
+}
+
+.infoItem,
+.fieldGroup {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+}
+
+.infoLabel,
+.fieldLabel {
+	font-size: 0.88rem;
+	color: #7a7f89;
+	line-height: 1.2;
+}
+
+.infoValue {
+	font-size: 0.96rem;
+	font-weight: 500;
+	color: #2b2f39;
+}
+
+.requiredMark {
+	color: #d64545;
+}
+
+.textInput {
+	width: 100%;
+	height: 2.1rem;
+	border: 1px solid #d3d7dd;
+	border-radius: 3px;
+	padding: 0.35rem 0.6rem;
+	font-size: 0.94rem;
+	color: #2b2f39;
+	background: #ffffff;
+	outline: none;
+}
+
+.textInput:focus {
+	border-color: #1e8d1e;
+	box-shadow: 0 0 0 2px rgba(30, 141, 30, 0.08);
+}
+
+.actionRow {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	margin-top: 1rem;
+}
+
+.secondaryButton,
+.primaryButton {
+	min-width: 5.2rem;
+	height: 2.55rem;
+	border-radius: 999px;
+	padding: 0 1.35rem;
+	font-size: 0.98rem;
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.secondaryButton {
+	border: 1px solid #1e8d1e;
+	color: #2b2f39;
+	background: #ffffff;
+}
+
+.primaryButton {
+	border: 1px solid #1e8d1e;
+	background: #1e8d1e;
+	color: #ffffff;
+}
+
+.secondaryButton:disabled,
+.primaryButton:disabled,
+.passwordToggle:disabled,
+.textInput:disabled {
+	opacity: 0.65;
+	cursor: not-allowed;
+}
+
+.addressDisplay,
+.passwordDisplay {
+	font-size: 0.98rem;
+	color: #2b2f39;
+	line-height: 1.35;
+	margin-bottom: 1.15rem;
+}
+
+.formGridTwo {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1rem 1.25rem;
+}
+
+.formGridThree {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1rem 1.25rem;
+}
+
+.passwordFieldWrap {
+	position: relative;
+	display: flex;
+	align-items: center;
+}
+
+.passwordFieldWrap .textInput {
+	padding-right: 2rem;
+}
+
+.passwordToggle {
+	position: absolute;
+	right: 0.55rem;
+	top: 50%;
+	transform: translateY(-50%);
+	border: 0;
+	background: transparent;
+	color: #61656f;
+	cursor: pointer;
+	font-size: 1rem;
+	line-height: 1;
+	padding: 0;
+}
+
+@media (max-width: 1024px) {
+	.infoGridFour,
+	.formGridFour {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.formGridThree {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 640px) {
+	.pageShell {
+		padding: 1rem;
+		gap: 1.5rem;
+	}
+
+	.sectionHeading {
+		font-size: 1rem;
+	}
+
+	.userInfoHeading {
+		font-size: 1.3rem;
+	}
+
+	.sectionCard {
+		padding: 0.85rem;
+	}
+
+	.infoGridFour,
+	.formGridFour,
+	.formGridTwo,
+	.formGridThree {
+		grid-template-columns: 1fr;
+		gap: 0.85rem;
+	}
+
+	.actionRow {
+		flex-wrap: wrap;
+	}
+
+	.secondaryButton,
+	.primaryButton {
+		width: 100%;
+	}
+}

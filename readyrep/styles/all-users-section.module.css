@@ -1,0 +1,532 @@
+.sectionWrap {
+  margin-top: 16px;
+  background: #ebebeb;
+}
+
+/* ---- Header bar: ALL USERS + Invite User ---- */
+.headerBar {
+  align-items: center;
+  background: #f8f8f8;
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 10px 10px 0;
+}
+
+.title {
+  color: #23283d;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  line-height: 1;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.inviteButton {
+  background: #009400;
+  border: 0;
+  border-radius: 50px;
+  color: #ffffff;
+  cursor: pointer;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 10px 24px;
+  transition: background 0.2s ease;
+  white-space: nowrap;
+}
+
+.inviteButton:hover {
+  background: #006e00;
+}
+
+/* ---- Table panel below header ---- */
+.tablePanel {
+  background: #f4f4f4;
+  border: 1px solid #e3e3e3;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.controlsRow {
+  align-items: center;
+  background: #f8f8f8;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 10px 12px;
+}
+
+.totalEntries {
+  color: #555555;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1;
+  margin: 0;
+}
+
+.totalEntries span {
+  font-weight: 700;
+  margin-left: 4px;
+}
+
+.controlsRight {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.recordsWrap {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+}
+
+.recordsLabel {
+  color: #555555;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.recordsButton {
+  align-items: center;
+  background: #f2f2f2;
+  border: 1px solid #dddddd;
+  border-radius: 6px;
+  color: #444444;
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  gap: 6px;
+  height: 32px;
+  justify-content: space-between;
+  min-width: 80px;
+  padding: 0 10px;
+}
+
+.searchWrap {
+  align-items: center;
+  background: #f2f2f2;
+  border: 1px solid #dddddd;
+  border-radius: 6px;
+  display: flex;
+  height: 32px;
+  justify-content: space-between;
+  min-width: 220px;
+  padding: 0 10px;
+}
+
+.searchWrap input {
+  background: transparent;
+  border: 0;
+  color: #444444;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  outline: none;
+  width: 100%;
+}
+
+.searchWrap input::placeholder {
+  color: #aaaaaa;
+  opacity: 1;
+}
+
+.searchIcon {
+  color: #888888;
+  flex-shrink: 0;
+  height: 14px;
+  width: 14px;
+}
+
+/* ---- Table ---- */
+.tableContainer {
+  background: #f4f4f4;
+  overflow-x: auto;
+}
+
+.usersTable {
+  border-collapse: collapse;
+  min-width: 100%;
+  width: 100%;
+}
+
+.usersTable thead tr {
+  background: #d3d3d3;
+}
+
+.usersTable th {
+  color: #2c2f3b;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  line-height: 1;
+  padding: 10px 14px;
+  text-align: left;
+  text-transform: uppercase;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.usersTable td {
+  color: #2f313b;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.3;
+  padding: 10px 14px;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.usersTable th:last-child,
+.usersTable td:last-child {
+  text-align: center;
+}
+
+.usersTable tbody tr {
+  background: #f7f7f7;
+  border-bottom: 1px solid #efefef;
+}
+
+.usersTable tbody tr:last-child {
+  border-bottom: 0;
+}
+
+.altRow {
+  background: #f1f1f1 !important;
+}
+
+/* ---- Badges ---- */
+.levelBadge {
+  border-radius: 4px;
+  display: inline-block;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+.adminBadge {
+  background: #f6e7e4;
+  color: #a24a43;
+}
+
+.superAdminBadge {
+  background: #dde6f5;
+  color: #1f638e;
+}
+
+/* ---- Action icons ---- */
+.actionGroup {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+  justify-content: center;
+}
+
+.iconButton {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  display: inline-flex;
+  padding: 2px;
+}
+
+.iconGreen {
+  color: #0b8f1b;
+  height: 16px;
+  width: 16px;
+}
+
+.iconOrange {
+  color: #d4632a;
+  height: 16px;
+  width: 16px;
+}
+
+.iconMuted {
+  color: #bcbcbc;
+  height: 16px;
+  width: 16px;
+}
+
+/* ---- Pagination ---- */
+.paginationRow {
+  align-items: center;
+  background: #f8f8f8;
+  border-top: 1px solid #dcdcdc;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  padding: 14px 16px;
+}
+
+.pageArrow,
+.pageNumber {
+  background: transparent;
+  border: 0;
+  color: #999999;
+  cursor: pointer;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1;
+  padding: 4px 6px;
+}
+
+.pageArrow {
+  align-items: center;
+  display: inline-flex;
+  gap: 4px;
+}
+
+.arrowSymbol {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.pageActive {
+  align-items: center;
+  background: #008d05;
+  border-radius: 999px;
+  color: #ffffff;
+  display: inline-flex;
+  font-weight: 600;
+  height: 28px;
+  justify-content: center;
+  width: 28px;
+}
+
+.pageDots {
+  color: #999999;
+  font-size: 13px;
+  line-height: 1;
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 768px) {
+  .sectionWrap {
+    margin-top: 14px;
+  }
+
+  .controlsRow {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 10px 8px;
+  }
+
+  .searchWrap {
+    min-width: 100%;
+    width: 100%;
+  }
+}
+
+.inviteOverlay {
+  align-items: center;
+  background: rgba(0, 0, 0, 0.2);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 16px;
+  position: fixed;
+  z-index: 4000;
+}
+
+.inviteModal {
+  background: #ebebeb;
+  border-radius: 8px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.22);
+  max-width: 640px;
+  overflow: hidden;
+  width: min(90vw, 640px);
+}
+
+.inviteHeader {
+  align-items: center;
+  border-bottom: 1px solid #d6d6d6;
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 18px;
+}
+
+.inviteTitle {
+  color: #232634;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 0;
+}
+
+.closeModalButton {
+  background: transparent;
+  border: 0;
+  color: #666666;
+  cursor: pointer;
+  font-size: 24px;
+  line-height: 1;
+  margin: 0;
+  padding: 0;
+}
+
+.inviteForm {
+  display: flex;
+  flex-direction: column;
+}
+
+.inputGrid {
+  column-gap: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 14px 18px 12px;
+  row-gap: 10px;
+}
+
+.inputLabel {
+  color: #666666;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  gap: 6px;
+}
+
+.requiredLabel {
+  align-items: center;
+  color: #666666;
+  display: inline-flex;
+  gap: 3px;
+}
+
+.inputLabel .requiredLabel > span,
+.accountTypeLabel span {
+  color: #d74700;
+}
+
+.formInput {
+  background: #ebebeb;
+  border: 1px solid #c2c2c2;
+  border-radius: 8px;
+  color: #333333;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 13px;
+  height: 36px;
+  outline: none;
+  padding: 0 12px;
+}
+
+.formInput:focus {
+  border-color: #009400;
+}
+
+.accountTypeSection {
+  padding: 4px 18px 12px;
+}
+
+.accountTypeLabel {
+  color: #666666;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  margin: 0 0 8px;
+}
+
+.radioRow {
+  display: flex;
+  gap: 26px;
+}
+
+.radioLabel {
+  align-items: center;
+  color: #666666;
+  display: inline-flex;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  gap: 8px;
+}
+
+.radioLabel input {
+  accent-color: #666666;
+  height: 15px;
+  width: 15px;
+}
+
+.inviteFooter {
+  align-items: center;
+  border-top: 1px solid #d6d6d6;
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  padding: 10px 18px 12px;
+}
+
+.cancelButton {
+  background: #ebebeb;
+  border: 2px solid #008d05;
+  border-radius: 999px;
+  color: #232634;
+  cursor: pointer;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  min-width: 118px;
+  padding: 8px 18px;
+}
+
+.saveButton {
+  background: #008d05;
+  border: 0;
+  border-radius: 999px;
+  color: #ffffff;
+  cursor: pointer;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  min-width: 106px;
+  padding: 8px 18px;
+}
+
+@media (max-width: 720px) {
+  .inviteModal {
+    width: min(95vw, 560px);
+  }
+
+  .inputGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .radioRow {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .inviteFooter {
+    justify-content: space-between;
+  }
+
+  .cancelButton,
+  .saveButton {
+    font-size: 16px;
+    min-width: 120px;
+  }
+}
