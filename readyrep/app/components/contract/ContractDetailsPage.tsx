@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import Link from "next/link";
 import {
   ComposedChart,
@@ -13,10 +13,15 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { contracts } from "../data/contractsData";
+import { getEffectiveStatus } from "../data/contractsData";
 import "../../../styles/contracts-module.css";
 
 const ContractDetailsPage = ({ id }: { id: string }) => {
-  const contract = contracts.find((c) => c.id === Number(id));
+  // Try exact match first; fall back to a dummy contract mapped by modulo so
+  // API-sourced IDs (e.g. 2453) that aren't in the static dataset still render.
+  const contract =
+    contracts.find((c) => c.id === Number(id)) ??
+    contracts[Math.abs(Number(id)) % contracts.length];
 
   const formatToInputDate = (value: string | undefined) => {
     const parsed = value ? new Date(value) : null;
@@ -34,6 +39,46 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
   const [startDate, setStartDate] = useState(() => formatToInputDate(contract?.startDate));
   const [endDate, setEndDate] = useState(() => formatToInputDate(contract?.endDate));
   const [activeTab, setActiveTab] = useState<"info" | "history" | "invoices" | "meters">("invoices");
+
+  type MeterItem = {
+    meterId: string;
+    uan: string;
+    ldc: string;
+    utility: string;
+    serviceAddress: string;
+    status: string;
+    startDate: string;
+    stopDate: string;
+    annualUsage: string;
+  };
+
+  const [metersData, setMetersData] = useState<MeterItem[]>([]);
+  const [metersLoading, setMetersLoading] = useState(false);
+  const [metersError, setMetersError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (activeTab !== "meters") return;
+    const fetchMeters = async () => {
+      try {
+        setMetersLoading(true);
+        setMetersError(null);
+        const res = await fetch(`/api/meters-by-contract?contractId=${encodeURIComponent(id)}`);
+        if (!res.ok) throw new Error(`Failed to fetch meters (${res.status})`);
+        const data = await res.json();
+        const list: MeterItem[] = Array.isArray(data)
+          ? data
+          : Array.isArray(data.meters)
+          ? data.meters
+          : [];
+        setMetersData(list);
+      } catch (err: unknown) {
+        setMetersError(err instanceof Error ? err.message : "Failed to load meters");
+      } finally {
+        setMetersLoading(false);
+      }
+    };
+    fetchMeters();
+  }, [activeTab, id]);
 
   if (!contract) return <p>Not found</p>;
 
@@ -394,109 +439,6 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
     { id: "PAY001", invoiceId: "INV001", date: "2/11/2026",  type: "ACH",  amount: "$412,750.00" },
   ];
 
-  const metersData = [
-    { meterId: "00313867", uan: "—", ldc: "23220644990", utility: "Northeast Electric",     serviceAddress: "456 Oak Street, Dallas, TX 75201",                   status: "ACTIVE",   startDate: "5/1/2024",   stopDate: "—",          annualUsage: "1,248,750" },
-    { meterId: "00313866", uan: "—", ldc: "23220644991", utility: "Metro Energy Services",  serviceAddress: "789 Pine Street, Houston, TX 77002",                  status: "ACTIVE",   startDate: "8/15/2024",  stopDate: "—",          annualUsage: "1,087,320" },
-    { meterId: "00313865", uan: "—", ldc: "23220644992", utility: "Monarch Energy",          serviceAddress: "321 Birch Lane, Austin, TX 78701",                    status: "PENDING",  startDate: "7/1/2026",   stopDate: "—",          annualUsage: "1,356,890" },
-    { meterId: "00313864", uan: "—", ldc: "23220644993", utility: "Metro Energy Services",  serviceAddress: "654 Cedar Boulevard, Fort Worth, TX 76102",            status: "ACTIVE",   startDate: "2/10/2025",  stopDate: "—",          annualUsage: "1,192,440" },
-    { meterId: "00313863", uan: "—", ldc: "23220644994", utility: "Monarch Energy",          serviceAddress: "123 Maplewood Avenue, San Antonio, TX 78201",         status: "INACTIVE", startDate: "5/1/2024",   stopDate: "4/15/2026",  annualUsage: "1,024,610" },
-    { meterId: "00313862", uan: "—", ldc: "23220644995", utility: "Texas Power Grid",        serviceAddress: "987 Elm Avenue, Plano, TX 75023",                     status: "ACTIVE",   startDate: "3/1/2024",   stopDate: "—",          annualUsage: "1,312,580" },
-    { meterId: "00313861", uan: "—", ldc: "23220644996", utility: "Gulf Coast Energy",       serviceAddress: "234 Magnolia Drive, Arlington, TX 76010",             status: "ACTIVE",   startDate: "6/15/2024",  stopDate: "—",          annualUsage: "985,140" },
-    { meterId: "00313860", uan: "—", ldc: "23220644997", utility: "Lone Star Utilities",     serviceAddress: "567 Pecan Street, Corpus Christi, TX 78401",          status: "INACTIVE", startDate: "1/1/2023",   stopDate: "3/31/2026",  annualUsage: "874,230" },
-    { meterId: "00313859", uan: "—", ldc: "23220644998", utility: "Northeast Electric",      serviceAddress: "890 Willow Way, Lubbock, TX 79401",                   status: "ACTIVE",   startDate: "9/1/2024",   stopDate: "—",          annualUsage: "1,143,670" },
-    { meterId: "00313858", uan: "—", ldc: "23220644999", utility: "Metro Energy Services",   serviceAddress: "112 Cypress Court, Garland, TX 75040",                status: "PENDING",  startDate: "8/1/2026",   stopDate: "—",          annualUsage: "1,278,450" },
-    { meterId: "00313857", uan: "—", ldc: "23220645000", utility: "Monarch Energy",          serviceAddress: "345 Redwood Road, Irving, TX 75061",                  status: "ACTIVE",   startDate: "11/1/2024",  stopDate: "—",          annualUsage: "1,095,880" },
-    { meterId: "00313856", uan: "—", ldc: "23220645001", utility: "Texas Power Grid",        serviceAddress: "678 Juniper Lane, Laredo, TX 78041",                  status: "ACTIVE",   startDate: "4/1/2024",   stopDate: "—",          annualUsage: "1,387,220" },
-    { meterId: "00313855", uan: "—", ldc: "23220645002", utility: "Gulf Coast Energy",       serviceAddress: "901 Sycamore Street, Amarillo, TX 79101",             status: "INACTIVE", startDate: "2/1/2023",   stopDate: "1/31/2026",  annualUsage: "932,560" },
-    { meterId: "00313854", uan: "—", ldc: "23220645003", utility: "Lone Star Utilities",     serviceAddress: "234 Chestnut Avenue, Grand Prairie, TX 75050",        status: "ACTIVE",   startDate: "7/15/2024",  stopDate: "—",          annualUsage: "1,214,390" },
-    { meterId: "00313853", uan: "—", ldc: "23220645004", utility: "Northeast Electric",      serviceAddress: "567 Poplar Drive, McKinney, TX 75069",                status: "ACTIVE",   startDate: "12/1/2024",  stopDate: "—",          annualUsage: "1,056,710" },
-    { meterId: "00313852", uan: "—", ldc: "23220645005", utility: "Metro Energy Services",   serviceAddress: "890 Birchwood Blvd, Frisco, TX 75034",                status: "PENDING",  startDate: "9/1/2026",   stopDate: "—",          annualUsage: "1,432,880" },
-    { meterId: "00313851", uan: "—", ldc: "23220645006", utility: "Monarch Energy",          serviceAddress: "123 Aspen Court, Brownsville, TX 78520",              status: "ACTIVE",   startDate: "1/15/2025",  stopDate: "—",          annualUsage: "1,178,340" },
-    { meterId: "00313850", uan: "—", ldc: "23220645007", utility: "Texas Power Grid",        serviceAddress: "456 Walnut Street, Pasadena, TX 77501",               status: "ACTIVE",   startDate: "3/15/2024",  stopDate: "—",          annualUsage: "1,301,650" },
-    { meterId: "00313849", uan: "—", ldc: "23220645008", utility: "Gulf Coast Energy",       serviceAddress: "789 Hickory Lane, Killeen, TX 76541",                 status: "INACTIVE", startDate: "6/1/2022",   stopDate: "5/31/2025",  annualUsage: "798,420" },
-    { meterId: "00313848", uan: "—", ldc: "23220645009", utility: "Lone Star Utilities",     serviceAddress: "012 Spruce Road, McAllen, TX 78501",                  status: "ACTIVE",   startDate: "5/15/2024",  stopDate: "—",          annualUsage: "1,267,890" },
-    { meterId: "00313847", uan: "—", ldc: "23220645010", utility: "Northeast Electric",      serviceAddress: "345 Dogwood Drive, Waco, TX 76701",                   status: "ACTIVE",   startDate: "10/1/2024",  stopDate: "—",          annualUsage: "1,139,470" },
-    { meterId: "00313846", uan: "—", ldc: "23220645011", utility: "Metro Energy Services",   serviceAddress: "678 Magnolia Court, Midland, TX 79701",               status: "PENDING",  startDate: "10/1/2026",  stopDate: "—",          annualUsage: "1,498,230" },
-    { meterId: "00313845", uan: "—", ldc: "23220645012", utility: "Monarch Energy",          serviceAddress: "901 Tulip Avenue, Odessa, TX 79761",                  status: "ACTIVE",   startDate: "2/15/2025",  stopDate: "—",          annualUsage: "1,064,810" },
-    { meterId: "00313844", uan: "—", ldc: "23220645013", utility: "Texas Power Grid",        serviceAddress: "234 Azalea Street, Abilene, TX 79601",                status: "ACTIVE",   startDate: "8/1/2024",   stopDate: "—",          annualUsage: "1,223,560" },
-    { meterId: "00313843", uan: "—", ldc: "23220645014", utility: "Gulf Coast Energy",       serviceAddress: "567 Camellia Drive, Beaumont, TX 77701",              status: "INACTIVE", startDate: "3/1/2022",   stopDate: "2/28/2026",  annualUsage: "856,790" },
-    { meterId: "00313842", uan: "—", ldc: "23220645015", utility: "Lone Star Utilities",     serviceAddress: "890 Petunia Lane, Round Rock, TX 78664",              status: "ACTIVE",   startDate: "4/15/2024",  stopDate: "—",          annualUsage: "1,345,670" },
-    { meterId: "00313841", uan: "—", ldc: "23220645016", utility: "Northeast Electric",      serviceAddress: "123 Orchid Court, Sugar Land, TX 77478",              status: "ACTIVE",   startDate: "11/15/2024", stopDate: "—",          annualUsage: "1,112,340" },
-    { meterId: "00313840", uan: "—", ldc: "23220645017", utility: "Metro Energy Services",   serviceAddress: "456 Lily Road, League City, TX 77573",                status: "ACTIVE",   startDate: "6/1/2024",   stopDate: "—",          annualUsage: "1,289,450" },
-    { meterId: "00313839", uan: "—", ldc: "23220645018", utility: "Monarch Energy",          serviceAddress: "789 Violet Street, Pearland, TX 77581",               status: "PENDING",  startDate: "11/1/2026",  stopDate: "—",          annualUsage: "1,401,780" },
-    { meterId: "00313838", uan: "—", ldc: "23220645019", utility: "Texas Power Grid",        serviceAddress: "012 Daisy Avenue, Richardson, TX 75080",              status: "ACTIVE",   startDate: "1/1/2025",   stopDate: "—",          annualUsage: "1,156,920" },
-    { meterId: "00313837", uan: "—", ldc: "23220645020", utility: "Gulf Coast Energy",       serviceAddress: "345 Clover Drive, Tyler, TX 75701",                   status: "ACTIVE",   startDate: "7/1/2024",   stopDate: "—",          annualUsage: "1,078,630" },
-    { meterId: "00313836", uan: "—", ldc: "23220645021", utility: "Lone Star Utilities",     serviceAddress: "678 Sunflower Lane, College Station, TX 77840",       status: "INACTIVE", startDate: "4/1/2022",   stopDate: "3/31/2026",  annualUsage: "912,350" },
-    { meterId: "00313835", uan: "—", ldc: "23220645022", utility: "Northeast Electric",      serviceAddress: "901 Bluebonnet Court, Allen, TX 75002",               status: "ACTIVE",   startDate: "3/1/2025",   stopDate: "—",          annualUsage: "1,334,780" },
-    { meterId: "00313834", uan: "—", ldc: "23220645023", utility: "Metro Energy Services",   serviceAddress: "234 Primrose Road, Denton, TX 76201",                 status: "ACTIVE",   startDate: "9/15/2024",  stopDate: "—",          annualUsage: "1,201,560" },
-    { meterId: "00313833", uan: "—", ldc: "23220645024", utility: "Monarch Energy",          serviceAddress: "567 Lavender Street, Wichita Falls, TX 76301",        status: "ACTIVE",   startDate: "5/1/2025",   stopDate: "—",          annualUsage: "1,123,890" },
-    { meterId: "00313832", uan: "—", ldc: "23220645025", utility: "Texas Power Grid",        serviceAddress: "890 Heather Avenue, San Angelo, TX 76901",            status: "PENDING",  startDate: "12/1/2026",  stopDate: "—",          annualUsage: "1,467,230" },
-    { meterId: "00313831", uan: "—", ldc: "23220645026", utility: "Gulf Coast Energy",       serviceAddress: "123 Rosemary Drive, Edinburg, TX 78539",              status: "ACTIVE",   startDate: "10/15/2024", stopDate: "—",          annualUsage: "1,045,670" },
-    { meterId: "00313830", uan: "—", ldc: "23220645027", utility: "Lone Star Utilities",     serviceAddress: "456 Thyme Court, Lewisville, TX 75067",               status: "ACTIVE",   startDate: "2/1/2025",   stopDate: "—",          annualUsage: "1,378,450" },
-    { meterId: "00313829", uan: "—", ldc: "23220645028", utility: "Northeast Electric",      serviceAddress: "789 Basil Road, Carrollton, TX 75006",                status: "INACTIVE", startDate: "5/1/2022",   stopDate: "4/30/2026",  annualUsage: "887,320" },
-    { meterId: "00313828", uan: "—", ldc: "23220645029", utility: "Metro Energy Services",   serviceAddress: "012 Sage Avenue, Mesquite, TX 75149",                 status: "ACTIVE",   startDate: "4/1/2025",   stopDate: "—",          annualUsage: "1,234,890" },
-    { meterId: "00313827", uan: "—", ldc: "23220645030", utility: "Monarch Energy",          serviceAddress: "345 Mint Street, Killeen, TX 76540",                  status: "ACTIVE",   startDate: "11/1/2024",  stopDate: "—",          annualUsage: "1,167,450" },
-    { meterId: "00313826", uan: "—", ldc: "23220645031", utility: "Texas Power Grid",        serviceAddress: "678 Parsley Drive, Longview, TX 75601",               status: "ACTIVE",   startDate: "6/15/2025",  stopDate: "—",          annualUsage: "1,289,670" },
-    { meterId: "00313825", uan: "—", ldc: "23220645032", utility: "Gulf Coast Energy",       serviceAddress: "901 Fennel Lane, Abilene, TX 79602",                  status: "PENDING",  startDate: "1/1/2027",   stopDate: "—",          annualUsage: "1,523,780" },
-    { meterId: "00313824", uan: "—", ldc: "23220645033", utility: "Lone Star Utilities",     serviceAddress: "234 Dill Court, Amarillo, TX 79102",                  status: "ACTIVE",   startDate: "5/15/2025",  stopDate: "—",          annualUsage: "1,098,340" },
-    { meterId: "00313823", uan: "—", ldc: "23220645034", utility: "Northeast Electric",      serviceAddress: "567 Chive Road, Lubbock, TX 79402",                   status: "ACTIVE",   startDate: "12/15/2024", stopDate: "—",          annualUsage: "1,412,560" },
-    { meterId: "00313822", uan: "—", ldc: "23220645035", utility: "Metro Energy Services",   serviceAddress: "890 Tarragon Avenue, Waco, TX 76702",                 status: "INACTIVE", startDate: "6/1/2022",   stopDate: "5/31/2026",  annualUsage: "943,210" },
-    { meterId: "00313821", uan: "—", ldc: "23220645036", utility: "Monarch Energy",          serviceAddress: "123 Cumin Drive, Midland, TX 79702",                  status: "ACTIVE",   startDate: "7/1/2025",   stopDate: "—",          annualUsage: "1,178,890" },
-    { meterId: "00313820", uan: "—", ldc: "23220645037", utility: "Texas Power Grid",        serviceAddress: "456 Coriander Street, Odessa, TX 79762",              status: "ACTIVE",   startDate: "1/15/2025",  stopDate: "—",          annualUsage: "1,056,340" },
-    { meterId: "00313819", uan: "—", ldc: "23220645038", utility: "Gulf Coast Energy",       serviceAddress: "789 Cardamom Lane, Beaumont, TX 77702",               status: "ACTIVE",   startDate: "8/15/2025",  stopDate: "—",          annualUsage: "1,345,670" },
-    { meterId: "00313818", uan: "—", ldc: "23220645039", utility: "Lone Star Utilities",     serviceAddress: "012 Saffron Court, Tyler, TX 75702",                  status: "PENDING",  startDate: "2/1/2027",   stopDate: "—",          annualUsage: "1,489,230" },
-    { meterId: "00313817", uan: "—", ldc: "23220645040", utility: "Northeast Electric",      serviceAddress: "345 Paprika Road, Wichita Falls, TX 76302",           status: "ACTIVE",   startDate: "9/1/2025",   stopDate: "—",          annualUsage: "1,134,560" },
-    { meterId: "00313816", uan: "—", ldc: "23220645041", utility: "Metro Energy Services",   serviceAddress: "678 Turmeric Avenue, San Angelo, TX 76902",           status: "INACTIVE", startDate: "7/1/2022",   stopDate: "6/30/2026",  annualUsage: "867,450" },
-    { meterId: "00313815", uan: "—", ldc: "23220645042", utility: "Monarch Energy",          serviceAddress: "901 Anise Drive, College Station, TX 77841",          status: "ACTIVE",   startDate: "10/1/2025",  stopDate: "—",          annualUsage: "1,267,890" },
-    { meterId: "00313814", uan: "—", ldc: "23220645043", utility: "Texas Power Grid",        serviceAddress: "234 Vanilla Street, Edinburg, TX 78540",              status: "ACTIVE",   startDate: "2/15/2025",  stopDate: "—",          annualUsage: "1,189,450" },
-    { meterId: "00313813", uan: "—", ldc: "23220645044", utility: "Gulf Coast Energy",       serviceAddress: "567 Ginger Lane, Allen, TX 75003",                    status: "ACTIVE",   startDate: "11/1/2025",  stopDate: "—",          annualUsage: "1,023,780" },
-    { meterId: "00313812", uan: "—", ldc: "23220645045", utility: "Lone Star Utilities",     serviceAddress: "890 Clove Court, Denton, TX 76202",                   status: "PENDING",  startDate: "3/1/2027",   stopDate: "—",          annualUsage: "1,556,340" },
-    { meterId: "00313811", uan: "—", ldc: "23220645046", utility: "Northeast Electric",      serviceAddress: "123 Nutmeg Road, Lewisville, TX 75068",               status: "ACTIVE",   startDate: "3/15/2025",  stopDate: "—",          annualUsage: "1,301,230" },
-    { meterId: "00313810", uan: "—", ldc: "23220645047", utility: "Metro Energy Services",   serviceAddress: "456 Cinnamon Avenue, Carrollton, TX 75007",           status: "ACTIVE",   startDate: "12/1/2025",  stopDate: "—",          annualUsage: "1,145,670" },
-    { meterId: "00313809", uan: "—", ldc: "23220645048", utility: "Monarch Energy",          serviceAddress: "789 Allspice Drive, Mesquite, TX 75150",              status: "INACTIVE", startDate: "8/1/2022",   stopDate: "7/31/2026",  annualUsage: "923,450" },
-    { meterId: "00313808", uan: "—", ldc: "23220645049", utility: "Texas Power Grid",        serviceAddress: "012 Bay Leaf Street, Longview, TX 75602",             status: "ACTIVE",   startDate: "4/15/2025",  stopDate: "—",          annualUsage: "1,378,900" },
-    { meterId: "00313807", uan: "—", ldc: "23220645050", utility: "Gulf Coast Energy",       serviceAddress: "345 Marjoram Lane, Richardson, TX 75081",             status: "ACTIVE",   startDate: "1/1/2026",   stopDate: "—",          annualUsage: "1,212,340" },
-    { meterId: "00313806", uan: "—", ldc: "23220645051", utility: "Lone Star Utilities",     serviceAddress: "678 Oregano Court, Sugar Land, TX 77479",             status: "ACTIVE",   startDate: "5/1/2026",   stopDate: "—",          annualUsage: "1,089,560" },
-    { meterId: "00313805", uan: "—", ldc: "23220645052", utility: "Northeast Electric",      serviceAddress: "901 Parsley Road, Frisco, TX 75035",                  status: "PENDING",  startDate: "4/1/2027",   stopDate: "—",          annualUsage: "1,612,780" },
-    { meterId: "00313804", uan: "—", ldc: "23220645053", utility: "Metro Energy Services",   serviceAddress: "234 Rosemary Avenue, League City, TX 77574",          status: "ACTIVE",   startDate: "6/1/2026",   stopDate: "—",          annualUsage: "1,256,890" },
-    { meterId: "00313803", uan: "—", ldc: "23220645054", utility: "Monarch Energy",          serviceAddress: "567 Thyme Drive, Pearland, TX 77582",                 status: "ACTIVE",   startDate: "2/1/2026",   stopDate: "—",          annualUsage: "1,134,560" },
-    { meterId: "00313802", uan: "—", ldc: "23220645055", utility: "Texas Power Grid",        serviceAddress: "890 Lavender Street, Round Rock, TX 78665",           status: "INACTIVE", startDate: "9/1/2022",   stopDate: "8/31/2026",  annualUsage: "978,340" },
-    { meterId: "00313801", uan: "—", ldc: "23220645056", utility: "Gulf Coast Energy",       serviceAddress: "123 Sage Road, McKinney, TX 75070",                   status: "ACTIVE",   startDate: "7/1/2026",   stopDate: "—",          annualUsage: "1,345,780" },
-    { meterId: "00313800", uan: "—", ldc: "23220645057", utility: "Lone Star Utilities",     serviceAddress: "456 Mint Avenue, Plano, TX 75024",                    status: "ACTIVE",   startDate: "3/1/2026",   stopDate: "—",          annualUsage: "1,189,230" },
-    { meterId: "00313799", uan: "—", ldc: "23220645058", utility: "Northeast Electric",      serviceAddress: "789 Basil Drive, Garland, TX 75041",                  status: "ACTIVE",   startDate: "8/1/2026",   stopDate: "—",          annualUsage: "1,067,450" },
-    { meterId: "00313798", uan: "—", ldc: "23220645059", utility: "Metro Energy Services",   serviceAddress: "012 Chive Lane, Grand Prairie, TX 75051",             status: "PENDING",  startDate: "5/1/2027",   stopDate: "—",          annualUsage: "1,578,900" },
-    { meterId: "00313797", uan: "—", ldc: "23220645060", utility: "Monarch Energy",          serviceAddress: "345 Dill Court, Irving, TX 75062",                    status: "ACTIVE",   startDate: "4/1/2026",   stopDate: "—",          annualUsage: "1,234,560" },
-    { meterId: "00313796", uan: "—", ldc: "23220645061", utility: "Texas Power Grid",        serviceAddress: "678 Cumin Road, Arlington, TX 76011",                 status: "ACTIVE",   startDate: "9/1/2026",   stopDate: "—",          annualUsage: "1,112,890" },
-    { meterId: "00313795", uan: "—", ldc: "23220645062", utility: "Gulf Coast Energy",       serviceAddress: "901 Coriander Avenue, Corpus Christi, TX 78402",      status: "INACTIVE", startDate: "10/1/2022",  stopDate: "9/30/2026",  annualUsage: "845,670" },
-    { meterId: "00313794", uan: "—", ldc: "23220645063", utility: "Lone Star Utilities",     serviceAddress: "234 Fennel Street, Laredo, TX 78042",                 status: "ACTIVE",   startDate: "10/1/2026",  stopDate: "—",          annualUsage: "1,389,230" },
-    { meterId: "00313793", uan: "—", ldc: "23220645064", utility: "Northeast Electric",      serviceAddress: "567 Saffron Drive, Brownsville, TX 78521",            status: "ACTIVE",   startDate: "5/15/2026",  stopDate: "—",          annualUsage: "1,167,450" },
-    { meterId: "00313792", uan: "—", ldc: "23220645065", utility: "Metro Energy Services",   serviceAddress: "890 Paprika Lane, El Paso, TX 79901",                 status: "ACTIVE",   startDate: "11/1/2026",  stopDate: "—",          annualUsage: "1,045,780" },
-    { meterId: "00313791", uan: "—", ldc: "23220645066", utility: "Monarch Energy",          serviceAddress: "123 Turmeric Court, McAllen, TX 78502",               status: "PENDING",  startDate: "6/1/2027",   stopDate: "—",          annualUsage: "1,634,560" },
-    { meterId: "00313790", uan: "—", ldc: "23220645067", utility: "Texas Power Grid",        serviceAddress: "456 Anise Road, Killeen, TX 76542",                   status: "ACTIVE",   startDate: "6/1/2026",   stopDate: "—",          annualUsage: "1,278,900" },
-    { meterId: "00313789", uan: "—", ldc: "23220645068", utility: "Gulf Coast Energy",       serviceAddress: "789 Vanilla Avenue, Waco, TX 76703",                  status: "ACTIVE",   startDate: "12/1/2026",  stopDate: "—",          annualUsage: "1,156,340" },
-    { meterId: "00313788", uan: "—", ldc: "23220645069", utility: "Lone Star Utilities",     serviceAddress: "012 Ginger Street, Tyler, TX 75703",                  status: "INACTIVE", startDate: "11/1/2022",  stopDate: "10/31/2026", annualUsage: "912,780" },
-    { meterId: "00313787", uan: "—", ldc: "23220645070", utility: "Northeast Electric",      serviceAddress: "345 Clove Drive, Odessa, TX 79763",                   status: "ACTIVE",   startDate: "7/1/2026",   stopDate: "—",          annualUsage: "1,423,560" },
-    { meterId: "00313786", uan: "—", ldc: "23220645071", utility: "Metro Energy Services",   serviceAddress: "678 Nutmeg Lane, Midland, TX 79703",                  status: "ACTIVE",   startDate: "1/1/2027",   stopDate: "—",          annualUsage: "1,201,890" },
-    { meterId: "00313785", uan: "—", ldc: "23220645072", utility: "Monarch Energy",          serviceAddress: "901 Cinnamon Court, Abilene, TX 79603",               status: "ACTIVE",   startDate: "8/1/2026",   stopDate: "—",          annualUsage: "1,089,340" },
-    { meterId: "00313784", uan: "—", ldc: "23220645073", utility: "Texas Power Grid",        serviceAddress: "234 Allspice Road, San Angelo, TX 76903",             status: "PENDING",  startDate: "7/1/2027",   stopDate: "—",          annualUsage: "1,567,890" },
-    { meterId: "00313783", uan: "—", ldc: "23220645074", utility: "Gulf Coast Energy",       serviceAddress: "567 Bay Leaf Avenue, Wichita Falls, TX 76303",        status: "ACTIVE",   startDate: "2/1/2027",   stopDate: "—",          annualUsage: "1,334,560" },
-    { meterId: "00313782", uan: "—", ldc: "23220645075", utility: "Lone Star Utilities",     serviceAddress: "890 Marjoram Street, College Station, TX 77842",      status: "ACTIVE",   startDate: "9/1/2026",   stopDate: "—",          annualUsage: "1,178,230" },
-    { meterId: "00313781", uan: "—", ldc: "23220645076", utility: "Northeast Electric",      serviceAddress: "123 Oregano Drive, Edinburg, TX 78541",               status: "INACTIVE", startDate: "12/1/2022",  stopDate: "11/30/2026", annualUsage: "867,890" },
-    { meterId: "00313780", uan: "—", ldc: "23220645077", utility: "Metro Energy Services",   serviceAddress: "456 Parsley Lane, Allen, TX 75004",                   status: "ACTIVE",   startDate: "3/1/2027",   stopDate: "—",          annualUsage: "1,456,780" },
-    { meterId: "00313779", uan: "—", ldc: "23220645078", utility: "Monarch Energy",          serviceAddress: "789 Basil Court, Denton, TX 76203",                   status: "ACTIVE",   startDate: "10/1/2026",  stopDate: "—",          annualUsage: "1,245,670" },
-    { meterId: "00313778", uan: "—", ldc: "23220645079", utility: "Texas Power Grid",        serviceAddress: "012 Chive Road, Lewisville, TX 75069",                status: "ACTIVE",   startDate: "4/1/2027",   stopDate: "—",          annualUsage: "1,123,450" },
-    { meterId: "00313777", uan: "—", ldc: "23220645080", utility: "Gulf Coast Energy",       serviceAddress: "345 Dill Avenue, Carrollton, TX 75008",               status: "PENDING",  startDate: "8/1/2027",   stopDate: "—",          annualUsage: "1,589,230" },
-    { meterId: "00313776", uan: "—", ldc: "23220645081", utility: "Lone Star Utilities",     serviceAddress: "678 Cumin Drive, Mesquite, TX 75151",                 status: "ACTIVE",   startDate: "11/1/2026",  stopDate: "—",          annualUsage: "1,367,890" },
-    { meterId: "00313775", uan: "—", ldc: "23220645082", utility: "Northeast Electric",      serviceAddress: "901 Coriander Street, Longview, TX 75603",            status: "ACTIVE",   startDate: "5/1/2027",   stopDate: "—",          annualUsage: "1,212,340" },
-    { meterId: "00313774", uan: "—", ldc: "23220645083", utility: "Metro Energy Services",   serviceAddress: "234 Fennel Road, Richardson, TX 75082",               status: "INACTIVE", startDate: "1/1/2023",   stopDate: "12/31/2026", annualUsage: "934,560" },
-    { meterId: "00313773", uan: "—", ldc: "23220645084", utility: "Monarch Energy",          serviceAddress: "567 Saffron Lane, Sugar Land, TX 77480",              status: "ACTIVE",   startDate: "6/1/2027",   stopDate: "—",          annualUsage: "1,489,780" },
-    { meterId: "00313772", uan: "—", ldc: "23220645085", utility: "Texas Power Grid",        serviceAddress: "890 Paprika Court, Frisco, TX 75036",                 status: "ACTIVE",   startDate: "12/1/2026",  stopDate: "—",          annualUsage: "1,278,450" },
-    { meterId: "00313771", uan: "—", ldc: "23220645086", utility: "Gulf Coast Energy",       serviceAddress: "123 Turmeric Road, League City, TX 77575",            status: "ACTIVE",   startDate: "7/1/2027",   stopDate: "—",          annualUsage: "1,145,670" },
-    { meterId: "00313770", uan: "—", ldc: "23220645087", utility: "Lone Star Utilities",     serviceAddress: "456 Anise Avenue, Pearland, TX 77583",                status: "PENDING",  startDate: "9/1/2027",   stopDate: "—",          annualUsage: "1,623,450" },
-    { meterId: "00313769", uan: "—", ldc: "23220645088", utility: "Northeast Electric",      serviceAddress: "789 Vanilla Street, Round Rock, TX 78666",            status: "ACTIVE",   startDate: "1/1/2027",   stopDate: "—",          annualUsage: "1,356,780" },
-    { meterId: "00313768", uan: "—", ldc: "23220645089", utility: "Metro Energy Services",   serviceAddress: "012 Ginger Drive, McKinney, TX 75071",                status: "ACTIVE",   startDate: "8/1/2027",   stopDate: "—",          annualUsage: "1,234,560" },
-  ];
-
   const [searchQuery, setSearchQuery] = useState("");
   const [recordsPerPage, setRecordsPerPage] = useState(10);
   const [currentPage, setCurrentPage] = useState(1);
@@ -638,7 +580,7 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
           <div className="info-card">
             <div>
               <p>Contract status</p>
-              <b>{contract.status}</b>
+              <b>{getEffectiveStatus(contract.id, contract.status)}</b>
             </div>
 
             <div>
@@ -1005,12 +947,12 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
                     value={invoiceSearchQuery}
                     onChange={(event) => { setInvoiceSearchQuery(event.target.value); setInvoicePage(1); }}
                   />
-                  <span className="search-icon" aria-hidden="true">
+                  {/* <span className="search-icon" aria-hidden="true">
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8" />
                       <path d="M16 16L21 21" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                     </svg>
-                  </span>
+                  </span> */}
                 </div>
               </div>
             </div>
@@ -1299,6 +1241,11 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
             <h3 className="section-title">METERS</h3>
             <button type="button" className="export-button" onClick={handleExportMetersCSV}>Export</button>
           </div>
+          {metersLoading ? (
+            <div className="history-table-section" style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>Loading meters...</div>
+          ) : metersError ? (
+            <div className="history-table-section" style={{ padding: "24px", textAlign: "center", color: "#ef4444" }}>{metersError}</div>
+          ) : (
           <div className="history-table-section">
             <div className="history-controls-row contract-history-controls-row">
               <div className="history-summary-text">Total entries: {metersData.length}</div>
@@ -1398,6 +1345,7 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
               </button>
             </div>
           </div>
+          )}
         </div>
       ) : (
         <div className="empty-placeholder">
