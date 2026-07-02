@@ -52,9 +52,22 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
     annualUsage: string;
   };
 
+  type HistoryItem = {
+    entryId: string;
+    effectiveDate: string;
+    eventType: string;
+    description: string;
+    documentName: string;
+    documentUrl: string;
+  };
+
   const [metersData, setMetersData] = useState<MeterItem[]>([]);
   const [metersLoading, setMetersLoading] = useState(false);
   const [metersError, setMetersError] = useState<string | null>(null);
+
+  const [historyData, setHistoryData] = useState<HistoryItem[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState<string | null>(null);
 
   useEffect(() => {
     if (activeTab !== "meters") return;
@@ -78,6 +91,28 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
       }
     };
     fetchMeters();
+  }, [activeTab, id]);
+
+  useEffect(() => {
+    if (activeTab !== "history") return;
+    const fetchHistory = async () => {
+      try {
+        setHistoryLoading(true);
+        setHistoryError(null);
+        const res = await fetch(
+          `https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/GetContractHistory?contractId=${encodeURIComponent(id)}`
+        );
+        if (!res.ok) throw new Error(`Failed to fetch history (${res.status})`);
+        const data = await res.json();
+        const list: HistoryItem[] = Array.isArray(data) ? data : [];
+        setHistoryData(list);
+      } catch (err: unknown) {
+        setHistoryError(err instanceof Error ? err.message : "Failed to load history");
+      } finally {
+        setHistoryLoading(false);
+      }
+    };
+    fetchHistory();
   }, [activeTab, id]);
 
   if (!contract) return <p>Not found</p>;
@@ -125,110 +160,7 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
     [totalUsage, blockedVolume]
   );
 
-  const historyData = [
-    { date: "4/10/2025",  type: "Original Contract Executed",  description: "Customer signed Fixed Price Energy Supply Agreement",               document: "Energy Supply Agreement - Fixed Price" },
-    { date: "4/10/2025",  type: "Authorization Received",      description: "Customer authorized BP to act on account",                          document: "Letter of Authorization (LOA)" },
-    { date: "4/11/2025",  type: "Contract Amendment",          description: "Added new meter to existing agreement",                              document: "Amendment #1 - Meter Addition" },
-    { date: "2/5/2026",   type: "Contract Amendment",          description: "Updated service address information",                                document: "Amendment #2 - Service Address Update" },
-    { date: "3/20/2026",  type: "Renewal Executed",            description: "Customer renewed Fixed Price agreement for additional 24 months",    document: "Renewal Amendment - Fixed Price 24 Month Term" },
-    { date: "4/1/2025",   type: "Rate Change",                 description: "Contract rate adjusted per index reset",                             document: "Rate Change Notice #1" },
-    { date: "4/15/2025",  type: "Meter Addition",              description: "New service meter 00313862 added to contract",                       document: "Meter Addition Form #1" },
-    { date: "5/1/2025",   type: "Price Lock",                  description: "Price locked at current fixed rate for contract term",               document: "Price Lock Confirmation" },
-    { date: "5/10/2025",  type: "Contract Amendment",          description: "Updated billing cycle from monthly to bi-monthly",                   document: "Amendment #3 - Billing Cycle Update" },
-    { date: "5/20/2025",  type: "Authorization Received",      description: "Updated authorization form received",                                document: "Revised LOA - May 2025" },
-    { date: "6/1/2025",   type: "Rate Change",                 description: "Summer rate adjustment applied per contract terms",                  document: "Rate Change Notice #2" },
-    { date: "6/15/2025",  type: "Meter Addition",              description: "New service meter 00313861 added to contract",                       document: "Meter Addition Form #2" },
-    { date: "7/1/2025",   type: "Contract Amendment",          description: "Extended payment terms from net-15 to net-30",                       document: "Amendment #4 - Payment Terms" },
-    { date: "7/10/2025",  type: "Term Extension",              description: "Contract term extended by 6 months per mutual agreement",            document: "Term Extension Agreement #1" },
-    { date: "7/20/2025",  type: "Price Lock",                  description: "Q3 price lock confirmed with supplier",                              document: "Q3 Price Lock Confirmation" },
-    { date: "8/1/2025",   type: "Rate Change",                 description: "Rate adjusted following ERCOT market update",                        document: "Rate Change Notice #3" },
-    { date: "8/15/2025",  type: "Meter Removal",               description: "Meter 00313860 removed from service",                                document: "Meter Removal Form #1" },
-    { date: "9/1/2025",   type: "Contract Amendment",          description: "Added early termination clause to agreement",                        document: "Amendment #5 - Termination Clause" },
-    { date: "9/10/2025",  type: "Authorization Received",      description: "New contact authorized for account management",                      document: "LOA - New Authorized Contact" },
-    { date: "9/20/2025",  type: "Renewal Executed",            description: "Partial renewal executed for subset of meters",                      document: "Partial Renewal Agreement #1" },
-    { date: "10/1/2025",  type: "Rate Change",                 description: "Fall rate adjustment applied per tariff schedule",                   document: "Rate Change Notice #4" },
-    { date: "10/10/2025", type: "Meter Addition",              description: "New service meter 00313859 added to contract",                       document: "Meter Addition Form #3" },
-    { date: "10/20/2025", type: "Contract Amendment",          description: "Updated demand charge calculation methodology",                       document: "Amendment #6 - Demand Charges" },
-    { date: "11/1/2025",  type: "Price Lock",                  description: "Q4 price lock confirmed with supplier",                              document: "Q4 Price Lock Confirmation" },
-    { date: "11/10/2025", type: "Term Extension",              description: "Contract term extended by additional 12 months",                     document: "Term Extension Agreement #2" },
-    { date: "11/20/2025", type: "Rate Change",                 description: "Rate adjusted following regulatory filing",                          document: "Rate Change Notice #5" },
-    { date: "12/1/2025",  type: "Meter Addition",              description: "New service meter 00313858 added to contract",                       document: "Meter Addition Form #4" },
-    { date: "12/10/2025", type: "Contract Amendment",          description: "Updated penalty clause for late payments",                           document: "Amendment #7 - Late Payment Penalty" },
-    { date: "12/20/2025", type: "Authorization Received",      description: "Annual authorization renewal received",                              document: "Annual LOA Renewal - 2026" },
-    { date: "1/5/2026",   type: "Rate Change",                 description: "New year rate reset per contract schedule",                          document: "Rate Change Notice #6" },
-    { date: "1/15/2026",  type: "Meter Removal",               description: "Meter 00313857 removed per customer request",                        document: "Meter Removal Form #2" },
-    { date: "1/25/2026",  type: "Contract Amendment",          description: "Added renewable energy credit provision",                            document: "Amendment #8 - REC Provision" },
-    { date: "2/1/2026",   type: "Price Lock",                  description: "Q1 2026 price lock confirmed with supplier",                         document: "Q1 2026 Price Lock Confirmation" },
-    { date: "2/10/2026",  type: "Meter Addition",              description: "New service meter 00313856 added to contract",                       document: "Meter Addition Form #5" },
-    { date: "2/20/2026",  type: "Term Extension",              description: "Contract term extended to align with fiscal year end",               document: "Term Extension Agreement #3" },
-    { date: "3/1/2026",   type: "Rate Change",                 description: "Spring rate adjustment applied",                                     document: "Rate Change Notice #7" },
-    { date: "3/10/2026",  type: "Contract Amendment",          description: "Updated force majeure language in contract",                         document: "Amendment #9 - Force Majeure" },
-    { date: "3/20/2026",  type: "Renewal Executed",            description: "Customer renewed Fixed Price agreement for additional 24 months",    document: "Renewal Amendment - Fixed Price 24 Month Term" },
-    { date: "4/1/2026",   type: "Price Lock",                  description: "Q2 2026 price lock confirmed",                                       document: "Q2 2026 Price Lock Confirmation" },
-    { date: "4/10/2026",  type: "Meter Addition",              description: "New service meter 00313855 added to contract",                       document: "Meter Addition Form #6" },
-    { date: "4/20/2026",  type: "Authorization Received",      description: "Updated authorization from new account manager",                     document: "LOA - Updated Account Manager" },
-    { date: "5/1/2026",   type: "Rate Change",                 description: "Rate adjusted per index review",                                     document: "Rate Change Notice #8" },
-    { date: "5/10/2026",  type: "Contract Amendment",          description: "Added new dispute resolution procedure",                             document: "Amendment #10 - Dispute Resolution" },
-    { date: "5/20/2026",  type: "Term Extension",              description: "Short-term extension granted pending renewal negotiation",            document: "Term Extension Agreement #4" },
-    { date: "6/1/2026",   type: "Meter Removal",               description: "Meter 00313854 decommissioned",                                      document: "Meter Removal Form #3" },
-    { date: "6/5/2026",   type: "Contract Amendment",          description: "Updated notification period for rate changes",                       document: "Amendment #11 - Notification Period" },
-    { date: "6/10/2026",  type: "Price Lock",                  description: "Mid-year price lock executed",                                       document: "Mid-Year Price Lock Confirmation" },
-    { date: "6/15/2026",  type: "Meter Addition",              description: "New service meter 00313853 added to contract",                       document: "Meter Addition Form #7" },
-    { date: "6/20/2026",  type: "Rate Change",                 description: "Rate adjusted following summer peak filing",                         document: "Rate Change Notice #9" },
-    { date: "6/25/2026",  type: "Authorization Received",      description: "Semi-annual authorization renewal confirmed",                        document: "LOA - Semi-Annual Renewal" },
-    { date: "7/1/2026",   type: "Renewal Executed",            description: "12-month renewal executed for primary meters",                       document: "Renewal Amendment - 12 Month" },
-    { date: "7/5/2026",   type: "Contract Amendment",          description: "Updated capacity reservation terms",                                 document: "Amendment #12 - Capacity Reservation" },
-    { date: "7/10/2026",  type: "Meter Addition",              description: "New service meter 00313852 added to contract",                       document: "Meter Addition Form #8" },
-    { date: "7/15/2026",  type: "Price Lock",                  description: "Q3 2026 price lock executed",                                        document: "Q3 2026 Price Lock Confirmation" },
-    { date: "7/20/2026",  type: "Rate Change",                 description: "Mid-year rate review adjustment",                                    document: "Rate Change Notice #10" },
-    { date: "8/1/2026",   type: "Contract Amendment",          description: "Added ancillary services provision",                                 document: "Amendment #13 - Ancillary Services" },
-    { date: "8/5/2026",   type: "Term Extension",              description: "6-month extension for legacy meters",                                document: "Term Extension Agreement #5" },
-    { date: "8/10/2026",  type: "Authorization Received",      description: "Annual authorization for 2026-2027 received",                        document: "LOA - Annual 2026-2027" },
-    { date: "8/15/2026",  type: "Meter Removal",               description: "Meter 00313851 removed after relocation",                            document: "Meter Removal Form #4" },
-    { date: "8/20/2026",  type: "Price Lock",                  description: "Price lock extended through Q4 2026",                               document: "Extended Price Lock Confirmation" },
-    { date: "9/1/2026",   type: "Rate Change",                 description: "Fall tariff rate applied",                                           document: "Rate Change Notice #11" },
-    { date: "9/5/2026",   type: "Contract Amendment",          description: "Updated demand response provisions",                                 document: "Amendment #14 - Demand Response" },
-    { date: "9/10/2026",  type: "Meter Addition",              description: "New service meter 00313850 added to contract",                       document: "Meter Addition Form #9" },
-    { date: "9/15/2026",  type: "Renewal Executed",            description: "36-month renewal executed for industrial meters",                    document: "Renewal Amendment - 36 Month Industrial" },
-    { date: "9/20/2026",  type: "Term Extension",              description: "Term extended to accommodate new fiscal period",                     document: "Term Extension Agreement #6" },
-    { date: "10/1/2026",  type: "Rate Change",                 description: "Quarterly rate reset applied",                                       document: "Rate Change Notice #12" },
-    { date: "10/5/2026",  type: "Contract Amendment",          description: "Updated credit and collateral requirements",                         document: "Amendment #15 - Credit Requirements" },
-    { date: "10/10/2026", type: "Price Lock",                  description: "Q4 2026 price lock confirmed",                                       document: "Q4 2026 Price Lock Confirmation" },
-    { date: "10/15/2026", type: "Meter Addition",              description: "New service meter 00313849 added to contract",                       document: "Meter Addition Form #10" },
-    { date: "10/20/2026", type: "Authorization Received",      description: "Authorization updated with new signatory",                           document: "LOA - Updated Signatory" },
-    { date: "11/1/2026",  type: "Rate Change",                 description: "Rate adjustment per winter schedule",                                document: "Rate Change Notice #13" },
-    { date: "11/5/2026",  type: "Contract Amendment",          description: "Added green energy procurement clause",                              document: "Amendment #16 - Green Energy Clause" },
-    { date: "11/10/2026", type: "Meter Removal",               description: "Meter 00313848 removed after facility closure",                      document: "Meter Removal Form #5" },
-    { date: "11/15/2026", type: "Term Extension",              description: "12-month extension for renewable meters",                            document: "Term Extension Agreement #7" },
-    { date: "11/20/2026", type: "Renewal Executed",            description: "24-month renewal for Fort Worth facility meters",                    document: "Renewal Amendment - Fort Worth 24 Month" },
-    { date: "12/1/2026",  type: "Price Lock",                  description: "Year-end price lock executed",                                       document: "Year-End Price Lock Confirmation" },
-    { date: "12/5/2026",  type: "Rate Change",                 description: "December rate schedule applied",                                     document: "Rate Change Notice #14" },
-    { date: "12/10/2026", type: "Meter Addition",              description: "New service meter 00313847 added to contract",                       document: "Meter Addition Form #11" },
-    { date: "12/15/2026", type: "Contract Amendment",          description: "Updated termination notice period to 60 days",                       document: "Amendment #17 - Termination Notice" },
-    { date: "12/20/2026", type: "Authorization Received",      description: "Year-end authorization renewal received",                            document: "LOA - Year-End Renewal 2027" },
-    { date: "1/5/2027",   type: "Rate Change",                 description: "New year rate reset per annual tariff filing",                       document: "Rate Change Notice #15" },
-    { date: "1/10/2027",  type: "Contract Amendment",          description: "Added carbon offset credit provision",                               document: "Amendment #18 - Carbon Offset" },
-    { date: "1/15/2027",  type: "Renewal Executed",            description: "36-month renewal for Dallas campus meters",                          document: "Renewal Amendment - Dallas 36 Month" },
-    { date: "1/20/2027",  type: "Meter Addition",              description: "New service meter 00313846 added to contract",                       document: "Meter Addition Form #12" },
-    { date: "2/1/2027",   type: "Price Lock",                  description: "Q1 2027 price lock confirmed",                                       document: "Q1 2027 Price Lock Confirmation" },
-    { date: "2/5/2027",   type: "Term Extension",              description: "Extension granted for contract renegotiation period",                 document: "Term Extension Agreement #8" },
-    { date: "2/10/2027",  type: "Rate Change",                 description: "February rate adjustment per ERCOT filing",                          document: "Rate Change Notice #16" },
-    { date: "2/15/2027",  type: "Meter Removal",               description: "Meter 00313845 decommissioned after upgrade",                        document: "Meter Removal Form #6" },
-    { date: "2/20/2027",  type: "Contract Amendment",          description: "Updated load forecasting methodology",                               document: "Amendment #19 - Load Forecasting" },
-    { date: "3/1/2027",   type: "Authorization Received",      description: "Q1 2027 authorization confirmation",                                 document: "LOA - Q1 2027" },
-    { date: "3/5/2027",   type: "Renewal Executed",            description: "Houston facility 12-month renewal executed",                         document: "Renewal Amendment - Houston 12 Month" },
-    { date: "3/10/2027",  type: "Price Lock",                  description: "Spring 2027 price lock confirmed",                                   document: "Spring 2027 Price Lock Confirmation" },
-    { date: "3/15/2027",  type: "Meter Addition",              description: "New service meter 00313844 added to contract",                       document: "Meter Addition Form #13" },
-    { date: "3/20/2027",  type: "Rate Change",                 description: "Spring rate schedule adjustment",                                    document: "Rate Change Notice #17" },
-    { date: "4/1/2027",   type: "Contract Amendment",          description: "Updated invoicing format to consolidated billing",                   document: "Amendment #20 - Consolidated Billing" },
-    { date: "4/5/2027",   type: "Term Extension",              description: "6-month extension pending new agreement",                            document: "Term Extension Agreement #9" },
-    { date: "4/10/2027",  type: "Authorization Received",      description: "Authorization extended to new facility manager",                     document: "LOA - New Facility Manager" },
-    { date: "4/15/2027",  type: "Meter Removal",               description: "Meter 00313843 removed due to site decommission",                    document: "Meter Removal Form #7" },
-    { date: "4/20/2027",  type: "Price Lock",                  description: "Q2 2027 price lock executed",                                        document: "Q2 2027 Price Lock Confirmation" },
-    { date: "5/1/2027",   type: "Rate Change",                 description: "Rate adjusted per spring tariff review",                             document: "Rate Change Notice #18" },
-    { date: "5/5/2027",   type: "Renewal Executed",            description: "Austin facility 24-month renewal executed",                          document: "Renewal Amendment - Austin 24 Month" },
-    { date: "5/10/2027",  type: "Contract Amendment",          description: "Added peak demand management terms",                                 document: "Amendment #21 - Peak Demand Management" },
-  ];
+
 
   const invoiceData = [
     { id: "INV100", totalDue: "$496,000.00",  date: "6/28/2026",  pastDue: "$0.00",       status: "DUE" },
@@ -458,10 +390,10 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
   const handleExportHistoryCSV = () => {
     const headers = ["Effective Date", "Event Type", "Description", "Document"];
     const rows = historyData.map((item) => [
-      item.date,
-      item.type,
+      item.effectiveDate,
+      item.eventType,
       item.description,
-      item.document,
+      item.documentName,
     ]);
     const csvContent = [headers, ...rows]
       .map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(","))
@@ -478,10 +410,10 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
   const filteredHistoryData = historyData.filter((item) => {
     const normalized = searchQuery.toLowerCase();
     return (
-      item.date.includes(normalized) ||
-      item.type.toLowerCase().includes(normalized) ||
+      item.effectiveDate.toLowerCase().includes(normalized) ||
+      item.eventType.toLowerCase().includes(normalized) ||
       item.description.toLowerCase().includes(normalized) ||
-      item.document.toLowerCase().includes(normalized)
+      item.documentName.toLowerCase().includes(normalized)
     );
   });
 
@@ -783,6 +715,11 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
             <h3 className="section-title">CONTRACT HISTORY</h3>
             <button type="button" className="export-button" onClick={handleExportHistoryCSV}>Export</button>
           </div>
+          {historyLoading ? (
+            <div className="history-table-section" style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>Loading history...</div>
+          ) : historyError ? (
+            <div className="history-table-section" style={{ padding: "24px", textAlign: "center", color: "#ef4444" }}>{historyError}</div>
+          ) : (
           <div className="history-table-section">
             <div className="history-controls-row contract-history-controls-row">
               <div className="history-summary-text">Total entries: {historyData.length}</div>
@@ -840,19 +777,19 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
                 </thead>
                 <tbody>
                   {visibleHistoryRows.map((item) => (
-                    <tr key={`${item.date}-${item.type}`}>
-                      <td>{item.date}</td>
-                      <td>{item.type}</td>
+                    <tr key={item.entryId}>
+                      <td>{item.effectiveDate}</td>
+                      <td>{item.eventType}</td>
                       <td>{item.description}</td>
-                      <td>{item.document}</td>
+                      <td>{item.documentName}</td>
                       <td className="download-cell">
-                        <button type="button" className="download-icon" aria-label={`Download ${item.document}`}>
+                        <a href={item.documentUrl} download className="download-icon" aria-label={`Download ${item.documentName}`}>
                           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                             <path d="M12 4V14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                             <path d="M8.5 10.5L12 14L15.5 10.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                             <path d="M5 19H19" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                           </svg>
-                        </button>
+                        </a>
                       </td>
                     </tr>
                   ))}
@@ -920,6 +857,7 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
               </button>
             </div>
           </div>
+          )}
         </div>
       ) : activeTab === "invoices" ? (
         <div className="invoice-page">
