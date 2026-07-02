@@ -1,6 +1,5 @@
 "use client";
-import { useState } from "react";
-import { contracts } from "../data/contractsData";
+import { useState, useEffect } from "react";
 
 interface Props {
   selectedContract: number | null;
@@ -13,9 +12,37 @@ const ContractDropdown = ({
 }: Props) => {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const [contractIds, setContractIds] = useState<number[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  const filtered = contracts.filter((c) =>
-    c.id.toString().includes(search)
+  useEffect(() => {
+    const fetchContractDropdown = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        const res = await fetch("/api/contract-dropdown", { method: "GET" });
+        if (!res.ok) throw new Error(`Failed to fetch contracts (${res.status})`);
+        const data = await res.json();
+        // API returns { lastUpdated: string, contracts: { contractId: string, label: string }[] }
+        if (data.contracts && Array.isArray(data.contracts)) {
+          const ids = data.contracts
+            .filter((item: { contractId: string }) => item.contractId !== "all")
+            .map((item: { contractId: string }) => parseInt(item.contractId, 10))
+            .filter((id: number) => !isNaN(id));
+          setContractIds(ids);
+        }
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : "Failed to load contracts");
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchContractDropdown();
+  }, []);
+
+  const filtered = contractIds.filter((id) =>
+    id.toString().includes(search)
   );
 
   return (
@@ -23,12 +50,16 @@ const ContractDropdown = ({
       <div className="status-label">Contract</div>
       <div
         className="status-header"
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => !loading && setIsOpen(!isOpen)}
       >
         <span>
-          {selectedContract
+          {loading
+            ? "Loading..."
+            : error
+            ? "Error loading"
+            : selectedContract
             ? selectedContract
-            : `All contracts (${contracts.length})`}
+            : `All contracts (${contractIds.length})`}
         </span>
         <svg
           className="status-arrow"
@@ -64,19 +95,19 @@ const ContractDropdown = ({
                 setIsOpen(false);
               }}
             >
-              All contracts ({contracts.length})
+              All contracts ({contractIds.length})
             </div>
 
-            {filtered.map((c) => (
+            {filtered.map((id) => (
               <div
-                key={c.id}
+                key={id}
                 className="status-item"
                 onClick={() => {
-                  setSelectedContract(c.id);
+                  setSelectedContract(id);
                   setIsOpen(false);
                 }}
               >
-                {c.id}
+                {id}
               </div>
             ))}
           </div>

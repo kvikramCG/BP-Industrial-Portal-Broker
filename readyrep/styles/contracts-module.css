@@ -454,6 +454,219 @@ history-pagination {
   color: #dc2626;
 }
 
+/* ✅ PENDING (purple style) */
+.status-pending {
+  background-color: #f3e8ff;
+  color: #7c3aed;
+}
+
+/* ─── Renew Contract Modal ─── */
+.renew-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.renew-modal {
+  background: #ffffff;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 640px;
+  max-height: 88vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+}
+
+.renew-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 24px 24px 18px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.renew-modal-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 4px;
+}
+
+.renew-modal-subtitle {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0;
+}
+
+.renew-close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+  line-height: 0;
+  flex-shrink: 0;
+  margin-top: -2px;
+}
+
+.renew-close-btn:hover {
+  background: #f1f5f9;
+}
+
+.renew-table-wrapper {
+  padding: 16px 24px;
+  overflow-y: auto;
+  max-height: 360px;
+}
+
+.renew-empty {
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+  padding: 32px 0;
+}
+
+.renew-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.renew-table thead tr {
+  background: #007F00;
+}
+
+.renew-table thead th {
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  color: #ffffff;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.renew-table thead th:first-child {
+  width: 44px;
+}
+
+.renew-table tbody tr {
+  border-bottom: 1px solid #f1f5f9;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.renew-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.renew-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.renew-row-selected {
+  background: #f0fdf4 !important;
+}
+
+.renew-table tbody td {
+  padding: 11px 14px;
+  color: #374151;
+  font-size: 13px;
+}
+
+.renew-radio {
+  accent-color: #007F00;
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  display: block;
+  margin: 0 auto;
+}
+
+.renew-id {
+  font-weight: 600;
+  color: #007F00 !important;
+}
+
+.renew-confirm-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 4px 24px 0;
+  padding: 14px 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.renew-checkbox {
+  accent-color: #007F00;
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.renew-confirm-label {
+  font-size: 13px;
+  color: #475569;
+  line-height: 1.55;
+  cursor: pointer;
+}
+
+.renew-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px 24px;
+}
+
+.renew-cancel-btn {
+  padding: 9px 22px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.renew-cancel-btn:hover {
+  background: #f9fafb;
+}
+
+.renew-submit-btn {
+  padding: 9px 22px;
+  border: none;
+  border-radius: 8px;
+  background: #007F00;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.renew-submit-btn:hover:not(:disabled) {
+  background: #006600;
+}
+
+.renew-submit-disabled {
+  background: #d1d5db !important;
+  color: #9ca3af !important;
+  cursor: not-allowed !important;
+}
+
 /* ✅ Container */
 .dropdown-container {
   width: 250px;
@@ -649,7 +862,7 @@ history-pagination {
 
 /* ✅ Header (closed box) */
 .status-header {
-  background-color: #f3f4f6;
+  background-color: #f9fafb;
   border: 1px solid #d1d5db;
   padding: 6px 10px;
   display: flex;
@@ -825,8 +1038,8 @@ history-pagination {
 /* ✅ Page wrapper */
 .details-page {
   width: 100%;
-  max-width: 1240px;
-  margin: 0 auto;
+  /* max-width: 1240px; */
+  /* margin: 0 auto; */
   padding: 28px 30px 40px;
   background: #f8fafc;
   font-family: "Roboto", "Inter", Arial, Helvetica, sans-serif;
@@ -1491,6 +1704,7 @@ history-pagination {
 }
 
 .contract-search-box {
+  position: relative;
   min-width: 185px;
 }
 
