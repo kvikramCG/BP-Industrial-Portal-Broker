@@ -13,7 +13,34 @@
 //   };
 // });
 
-export const contracts = Array.from({ length: 50 }, (_, i) => {
+// Client-side mutable status overrides (persists across route navigations in the same session)
+const _statusOverrides = new Map<number, string>();
+
+export function overrideContractStatus(id: number, status: string): void {
+  _statusOverrides.set(id, status);
+}
+
+export function getEffectiveStatus(id: number, defaultStatus: string): string {
+  return _statusOverrides.get(id) ?? defaultStatus;
+}
+
+export type Contract = {
+  id: number;
+  type: string;
+  meterCount: number;
+  amendments: number;
+  status: string;
+  startDate: string;
+  endDate: string;
+  documents?: { name: string; type: string; signedDate: string }[];
+  term?: string;
+  daysRemaining?: number;
+  utility?: string;
+  usage?: number[];
+  temperature?: number[];
+};
+
+export const contracts: Contract[] = Array.from({ length: 50 }, (_, i) => {
   const id = 2400 + i;
 
   return {

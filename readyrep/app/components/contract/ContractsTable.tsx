@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { contracts } from "../data/contractsData";
+import { type Contract } from "../data/contractsData";
 import React from "react";
 import { useRouter } from "next/navigation";
 import { downloadContractDocx } from "../../../utils/downloadContractDocx";
 
 
-const ContractsTable = ({ filterTab, statusFilter, selectedContract }: { filterTab: "active" | "inactive"; statusFilter: string; selectedContract: number | null }) => {
+const ContractsTable = ({ filterTab, statusFilter, selectedContract, contracts }: { filterTab: "active" | "inactive"; statusFilter: string; selectedContract: number | null; contracts: Contract[] }) => {
     const [search, setSearch] = useState("");
     const [page, setPage] = useState(1);
     const router = useRouter();
@@ -15,7 +15,7 @@ const ContractsTable = ({ filterTab, statusFilter, selectedContract }: { filterT
     useEffect(() => {
         setPage(1);
     }, [filterTab, statusFilter, search, rows]);
-    ``
+    
 
     const filtered = contracts.filter((c) => {
         // ✅ Search
@@ -85,6 +85,7 @@ const ContractsTable = ({ filterTab, statusFilter, selectedContract }: { filterT
                         className="select"
                         onChange={(e) => setRows(Number(e.target.value))}
                     >
+                        <option value={5}>5</option>
                         <option value={10}>10</option>
                         <option value={20}>20</option>
                         <option value={50}>50</option>
@@ -159,11 +160,14 @@ const ContractsTable = ({ filterTab, statusFilter, selectedContract }: { filterT
 
                                 <td style={{ textAlign: "center" }}>
                                     <span
-                                        className={`status-badge ${c.status === "ACTIVE"
+                                        className={`status-badge ${
+                                            c.status === "ACTIVE"
                                             ? "status-active"
                                             : c.status === "EXPIRING"
                                                 ? "status-expiring"
-                                                : "status-expired"
+                                                : c.status === "PENDING"
+                                                    ? "status-pending"
+                                                    : "status-expired"
                                             }`}
                                     >
                                         {c.status}
