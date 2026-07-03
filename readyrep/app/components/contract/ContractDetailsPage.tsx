@@ -6,6 +6,7 @@ import {
   ComposedChart,
   Bar,
   Line,
+  ReferenceLine,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -34,6 +35,10 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
   const [startDate, setStartDate] = useState(() => formatToInputDate(contract?.startDate));
   const [endDate, setEndDate] = useState(() => formatToInputDate(contract?.endDate));
   const [activeTab, setActiveTab] = useState<"info" | "history" | "invoices" | "meters">("invoices");
+  const [showActualUsage, setShowActualUsage] = useState(true);
+  const [showContractedVolume, setShowContractedVolume] = useState(true);
+  const [showMarketVolume, setShowMarketVolume] = useState(true);
+  const [showTemperature, setShowTemperature] = useState(true);
 
   if (!contract) return <p>Not found</p>;
 
@@ -46,7 +51,7 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
           day: `${index + 1}`,
           date: date.toISOString().slice(0, 10),
           usage: value,
-          blocked: 25,
+          blocked: Number((value * 0.775).toFixed(1)),
           market: Number((value * 0.18 + 1.6).toFixed(1)),
           temperature: contract.temperature[index] ?? 0,
         };
@@ -79,6 +84,12 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
     () => (totalUsage ? (blockedVolume / totalUsage) * 100 : 0),
     [totalUsage, blockedVolume]
   );
+  const contractedDailyVolume = useMemo(
+    () => (displayData.length ? blockedVolume / displayData.length : 0),
+    [blockedVolume, displayData.length]
+  );
+
+  const chartHeight = 410;
 
   const historyData = [
     { date: "4/10/2025",  type: "Original Contract Executed",  description: "Customer signed Fixed Price Energy Supply Agreement",               document: "Energy Supply Agreement - Fixed Price" },
@@ -678,7 +689,7 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
           </div>
 
           <div className="chart-header">
-            <h3 className="section-title">USAGE TREND</h3>
+            <h3 className="section-title usage-trend-title">USAGE TREND</h3>
 
             <div className="chart-filters">
               <div className="filter-group">
@@ -720,118 +731,167 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
             </div>
           </div>
 
-          <div className="chart-wrapper">
-            <div className="chart-legends">
+          <div className="usage-meter-layout">
+            <div className="chart-wrapper">
+              <div className="chart-legends">
               <div className="chart-legend-item">
-                <span className="legend-color-box usage" />
+                <button
+                  type="button"
+                  aria-label="Toggle Actual usage"
+                  onClick={() => setShowActualUsage((prev) => !prev)}
+                  className={`trend-toggle ${showActualUsage ? "is-on trend-toggle-actual" : ""}`}
+                >
+                  <span className="trend-toggle-thumb" />
+                </button>
                 Actual usage (MWh)
+                <span className="legend-color-box usage" />
               </div>
               <div className="chart-legend-item">
-                <span className="legend-color-box blocked" />
+                <button
+                  type="button"
+                  aria-label="Toggle Contracted and blocked volume"
+                  onClick={() => setShowContractedVolume((prev) => !prev)}
+                  className={`trend-toggle ${showContractedVolume ? "is-on trend-toggle-blocked" : ""}`}
+                >
+                  <span className="trend-toggle-thumb" />
+                </button>
                 Contracted / Blocked volume (MWh)
+                <span className="legend-color-box blocked" />
               </div>
               <div className="chart-legend-item">
-                <span className="legend-color-box market" />
+                <button
+                  type="button"
+                  aria-label="Toggle Market and index volume"
+                  onClick={() => setShowMarketVolume((prev) => !prev)}
+                  className={`trend-toggle ${showMarketVolume ? "is-on trend-toggle-market" : ""}`}
+                >
+                  <span className="trend-toggle-thumb" />
+                </button>
                 Market / Index volume (MWh)
+                <span className="legend-color-box market" />
               </div>
               <div className="chart-legend-item">
-                <span className="legend-color-box temp" />
+                <button
+                  type="button"
+                  aria-label="Toggle Average temperature"
+                  onClick={() => setShowTemperature((prev) => !prev)}
+                  className={`trend-toggle ${showTemperature ? "is-on trend-toggle-temp" : ""}`}
+                >
+                  <span className="trend-toggle-thumb" />
+                </button>
                 Average temperature (°F)
+                <span className="legend-color-box temp" />
+              </div>
+              </div>
+
+              <div className="usage-trend-plot-area">
+                <ResponsiveContainer width="100%" height={chartHeight}>
+                  <ComposedChart data={displayData} margin={{ top: 10, right: 20, left: 6, bottom: 0 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#d4d4d8" vertical={false} />
+                    <XAxis
+                      dataKey="day"
+                      tickLine={false}
+                      axisLine={false}
+                      tick={{ fill: "#52525b", fontSize: 12 }}
+                    />
+                  <YAxis
+                    yAxisId="left"
+                    tickLine={false}
+                  axisLine={false}
+                  tick={{ fill: "#71717a", fontSize: 12 }}
+                    tickFormatter={(value) => `${value}MWh`}
+                    domain={[0, "dataMax + 4"]}
+                  />
+                  <YAxis
+                    yAxisId="right"
+                    orientation="right"
+                    tickLine={false}
+                  axisLine={false}
+                  tick={{ fill: "#8b5cf6", fontSize: 12 }}
+                    tickFormatter={(value) => `${value}°F`}
+                    domain={["dataMin - 4", "dataMax + 4"]}
+                  />
+                  <Tooltip
+                    contentStyle={{ borderRadius: 12, borderColor: "#e2e8f0", backgroundColor: "#ffffff" }}
+                    labelStyle={{ color: "#111827", fontWeight: 700 }}
+                    itemStyle={{ color: "#111827" }}
+                    formatter={(value, name) => {
+                      if (name === "Avg temperature") return [`${value}°F`, name];
+                      if (name === "Market / Index volume") return [`${value} MWh`, name];
+                      if (name === "Contracted / Blocked volume") return [`${value} MWh`, name];
+                      return [`${value} MWh`, name];
+                    }}
+                  />
+                  {showContractedVolume ? (
+                    <ReferenceLine
+                      yAxisId="left"
+                      y={contractedDailyVolume}
+                      stroke="#38bdf8"
+                      strokeWidth={2}
+                      strokeDasharray="6 6"
+                      ifOverflow="visible"
+                    />
+                  ) : null}
+                  {showActualUsage ? (
+                    <Bar
+                      yAxisId="left"
+                      dataKey="usage"
+                      name="Actual usage"
+                      fill="#16a34a"
+                      radius={[0, 0, 0, 0]}
+                      barSize={18}
+                    />
+                  ) : null}
+                  {showMarketVolume ? (
+                    <Line
+                      yAxisId="left"
+                      type="monotone"
+                      dataKey="market"
+                      name="Market / Index volume"
+                      stroke="#f97316"
+                      strokeWidth={2}
+                      dot={false}
+                    />
+                  ) : null}
+                    {showTemperature ? (
+                      <Line
+                        yAxisId="right"
+                        type="monotone"
+                        dataKey="temperature"
+                        name="Avg temperature"
+                        stroke="#8b5cf6"
+                        strokeWidth={2.5}
+                        dot={{ r: 4.5, stroke: "#8b5cf6", strokeWidth: 2, fill: "#ffffff" }}
+                        strokeDasharray="4 4"
+                      />
+                    ) : null}
+                  </ComposedChart>
+                </ResponsiveContainer>
               </div>
             </div>
 
-            <ResponsiveContainer width="100%" height={420}>
-              <ComposedChart data={displayData} margin={{ top: 20, right: 30, left: 10, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" vertical={false} />
-                <XAxis dataKey="day" tickLine={false} axisLine={false} tick={{ fill: "#475569", fontSize: 12 }} />
-                <YAxis
-                  yAxisId="left"
-                  tickLine={false}
-                  axisLine={false}
-                  tick={{ fill: "#475569", fontSize: 12 }}
-                  tickFormatter={(value) => `${value}M`}
-                  domain={[0, "dataMax + 4"]}
-                />
-                <YAxis
-                  yAxisId="right"
-                  orientation="right"
-                  tickLine={false}
-                  axisLine={false}
-                  tick={{ fill: "#7c3aed", fontSize: 12 }}
-                  tickFormatter={(value) => `${value}°F`}
-                  domain={["dataMin - 4", "dataMax + 4"]}
-                />
-                <Tooltip
-                  contentStyle={{ borderRadius: 12, borderColor: "#e2e8f0", backgroundColor: "#ffffff" }}
-                  formatter={(value, name) => {
-                    if (name === "Avg temperature") return [`${value}°F`, name];
-                    if (name === "Market / Index volume") return [`${value} MWh`, name];
-                    if (name === "Contracted / Blocked volume") return [`${value} MWh`, name];
-                    return [`${value} MWh`, name];
-                  }}
-                />
-                <Bar
-                  yAxisId="left"
-                  dataKey="usage"
-                  name="Actual usage"
-                  fill="#16a34a"
-                  radius={[8, 8, 0, 0]}
-                  barSize={16}
-                />
-                <Line
-                  yAxisId="left"
-                  type="monotone"
-                  dataKey="blocked"
-                  name="Contracted / Blocked volume"
-                  stroke="#2563eb"
-                  strokeWidth={2}
-                  dot={false}
-                  strokeDasharray="5 5"
-                />
-                <Line
-                  yAxisId="left"
-                  type="monotone"
-                  dataKey="market"
-                  name="Market / Index volume"
-                  stroke="#f97316"
-                  strokeWidth={2}
-                  dot={false}
-                />
-                <Line
-                  yAxisId="right"
-                  type="monotone"
-                  dataKey="temperature"
-                  name="Avg temperature"
-                  stroke="#8b5cf6"
-                  strokeWidth={2}
-                  dot={{ r: 4, stroke: "#8b5cf6", strokeWidth: 2, fill: "#ffffff" }}
-                  strokeDasharray="3 3"
-                />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
+            <div className="summary">
+              <div className="summary-card usage-card">
+                <p>Total usage</p>
+                <b>{totalUsage.toFixed(1)} <span>MWh</span></b>
+              </div>
 
-          <div className="summary">
-            <div className="summary-card usage-card">
-              <p>Total usage</p>
-              <b>{totalUsage.toFixed(1)} <span>MWh</span></b>
-            </div>
+              <div className="summary-card blocked-card">
+                <p>Contracted / Blocked volume</p>
+                <b>{blockedVolume.toFixed(1)} <span>MWh</span></b>
+              </div>
 
-            <div className="summary-card blocked-card">
-              <p>Contracted / Blocked volume</p>
-              <b>{blockedVolume.toFixed(1)} <span>MWh</span></b>
-            </div>
+              <div className="summary-card market-card">
+                <p>Market / Index volume</p>
+                <b>{marketVolume.toFixed(1)} <span>MWh</span></b>
+              </div>
 
-            <div className="summary-card market-card">
-              <p>Market / Index volume</p>
-              <b>{marketVolume.toFixed(1)} <span>MWh</span></b>
-            </div>
-
-            <div className="summary-card coverage-card">
-              <p>Contract coverage</p>
-              <b className={coverage > 75 ? "coverage-positive" : "coverage-negative"}>
-                {coverage.toFixed(1)}<span>%</span>
-              </b>
+              <div className="summary-card coverage-card">
+                <p>Contract coverage</p>
+                <b className={coverage > 75 ? "coverage-positive" : "coverage-negative"}>
+                  {coverage.toFixed(1)}<span>%</span>
+                </b>
+              </div>
             </div>
           </div>
         </>
