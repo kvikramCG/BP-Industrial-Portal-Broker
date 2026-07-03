@@ -2,9 +2,11 @@
 
 import Image from "next/image";
 import React, { useEffect, useMemo, useState } from "react";
+import axios from "axios";
 import { usePathname } from "next/navigation";
-import { Bell, CircleHelp, CircleUserRound, LogOut, UserCircle2, X } from "lucide-react";
+import { Bell, CircleHelp, CircleUserRound, FileText, LogOut, TriangleAlert, UserCircle2, X } from "lucide-react";
 import styles from "@/styles/navbar.module.css";
+import SkeletonCard from "../ui/skeleton-card";
 
 interface NavbarProps {
   onTabCallback?: (callbackData: string) => void;
@@ -16,17 +18,16 @@ type NavItem = {
   tab?: string;
 };
 
-type Notification = {
-  id: number;
+interface Notification {
+  notificationId: number;
   type: string;
-  title: string;
+  meterId: string;
   message: string;
   time: string;
   date: string;
-  meter: string;
-  icon: string;
-  link: string;
-};
+  actionLabel: string;
+  actionType: string;
+}
 
 const navItems: NavItem[] = [
   { label: "Home", href: "/home" },
@@ -35,31 +36,6 @@ const navItems: NavItem[] = [
   { label: "Contracts", href: "/contracts", tab: "services" },
   { label: "Support Requests", href: "/support-requests", tab: "support" },
   { label: "Account Management", href: "/account-management", tab: "profile" },
-];
-
-const mockNotifications: Notification[] = [
-  {
-    id: 1,
-    type: "bill",
-    title: "Estimated Bill",
-    message: "Your estimated bill is now available for review.",
-    time: "03:24 PM",
-    date: "08/20/2025",
-    meter: "Meter: 00313868",
-    icon: "📄",
-    link: "View Estimated Bill",
-  },
-  {
-    id: 2,
-    type: "support",
-    title: "Support Request",
-    message: "Your support request has been received and approved for action.",
-    time: "12:24 PM",
-    date: "08/19/2025",
-    meter: "Meter: 00313868",
-    icon: "🎧",
-    link: "View Support Request",
-  },
 ];
 
 function onLogoClick() {
@@ -72,7 +48,30 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const [profileName, setProfileName] = useState("Alex Johnson");
   const [profileEmail, setProfileEmail] = useState("alex.johnson@example.com");
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+  const [notificationsLoading, setNotificationsLoading] = useState(false);
+  const [notificationsError, setNotificationsError] = useState<string | null>(null);
   const pathname = usePathname();
+
+  useEffect(() => {
+    const fetchNotifications = async () => {
+      setNotificationsLoading(true);
+      setNotificationsError(null);
+      try {
+        const accessToken = sessionStorage.getItem("accessToken");
+        const response = await axios.get(
+          "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/GetNotifications",
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+        setNotifications(response.data.notifications ?? []);
+      } catch {
+        setNotificationsError("Failed to load notifications.");
+      } finally {
+        setNotificationsLoading(false);
+      }
+    };
+    fetchNotifications();
+  }, []);
 
   // useEffect(() => {
   //   const userId = sessionStorage.getItem("userId");
@@ -243,28 +242,40 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
                   </button>
                 </div>
                 <div className={styles.notificationList}>
-                  {mockNotifications.map((notification) => (
-                    <div key={notification.id} className={styles.notificationItem}>
-                      <div className={styles.notificationIconBox}>
-                        <span className={styles.notificationIcon}>{notification.icon}</span>
-                      </div>
-                      <div className={styles.notificationContent}>
-                        <div className={styles.notificationTitleRow}>
-                          <h4 className={styles.notificationItemTitle}>{notification.title}</h4>
-                          <span className={styles.notificationMeter}>{notification.meter}</span>
-                        </div>
-                        <p className={styles.notificationMessage}>{notification.message}</p>
-                        <div className={styles.notificationMeta}>
-                          <span className={styles.notificationTime}>
-                            {notification.time} • {notification.date}
-                          </span>
-                          <a href="#" className={styles.notificationLink}>
-                            {notification.link}
-                          </a>
-                        </div>
-                      </div>
+                  {notificationsLoading ? (
+                    <div style={{ padding: "12px 14px", display: "flex", flexDirection: "column", gap: 8 }}>
+                      {Array.from({ length: 3 }).map((_, i) => (
+                        <SkeletonCard key={`notif-sk-${i}`} height={80} />
+                      ))}
                     </div>
-                  ))}
+                  ) : notificationsError ? (
+                    <p style={{ color: "red", padding: "12px 14px", fontSize: 13 }}>{notificationsError}</p>
+                  ) : notifications.length === 0 ? (
+                    <p style={{ color: "#999", padding: "12px 14px", fontSize: 13 }}>No notifications.</p>
+                  ) : (
+                    notifications.map((notification) => (
+                      <div key={notification.notificationId} className={styles.notificationItem}>
+                        <div className={`${styles.notificationIconBox} ${notification.actionType !== "bill" ? styles.notificationIconBoxWarning : ""}`.trim()}>
+                          {notification.actionType === "bill"
+                            ? <FileText size={18} color="#007F00" strokeWidth={2} />
+                            : <TriangleAlert size={18} color="#b45309" strokeWidth={2} />}
+                        </div>
+                        <div className={styles.notificationContent}>
+                          <div className={styles.notificationTitleRow}>
+                            <h4 className={styles.notificationItemTitle}>{notification.type}</h4>
+                            <span className={styles.notificationMeter}>Meter: {notification.meterId}</span>
+                          </div>
+                          <p className={styles.notificationMessage}>{notification.message}</p>
+                          <div className={styles.notificationMeta}>
+                            <span className={styles.notificationTime}>
+                              {notification.time} • {notification.date}
+                            </span>
+                            <a href="#" className={styles.notificationLink}>View</a>
+                          </div>
+                        </div>
+                      </div>
+                    ))
+                  )}
                 </div>
               </div>
             )}

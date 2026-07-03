@@ -18,7 +18,8 @@ interface SubmitRequestModalProps {
 export function SubmitRequestModal({ isOpen, onClose, onSuccess }: SubmitRequestModalProps) {
   const [submitting, setSubmitting] = useState(false);
   const [formData, setFormData] = useState({
-    meter: "00313867",
+    contractId: "",
+    meterId: "00313867",
     requestType: "",
     priority: "HIGH" as Priority,
     subject: "",
@@ -53,11 +54,12 @@ export function SubmitRequestModal({ isOpen, onClose, onSuccess }: SubmitRequest
       await axios.post(
         `https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/AddSupportRequest`,
         {
-          meter: formData.meter,
+          ContractId: formData.contractId,
+          meterId: formData.meterId,
           requestType: formData.requestType,
           priority: formData.priority,
           subject: formData.subject,
-          comments: formData.comment,
+          comment: formData.comment,
         },
         {
           headers: {
@@ -77,7 +79,8 @@ export function SubmitRequestModal({ isOpen, onClose, onSuccess }: SubmitRequest
 
   const handleCancel = () => {
     setFormData({
-      meter: "00313867",
+      contractId: "",
+      meterId: "00313867",
       requestType: "",
       priority: "HIGH",
       subject: "",
@@ -111,19 +114,38 @@ export function SubmitRequestModal({ isOpen, onClose, onSuccess }: SubmitRequest
         <div className={styles.body}>
           <form className={styles.form}>
             <div className={styles.formGroup}>
+              <label htmlFor="contractId" className={styles.label}>
+                Contract ID <span className={styles.required}>*</span>
+              </label>
+              <CustomSelect
+                id="contractId"
+                value={formData.contractId}
+                searchable
+                placeholder="Select contract"
+                options={[
+                  { label: "2453", value: "2453" },
+                  { label: "2452", value: "2452" },
+                  { label: "2451", value: "2451" },
+                  { label: "2450", value: "2450" },
+                ]}
+                onChange={(val) => setFormData((prev) => ({ ...prev, contractId: val }))}
+              />
+            </div>
+
+            <div className={styles.formGroup}>
               <label htmlFor="meter" className={styles.label}>
                 Meter <span className={styles.required}>*</span>
               </label>
               <CustomSelect
                 id="meter"
-                value={formData.meter}
+                value={formData.meterId}
                 searchable
                 options={[
                   { label: "00313867", value: "00313867" },
                   { label: "00313868", value: "00313868" },
                   { label: "00313869", value: "00313869" }
                 ]}
-                onChange={(val) => setFormData((prev) => ({ ...prev, meter: val }))}
+                onChange={(val) => setFormData((prev) => ({ ...prev, meterId: val }))}
               />
             </div>
 

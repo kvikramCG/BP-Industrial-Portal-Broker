@@ -128,6 +128,8 @@ export async function downloadContractDocx(contract: Contract): Promise<void> {
       ? "✔ ACTIVE"
       : contract.status === "EXPIRING"
       ? "⚠ EXPIRING"
+      : contract.status === "PENDING"
+      ? "⏳ PENDING"
       : "✘ EXPIRED";
 
   const children: (Paragraph | Table)[] = [
