@@ -207,6 +207,10 @@
   width: 36px;
 }
 
+.notificationIconBoxWarning {
+  background: #fff7ed;
+}
+
 .notificationIcon {
   font-size: 18px;
   line-height: 1;
