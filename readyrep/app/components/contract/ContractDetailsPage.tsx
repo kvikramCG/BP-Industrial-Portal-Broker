@@ -17,11 +17,12 @@ import { getEffectiveStatus } from "../data/contractsData";
 import "../../../styles/contracts-module.css";
 
 const ContractDetailsPage = ({ id }: { id: string }) => {
-  // Try exact match first; fall back to a dummy contract mapped by modulo so
-  // API-sourced IDs (e.g. 2453) that aren't in the static dataset still render.
+  // Exact match from static data; fallback keeps hooks working but we track
+  // whether it was a real match so we can show "No data available" in tabs.
+  const exactContract = contracts.find((c) => c.id === Number(id));
   const contract =
-    contracts.find((c) => c.id === Number(id)) ??
-    contracts[Math.abs(Number(id)) % contracts.length];
+    exactContract ?? contracts[Math.abs(Number(id)) % contracts.length];
+  const hasData = !!exactContract;
 
   const formatToInputDate = (value: string | undefined) => {
     const parsed = value ? new Date(value) : null;
@@ -497,8 +498,8 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
 
   return (
     <div className="details-page">
-      <div className="breadcrumb"><Link href="/contracts" className="breadcrumb-link">Contract</Link> &gt; #{contract.id}</div>
-      <h1 className="title">#{contract.id}</h1>
+      <div className="breadcrumb"><Link href="/contracts" className="breadcrumb-link">Contract</Link> &gt; #{id}</div>
+      <h1 className="title">#{id}</h1>
 
       <div className="tabs">
         <button className={`tab ${activeTab === "info" ? "active" : ""}`} onClick={() => setActiveTab("info")}>Contract Information</button>
@@ -508,11 +509,13 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
       </div>
 
       {activeTab === "info" ? (
-        <>
+        !hasData ? (
+          <div className="history-page"><p style={{ padding: "32px", color: "#6b7280" }}>No data available for contract #{id}.</p></div>
+        ) : <>
           <div className="info-card">
             <div>
               <p>Contract status</p>
-              <b>{getEffectiveStatus(contract.id, contract.status)}</b>
+              <b>{getEffectiveStatus(Number(id), contract.status)}</b>
             </div>
 
             <div>
@@ -860,7 +863,9 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
           )}
         </div>
       ) : activeTab === "invoices" ? (
-        <div className="invoice-page">
+        !hasData ? (
+          <div className="history-page"><p style={{ padding: "32px", color: "#6b7280" }}>No data available for contract #{id}.</p></div>
+        ) : <div className="invoice-page">
 
           {/* ── OUTSTANDING INVOICES ── */}
           <h3 className="invoice-section-title">OUTSTANDING INVOICES</h3>

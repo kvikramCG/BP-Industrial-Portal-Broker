@@ -314,4 +314,3 @@ const ContractsTable = ({ filterTab, statusFilter, selectedContract, contracts }
 };
 
 export default ContractsTable;
-``
