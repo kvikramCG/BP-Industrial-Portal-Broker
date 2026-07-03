@@ -16,6 +16,10 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
   const hasData = !!exactContract;
 
   const [activeTab, setActiveTab] = useState<"info" | "history" | "invoices" | "meters">("invoices");
+  const [showActualUsage, setShowActualUsage] = useState(true);
+  const [showContractedVolume, setShowContractedVolume] = useState(true);
+  const [showMarketVolume, setShowMarketVolume] = useState(true);
+  const [showTemperature, setShowTemperature] = useState(true);
 
   if (!contract) return <p>Not found</p>;
 
