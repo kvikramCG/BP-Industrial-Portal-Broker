@@ -64,7 +64,10 @@ const resolveToken = (req: NextRequest): { token: string } | { error: NextRespon
   }
 
   // 2. Fall back to the static env token (non-user requests / dev environment).
-  const envToken = process.env.NEXT_API_TOKEN || process.env.NEXT_PUBLIC_API_TOKEN;
+  const envToken =
+    process.env.NEXT_API_TOKEN ||
+    process.env.NEXT_PUBLIC_API_TOKEN ||
+    process.env.NEXT_PUBLIC_AUTH_TOKEN;
   if (envToken?.trim()) {
     const token = envToken.trim();
     const expiresAt = parseTokenExpiry(token);
