@@ -8,8 +8,11 @@ const inter = Inter({
   subsets: ["latin"],
 });
 export const metadata: Metadata = {
-  title: "Ready Rep",
-  description: "customer portal for Ready Rep",
+  title: "BP",
+  description: "customer portal for BP",
+  icons: {
+    icon: "/BPLogo.svg",
+  },
 };
 
 export default function RootLayout({

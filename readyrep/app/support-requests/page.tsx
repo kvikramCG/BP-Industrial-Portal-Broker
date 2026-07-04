@@ -1,8 +1,8 @@
-	"use client";
+"use client";
 
-	import { SupportRequests } from "../components/support";
+import { SupportRequests } from "../components/support";
 
-	export default function SupportRequestsPage() {
-		return <SupportRequests />;
-	}
+export default function SupportRequestsPage() {
+	return <SupportRequests />;
+}
     

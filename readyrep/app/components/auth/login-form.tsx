@@ -17,6 +17,7 @@ export function LoginForm() {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [activePortal, setActivePortal] = useState<"billing" | "broker">("billing");
   const router = useRouter();
 
   const validateEmail = (email: string) => {
@@ -97,9 +98,26 @@ export function LoginForm() {
 
   return (
     <form className={styles.form} onSubmit={handleLogin}>
+      <div className={styles.portalToggle}>
+        <button
+          type="button"
+          className={`${styles.toggleBtn} ${activePortal === "billing" ? styles.toggleBtnActive : styles.toggleBtnInactive}`}
+          onClick={() => setActivePortal("billing")}
+        >
+          Billing Portal
+        </button>
+        <button
+          type="button"
+          className={`${styles.toggleBtn} ${activePortal === "broker" ? styles.toggleBtnActive : styles.toggleBtnInactive}`}
+          onClick={() => setActivePortal("broker")}
+        >
+          Broker Portal
+        </button>
+      </div>
+
       <div className={styles.inputGroup}>
         <Label className={styles.label} htmlFor="email">
-          Email
+          Email or User ID
         </Label>
         <Input
           id="email"
