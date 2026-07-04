@@ -8,9 +8,7 @@ import { Footer } from "./homepage-footer";
 const PUBLIC_PATHS = [
   "/",
   "/auth/login",
-  "/login",
-  "/auth/forgot-password",
-  "/forgotpassword",
+  "/auth/forgot-password"
 ];
 
 export function LayoutWrapper({ children }: { children: React.ReactNode }) {
@@ -20,18 +18,38 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
 
   const isPublicPath = PUBLIC_PATHS.some((p) => pathname === p);
 
+  const isTokenExpired = (): boolean => {
+    const expiry = sessionStorage.getItem("tokenExpiry");
+    if (!expiry) return false;
+    return Date.now() >= new Date(expiry).getTime();
+  };
+
   useEffect(() => {
     if (isPublicPath) {
       setAuthChecked(true);
       return;
     }
     const token = sessionStorage.getItem("accessToken");
-    if (!token) {
+    if (!token || isTokenExpired()) {
+      sessionStorage.clear();
       router.replace("/auth/login");
     } else {
       setAuthChecked(true);
     }
   }, [pathname, isPublicPath, router]);
+
+  useEffect(() => {
+    if (isPublicPath) return;
+
+    const interval = setInterval(() => {
+      if (isTokenExpired()) {
+        sessionStorage.clear();
+        router.replace("/auth/login");
+      }
+    }, 120_000); 
+
+    return () => clearInterval(interval);
+  }, [isPublicPath, router]);
 
   if (!authChecked && !isPublicPath) {
     return null;
