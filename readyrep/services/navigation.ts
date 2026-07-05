@@ -1,6 +1,6 @@
 // This function navigates the user to the home page.
 export const navigateToHome = () => {
-    window.location.href = '/.';
+    window.location.href = '/home';
 }
 
 // This function navigates the user to the Choose plan page.
