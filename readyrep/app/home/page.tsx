@@ -5,10 +5,10 @@ import { Navbar } from "../components/navbar";
 import { Footer } from "../components/homepage-footer";
 
 export const metadata: Metadata = {
-  title: "Ready Rep",
+  title: "BP",
   description: "Offers best Energy plan in market.",
   icons: {
-    icon: "/Images/CG-Logomark.svg",
+    icon: "/BPLogo.svg",
   },
 };
 
