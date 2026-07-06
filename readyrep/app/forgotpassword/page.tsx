@@ -3,14 +3,21 @@
 import { FormEvent, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import axios from "axios";
 import logo from "./logo.png";
 import styles from "../../styles/forgotpassword-page.module.css";
+
+const API_BASE =
+	"https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api";
 
 export default function ForgotPasswordPage() {
 	const [email, setEmail] = useState("");
 	const [error, setError] = useState("");
+	const [loading, setLoading] = useState(false);
+	const router = useRouter();
 
-	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 
 		const trimmed = email.trim();
@@ -26,6 +33,19 @@ export default function ForgotPasswordPage() {
 		}
 
 		setError("");
+		setLoading(true);
+
+		try {
+			await axios.post(`${API_BASE}/forgotPassword`, { emailId: trimmed });
+		} catch {
+			// Proceed to Check Email page regardless — avoids email enumeration
+		} finally {
+			setLoading(false);
+		}
+
+		router.push(
+			`/auth/check-email?email=${encodeURIComponent(trimmed)}`
+		);
 	};
 
 	return (
@@ -71,8 +91,12 @@ export default function ForgotPasswordPage() {
 					{error ? <p className={styles.error}>{error}</p> : null}
 
 					<div className={styles.actionsGroup}>
-						<button type="submit" className={styles.submitBtn}>
-							Send Reset Link
+						<button
+							type="submit"
+							className={styles.submitBtn}
+							disabled={loading}
+						>
+							{loading ? "Sending…" : "Send Reset Link"}
 						</button>
 
 						<Link href="/auth/login" className={styles.backLink}>
