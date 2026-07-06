@@ -181,13 +181,16 @@
   background: #007F00;
   color: #ffffff;
   font-family: var(--font-inter), sans-serif;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
   border: none;
   border-radius: 50px;
   padding: 12px 36px;
   flex-shrink: 0;
   min-width: fit-content;
+  box-shadow: none;
   transition: background 0.2s ease;
 }
 
