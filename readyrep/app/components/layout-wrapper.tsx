@@ -55,9 +55,13 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
     return null;
   }
 
-  const isLoginPage = pathname?.includes("/auth/login") || pathname?.includes("/login");
+  const isAuthPage =
+    pathname?.includes("/auth/login") ||
+    pathname?.includes("/login") ||
+    pathname === "/auth/forgot-password" ||
+    pathname === "/forgotpassword";
   const isHomePage = pathname === "/home";
-  const shouldShowGlobalChrome = !isLoginPage && !isHomePage;
+  const shouldShowGlobalChrome = !isAuthPage && !isHomePage;
 
   return (
     <>
