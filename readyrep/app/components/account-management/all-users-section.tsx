@@ -599,7 +599,7 @@ export function AllUsersSection() {
                             ) : (
                               <>
                                 <TooltipIcon label="Reset password">
-                                  <button type="button" className={styles.iconButton} aria-label="Reset password" onClick={() => setResetPwRow({ userId: row.userId, name: row.name })}>
+                                  <button type="button" className={`${styles.iconButton} ${styles.iconButtonDisabled}`} aria-label="Reset password" disabled>
                                     <img src="/Images/home/Vector (5).svg" alt="Reset password" width={20} height={20} className={styles.actionIcon} />
                                   </button>
                                 </TooltipIcon>
