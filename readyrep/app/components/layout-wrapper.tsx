@@ -8,7 +8,8 @@ import { Footer } from "./homepage-footer";
 const PUBLIC_PATHS = [
   "/",
   "/auth/login",
-  "/auth/forgot-password"
+  "/auth/forgot-password",
+  "/auth/signup"
 ];
 
 export function LayoutWrapper({ children }: { children: React.ReactNode }) {
@@ -59,7 +60,8 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
     pathname?.includes("/auth/login") ||
     pathname?.includes("/login") ||
     pathname === "/auth/forgot-password" ||
-    pathname === "/forgotpassword";
+    pathname === "/forgotpassword" ||
+    pathname === "/auth/signup";
   const isHomePage = pathname === "/home";
   const shouldShowGlobalChrome = !isAuthPage && !isHomePage;
 

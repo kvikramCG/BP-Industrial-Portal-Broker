@@ -100,7 +100,7 @@ export const ContractSummarySection = () => {
   const [selectedContract, setSelectedContract] = useState<ContractOption | null>(null);
   const [contractsList, setContractsList] = useState<ContractOption[]>([]);
   const [apiData, setApiData] = useState<Record<string, unknown> | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Fetch contract dropdown on mount
