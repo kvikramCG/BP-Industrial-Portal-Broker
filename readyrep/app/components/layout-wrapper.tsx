@@ -76,7 +76,9 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
           <Navbar />
         </Suspense>
       )}
-      {children}
+      <div style={{ flex: 1 }}>
+        {children}
+      </div>
       {shouldShowGlobalChrome && <Footer />}
     </>
   );
