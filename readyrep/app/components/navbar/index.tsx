@@ -168,9 +168,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
   };
 
   const handleLogoutClick = () => {
-    // sessionStorage.removeItem("userId");
-    // sessionStorage.removeItem("tab");
-    // sessionStorage.removeItem("tablist");
+    sessionStorage.clear();
     setIsLoggedIn(false);
     setIsProfileOpen(false);
     window.location.href = "/auth/login";

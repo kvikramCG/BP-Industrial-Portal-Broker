@@ -82,13 +82,27 @@ export default function ForgotPasswordPage() {
 				</form>
 
 				<div className={styles.helpCard}>
-					<p className={styles.helpTitle}>Can&apos;t remember your email?</p>
-					<p className={styles.helpText}>Find your account using your Contract ID.</p>
+					<p className={styles.helpTitle}>Can&apos;t remember your User ID?</p>
+					<p className={styles.helpText}>Find your account using your Email.</p>
 					<button type="button" className={styles.helpLink}>
-						<span className={styles.helpLinkText}>Find Email</span>
-						<span className={styles.chevron} aria-hidden="true">
-							{">"}
-						</span>
+						<span className={styles.helpLinkText}>Find User ID</span>
+						<svg
+							width="16"
+							height="16"
+							viewBox="0 0 16 16"
+							fill="none"
+							xmlns="http://www.w3.org/2000/svg"
+							aria-hidden="true"
+							className={styles.chevron}
+						>
+							<path
+								d="M6 12L10 8L6 4"
+								stroke="#007F00"
+								strokeWidth="1.5"
+								strokeLinecap="round"
+								strokeLinejoin="round"
+							/>
+						</svg>
 					</button>
 				</div>
 			</section>
