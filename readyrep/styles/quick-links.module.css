@@ -48,9 +48,20 @@
   border-radius: 0 0 8px 8px;
 }
 
+.iconBase {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: #f5ffe8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .icon {
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   color: #007F00;
   stroke-width: 2;
 }

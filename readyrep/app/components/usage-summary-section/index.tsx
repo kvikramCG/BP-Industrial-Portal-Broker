@@ -295,7 +295,9 @@ export const UsageSummarySection = () => {
             <div key={metric.id} className={styles.metricCard}>
               <div className={styles.metricMainRow}>
                 <div className={styles.metricHeader}>
-                  <IconComponent size={24} className={styles.icon} />
+                  <div className={styles.iconBase}>
+                    <IconComponent size={24} className={styles.icon} />
+                  </div>
                 </div>
                 <div className={styles.metricContent}>
                   <div className={styles.metricLabel}>{metric.label}</div>
@@ -304,10 +306,10 @@ export const UsageSummarySection = () => {
                     {metric.unit && (
                       <span className={styles.unit}> {metric.unit}</span>
                     )}
+                    {metric.subtext && (
+                      <span className={styles.subtext}> {metric.subtext}</span>
+                    )}
                   </div>
-                  {metric.subtext && (
-                    <div className={styles.subtext}>{metric.subtext}</div>
-                  )}
                 </div>
               </div>
               {metric.badge && (
