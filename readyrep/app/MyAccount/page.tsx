@@ -152,7 +152,7 @@ function MyAccountContent() {
     }
 
   const handleLogout = () => {
-    sessionStorage.removeItem("userId");
+    sessionStorage.clear();
     window.location.href = "/auth/login";
   };
 
