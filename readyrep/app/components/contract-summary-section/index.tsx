@@ -100,7 +100,7 @@ export const ContractSummarySection = () => {
   const [selectedContract, setSelectedContract] = useState<ContractOption | null>(null);
   const [contractsList, setContractsList] = useState<ContractOption[]>([]);
   const [apiData, setApiData] = useState<Record<string, unknown> | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [, setLoading] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   // Fetch contract dropdown on mount
@@ -290,11 +290,23 @@ export const ContractSummarySection = () => {
             <div key={metric.id} className={styles.metricCard}>
               <div className={styles.metricMainRow}>
                 <div className={styles.metricHeader}>
-                  <IconComponent
-                    size={24}
-                    className={styles.icon}
-                    style={{ color: metric.iconColor }}
-                  />
+                  {metric.iconColor === "#007F00" ? (
+                    <div className={styles.iconBase}>
+                      <IconComponent
+                        size={24}
+                        className={styles.icon}
+                        style={{ color: metric.iconColor }}
+                      />
+                    </div>
+                  ) : (
+                    <div className={styles.redIconBase}>
+                      <IconComponent
+                        size={24}
+                        className={styles.icon}
+                        style={{ color: metric.iconColor }}
+                      />
+                    </div>
+                  )}
                 </div>
                 <div className={styles.metricContent}>
                   <div className={styles.metricLabel}>{metric.label}</div>

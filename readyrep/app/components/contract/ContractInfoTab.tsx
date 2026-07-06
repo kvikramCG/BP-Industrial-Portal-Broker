@@ -20,7 +20,7 @@ interface Props {
   hasData: boolean;
 }
 
-export default function ContractInfoTab({ id, contract, hasData }: Props) {
+export default function ContractInfoTab({ id, contract }: Props) {
   const formatToInputDate = (value: string | undefined) => {
     const parsed = value ? new Date(value) : null;
     return parsed && !isNaN(parsed.getTime())

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type React from "react";
 import styles from "@/styles/quick-links.module.css";
-import { FileText, Download, Headphones, ChevronDown, X } from "lucide-react";
+import { FileText, Download, Headphones, ChevronDown, X, Zap } from "lucide-react";
 
 const BASE_URL =
   "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net";
@@ -17,7 +17,7 @@ const quickLinksData = [
   {
     id: 2,
     title: "View Usage",
-    icon: FileText,
+    icon: Zap,
     href: "/usage",
   },
   {
@@ -129,7 +129,9 @@ export const QuickLinksSection = () => {
             const IconComponent = link.icon;
             return (
               <div key={link.id} className={styles.card} onClick={() => handleQuickLinkClick(link.title, link.href)}>
-                <IconComponent className={styles.icon} />
+                <div className={styles.iconBase}>
+                  <IconComponent className={styles.icon} />
+                </div>
                 <span className={styles.cardTitle}>{link.title}</span>
               </div>
             );
