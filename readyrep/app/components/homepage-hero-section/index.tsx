@@ -4,18 +4,23 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Clock3, Globe } from "lucide-react";
 import styles from "@/styles/homepage.module.css";
-import { Button } from "../ui/button";
+import { getUserInfo } from "@/services/user-service";
 import { QuickLinksSection } from "../quick-links-section";
 import { UsageSummarySection } from "../usage-summary-section";
 import { ContractSummarySection } from "../contract-summary-section";
 
 export const HeroSection = () => {
-  const [customerName, setCustomerName] = useState("");
+  const [customerName, setCustomerName] = useState("Stark Corporation");
   const router = useRouter();
 
   useEffect(() => {
-    const name = sessionStorage.getItem("customerName") || "Stark Corporation";
-    setCustomerName(name);
+    getUserInfo()
+      .then((profile) => {
+        setCustomerName(profile.personalInfo.name || "Stark Corporation");
+      })
+      .catch(() => {
+        setCustomerName("Stark Corporation");
+      });
   }, []);
 
   return (
@@ -44,25 +49,13 @@ export const HeroSection = () => {
           <div className={styles.alertLabel}>INVOICE GENERATED</div>
           <div className={styles.alertMessage}>Invoice for June 2026 has been generated.</div>
         </div>
-        <Button 
+        <button
+          type="button"
           onClick={() => router.push("/bills&payments")}
-          style={{
-            backgroundColor: '#007F00',
-            color: '#ffffff',
-            borderRadius: '50px',
-            padding: '12px 36px',
-            border: 'none',
-            cursor: 'pointer',
-            fontFamily: 'var(--font-inter), sans-serif',
-            fontSize: '12px',
-            fontWeight: '600',
-            letterSpacing: '0.5px',
-            textTransform: 'uppercase',
-            boxShadow: 'none',
-          }}
+          className={styles.viewButton}
         >
           View
-        </Button>
+        </button>
       </div>
 
       <div className={styles.carouselContainer}>

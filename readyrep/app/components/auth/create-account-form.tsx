@@ -3,9 +3,12 @@
 import type React from "react";
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Button } from "@/app/components/ui/button";
 import { Input } from "@/app/components/ui/input";
 import { Label } from "@/app/components/ui/label";
+import { createAccount } from "@/services/auth-service";
+import { saveSession } from "@/utils/session";
 import styles from "@/styles/create-account.module.css";
 
 type CreateAccountFormData = {
@@ -39,16 +42,15 @@ const initialFormData: CreateAccountFormData = {
 };
 
 export function CreateAccountForm() {
+  const router = useRouter();
   const [formData, setFormData] = useState<CreateAccountFormData>(initialFormData);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
     setError(null);
-    setSuccess(null);
   };
 
   const validate = (): string | null => {
@@ -96,22 +98,12 @@ export function CreateAccountForm() {
         zipcode: formData.zipcode,
         country: formData.country,
         password: formData.password,
+        isBroker: false,
       };
 
-      const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
-      const response = await fetch(`${apiBase}/api/users/register`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data?.message ?? "Account creation failed. Please try again.");
-      }
-
-      setSuccess("Account created successfully! You can now log in.");
-      setFormData(initialFormData);
+      const data = await createAccount(payload);
+      saveSession(data, formData.emailId);
+      router.push("/home");
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "An unexpected error occurred.");
     } finally {
@@ -332,7 +324,6 @@ export function CreateAccountForm() {
       </div>
 
       {error && <div className={styles.errorMessage}>{error}</div>}
-      {success && <div className={styles.successMessage}>{success}</div>}
 
       <Button
         type="submit"

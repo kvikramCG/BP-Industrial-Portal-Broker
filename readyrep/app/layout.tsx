@@ -22,7 +22,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} antialiased`}>
+      <body className={`${inter.variable} antialiased`} style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
         <LayoutWrapper>{children}</LayoutWrapper>
       </body>
     </html>
