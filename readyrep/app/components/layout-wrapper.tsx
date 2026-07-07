@@ -14,6 +14,7 @@ const PUBLIC_PATHS = [
   "/forgotpassword/check-email",
   "/auth/signup",
   "/auth/find-user-id",
+  "/auth/verify-email",
 ];
 
 export function LayoutWrapper({ children }: { children: React.ReactNode }) {
@@ -69,7 +70,8 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
     pathname === "/auth/reset-password" ||
     pathname?.startsWith("/forgotpassword/check-email") ||
     pathname === "/auth/signup" ||
-    pathname === "/auth/find-user-id";
+    pathname === "/auth/find-user-id" ||
+    pathname === "/auth/verify-email";
   const isHomePage = pathname === "/home";
   const shouldShowGlobalChrome = !isAuthPage && !isHomePage;
 
