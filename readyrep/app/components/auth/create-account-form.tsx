@@ -297,7 +297,7 @@ export function CreateAccountForm() {
       </div>
 
       {/* Security */}
-      <p className={styles.sectionDivider}>Security</p>
+      {/* <p className={styles.sectionDivider}>Security</p> */}
 
       <div className={styles.twoCol}>
         <div className={styles.inputGroup}>
