@@ -1,0 +1,854 @@
+/* ===== PAGE LAYOUT ===== */
+.pageWrapper {
+  background: #f8f8f8;
+  min-height: 100vh;
+  padding: 28px 32px;
+}
+
+/* ===== MODAL ===== */
+.modalOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+}
+
+.modalBox {
+  background: #ffffff;
+  border-radius: 14px;
+  width: 480px;
+  max-width: 96vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 24px 24px 20px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #d1d5db transparent;
+}
+
+.modalBox::-webkit-scrollbar {
+  width: 5px;
+}
+
+.modalBox::-webkit-scrollbar-track {
+  background: transparent;
+  border-radius: 10px;
+}
+
+.modalBox::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 10px;
+}
+
+.modalBox::-webkit-scrollbar-thumb:hover {
+  background: #007F00;
+}
+
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modalTitle {
+  font-size: 17px;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+}
+
+.modalCloseX {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #6b7280;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.modalCloseX:hover {
+  color: #111827;
+  background: #f3f4f6;
+}
+
+.modalQuoteRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.modalMetaLabel {
+  font-size: 11px;
+  color: #9ca3af;
+  font-weight: 400;
+  margin-bottom: 2px;
+}
+
+.modalMetaValue {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+}
+
+/* Contract info card */
+.modalContractCard {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.modalContractTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.renewalBadge {
+  display: inline-block;
+  padding: 2px 8px;
+  background: #fde8d8;
+  color: #c2410c;
+  font-size: 10px;
+  font-weight: 700;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+.modalCompanyName {
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  margin-bottom: 2px;
+}
+
+.modalContractIdText {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.modalAddressValue {
+  font-size: 13px;
+  color: #111827;
+  font-weight: 500;
+  text-align: right;
+  max-width: 200px;
+}
+
+.modalDashedDivider {
+  border: none;
+  border-top: 1px dashed #d1d5db;
+  margin: 12px 0 14px;
+}
+
+.modalInfoGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px 12px;
+}
+
+.modalInfoValue {
+  font-size: 14px;
+  font-weight: 600;
+  color: #111827;
+  margin-top: 2px;
+}
+
+/* Pricing card */
+.modalPricingCard {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.modalPricingHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 14px;
+}
+
+.modalPlanName {
+  font-size: 15px;
+  font-weight: 700;
+  color: #111827;
+}
+
+.modalPrice {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.modalPriceBig {
+  font-size: 22px;
+  font-weight: 800;
+  color: #111827;
+}
+
+.modalPriceUnit {
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.modalPricingDivider {
+  border: none;
+  border-top: 1px solid #f3f4f6;
+  margin: 8px 0;
+}
+
+.modalPricingRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 13px;
+}
+
+.modalPricingLabel {
+  color: #6b7280;
+  font-weight: 400;
+}
+
+.modalPricingVal {
+  color: #111827;
+  font-weight: 500;
+  text-align: right;
+}
+
+.modalFinalRateRow {
+  background: #f3f4f6;
+  border-radius: 6px;
+  padding: 8px 10px;
+  margin-top: 4px;
+}
+
+.modalFinalRateRow .modalPricingLabel {
+  color: #374151;
+  font-weight: 500;
+}
+
+.modalFinalRateRow .modalPricingVal {
+  font-weight: 700;
+}
+
+/* Validity banner */
+.modalValidityBanner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: #92400e;
+}
+
+/* Footer */
+.modalFooter {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.modalCloseBtn {
+  background: transparent;
+  border: 1.5px solid #007F00;
+  color: #007F00;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 8px 28px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.modalCloseBtn:hover {
+  background: #007F00;
+  color: #fff;
+}
+
+.pageTitle {
+  font-size: 24px;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 0 0 20px 0;
+}
+
+/* ===== METRICS / SUMMARY CARDS ===== */
+.metricsBar {
+  display: flex;
+  gap: 16px;
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.metricCard {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 18px 20px;
+  min-width: 0;
+  position: relative;
+  transition: border-color 0.2s ease;
+  cursor: default;
+}
+
+/* green border on hover — same as home usage-summary cards */
+.metricCard:hover {
+  border-color: #007F00;
+}
+
+/* animated green "i" badge in top-right corner on hover */
+.metricCard::after {
+  content: "i";
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #007F00;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 13px;
+  text-align: center;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.metricCard:hover::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.metricIconBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.metricIconGreen {
+  background: #f0fdf4;
+}
+
+.metricIconRed {
+  background: rgba(255, 81, 81, 0.12);
+}
+
+.metricIconTeal {
+  background: #f0fdf4;
+}
+
+.metricIconLightGreen {
+  background: #f0fdf4;
+}
+
+.metricText {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.metricLabel {
+  font-size: 12px;
+  font-weight: 500;
+  color: #6b7280;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.metricNumber {
+  font-size: 26px;
+  font-weight: 700;
+  color: #1f2937;
+  line-height: 1.1;
+}
+
+.metricNumberRed {
+  color: #9E3232;
+}
+
+/* ===== RENEWAL STATUS SECTION ===== */
+.sectionBox {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 16px 24px 20px;
+}
+
+.sectionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.sectionTitle {
+  font-size: 16px;
+  font-weight: 800;
+  color: #111827;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.divider {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  margin: 0 0 4px 0;
+}
+
+.sectionFilters {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.filterGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.filterLabel {
+  font-size: 11px;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+/* Address input - icon on RIGHT */
+.addressInputWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.addressInput {
+  height: 34px;
+  padding: 0 34px 0 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #374151;
+  background: #fff;
+  min-width: 280px;
+  outline: none;
+}
+
+.addressInput:focus {
+  border-color: #2563eb;
+}
+
+.addressInput::placeholder {
+  color: #374151;
+  opacity: 1;
+}
+
+.addressSearchIcon {
+  position: absolute;
+  right: 10px;
+  color: #9ca3af;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.filterSelect {
+  height: 34px;
+  padding: 0 32px 0 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #374151;
+  background: #fff;
+  min-width: 180px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-position: right 8px center;
+  background-size: 14px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  outline: none;
+}
+
+.filterSelect:focus {
+  border-color: #2563eb;
+}
+
+/* ===== TABLE AREA ===== */
+.tableTopBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  font-size: 13px;
+  color: #374151;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.totalEntries {
+  font-size: 13px;
+  color: #374151;
+  font-weight: 500;
+}
+
+.tableControls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tableControls span {
+  font-size: 12px;
+  font-weight: 400;
+  color: #252530;
+  white-space: nowrap;
+}
+
+.rowsSelect {
+  height: 32px;
+  padding: 0 30px 0 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #374151;
+  background: #fff;
+  min-width: 70px;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-position: right 8px center;
+  background-size: 13px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+  outline: none;
+}
+
+/* Table search - icon on RIGHT */
+.tableSearchWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.tableSearchInput {
+  height: 32px;
+  padding: 0 34px 0 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #374151;
+  background: #fff;
+  min-width: 200px;
+  outline: none;
+}
+
+.tableSearchInput:focus {
+  border-color: #2563eb;
+}
+
+.tableSearchIcon {
+  position: absolute;
+  right: 10px;
+  color: #9ca3af;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+/* ===== TABLE ===== */
+.tableWrapper {
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+/* Main header */
+.table thead tr th {
+  background-color: #cccccc;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  color: #374151;
+  white-space: nowrap;
+}
+
+.thExpand {
+  width: 40px;
+}
+
+/* Main data rows */
+.mainRow td {
+  padding: 10px 12px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 13px;
+  color: #374151;
+  background: #ffffff;
+}
+
+/* Even main contract rows get a light gray stripe */
+.mainRowEven td {
+  background-color: #f8f8f8 !important;
+}
+
+.mainRow:hover td,
+.mainRowEven:hover td {
+  background-color: #f0f0f0 !important;
+}
+
+.tdExpand {
+  width: 40px;
+  padding: 8px 8px 8px 12px !important;
+}
+
+.tdContractId {
+  font-weight: 600;
+  color: #1f2937;
+}
+
+/* ── Expand button ── */
+.expandBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+}
+
+/* ── QUOTE HISTORY label row ── */
+.quoteHistoryLabelRow td {
+  padding: 8px 12px;
+  border-top: 1px solid #e5e7eb;
+  background: #ffffff;
+}
+
+.quoteHistoryLabelCell {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1f2937;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* ── Sub-header row (#DEDEDE) ── */
+.subHeaderRow td {
+  background-color: #dedede;
+  padding: 8px 12px;
+  border-top: 1px solid #d1d5db;
+}
+
+.subTh {
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+  white-space: nowrap;
+  text-align: left;
+}
+
+/* ── Quote data rows ── */
+.quoteDataRow td {
+  padding: 10px 12px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 13px;
+  color: #374151;
+  background: #ffffff;
+}
+
+.quoteDataRowAlt td {
+  background-color: #f8f8f8 !important;
+}
+
+.tdQuoteId {
+  color: #374151;
+  font-weight: 500;
+}
+
+/* ── Action eye icon button ── */
+.actionBtn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #16a34a;
+  line-height: 0;
+}
+
+.actionBtn:hover {
+  color: #15803d;
+}
+/* ===== BADGE STYLES ===== */
+.badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+/* ACTIVE — light green bg, app brand green text */
+.badgeActive {
+  background-color: #dcfce7;
+  color: #007F00;
+}
+
+/* QUOTE SENT — cream/light yellow bg, near-black text */
+.badgeQuoteSent {
+  background-color: #fefce8;
+  color: #1c1917;
+}
+
+/* REJECTED — soft pink/salmon bg, deep red text */
+.badgeRejected {
+  background-color: #fde8e8;
+  color: #b91c1c;
+}
+
+/* APPROVED — same as ACTIVE green */
+.badgeApproved {
+  background-color: #dcfce7;
+  color: #007F00;
+}
+
+/* REQUESTED — soft blue tint */
+.badgeRequested {
+  background-color: #dbeafe;
+  color: #1d4ed8;
+}
+
+/* ===== PAGINATION ===== */
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding: 16px 0 4px;
+}
+
+/* numbered page buttons — circles */
+.pageBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  font-size: 13px;
+  color: #374151;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.pageBtn:hover:not(:disabled) {
+  background: #f0fdf4;
+  border-color: #007F00;
+  color: #007F00;
+}
+
+/* active page — filled green circle */
+.pageBtnActive {
+  background: #007F00;
+  color: #fff;
+  border-color: #007F00;
+  font-weight: 700;
+}
+
+.pageBtnActive:hover:not(:disabled) {
+  background: #005f00;
+  border-color: #005f00;
+  color: #fff;
+}
+
+.pageBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Previous / Next — pill shape, not circle */
+.pagePrevNext {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  font-size: 13px;
+  color: #374151;
+  cursor: pointer;
+  width: auto;
+  white-space: nowrap;
+}
+
+.pagePrevNext:hover:not(:disabled) {
+  background: #f0fdf4;
+  border-color: #007F00;
+  color: #007F00;
+}
+
+.pagePrevNext:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pageEllipsis {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  font-size: 13px;
+  color: #6b7280;
+}
