@@ -35,6 +35,7 @@ const navItems: NavItem[] = [
   { label: "Usage", href: "/usage", tab: "usage" },
   { label: "Bills & Payments", href: "/bills&payments", tab: "bills" },
   { label: "Contracts", href: "/contracts", tab: "services" },
+  { label: "Renewals", href: "/renewals" },
   { label: "Support Requests", href: "/support-requests", tab: "support" },
   { label: "Account Management", href: "/account-management", tab: "profile" },
 ];
