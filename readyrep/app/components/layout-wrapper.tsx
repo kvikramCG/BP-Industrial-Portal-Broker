@@ -10,6 +10,7 @@ const PUBLIC_PATHS = [
   "/auth/login",
   "/auth/forgot-password",
   "/auth/check-email",
+  "/auth/reset-password",
   "/forgotpassword/check-email",
   "/auth/signup",
 ];
@@ -64,6 +65,7 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
     pathname === "/auth/forgot-password" ||
     pathname === "/forgotpassword" ||
     pathname === "/auth/check-email" ||
+    pathname === "/auth/reset-password" ||
     pathname?.startsWith("/forgotpassword/check-email") ||
     pathname === "/auth/signup";
   const isHomePage = pathname === "/home";
