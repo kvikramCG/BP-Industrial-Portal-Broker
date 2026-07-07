@@ -1,0 +1,119 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import axios from "axios";
+import logo from "../logo.png";
+import styles from "../../../styles/check-email.module.css";
+
+const API_BASE =
+	"https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api";
+
+type ResendStatus = "idle" | "loading" | "success" | "error";
+
+export default function CheckEmailPage() {
+	const searchParams = useSearchParams();
+	const email = searchParams.get("email") ?? "";
+
+	const [resendStatus, setResendStatus] = useState<ResendStatus>("idle");
+	const [resendMessage, setResendMessage] = useState("");
+
+	const handleResend = async () => {
+		if (resendStatus === "loading") return;
+
+		setResendStatus("loading");
+		setResendMessage("");
+
+		try {
+			await axios.post(`${API_BASE}/forgotPassword`, { emailId: email });
+			setResendStatus("success");
+			setResendMessage("Email resent successfully. Please check your inbox.");
+		} catch {
+			setResendStatus("error");
+			setResendMessage("Failed to resend email. Please try again.");
+		}
+	};
+
+	return (
+		<main className={styles.page}>
+			<section
+				className={styles.card}
+				role="main"
+				aria-labelledby="check-email-heading"
+			>
+				{/* Top group — Figma frame: 362 × 213.82, gap 24 */}
+				<div className={styles.topGroup}>
+					{/* Logo */}
+					<div className={styles.brandWrap}>
+						<Image
+							src={logo}
+							alt="bp logo"
+							width={56}
+							height={73.81818389892578}
+							className={styles.logo}
+							priority
+						/>
+					</div>
+
+					{/* Text group — Figma frame: 362 × 116, gap 4 */}
+					<div className={styles.textGroup}>
+						{/* Title — Figma: 362 × 40 */}
+						<h1 id="check-email-heading" className={styles.title}>
+							Check Your Email
+						</h1>
+						{/* Description group — Figma: 362 × 72 */}
+						<div className={styles.descGroup}>
+							<p className={styles.description}>
+								We&apos;ve sent password reset instructions to
+							</p>
+							{email ? (
+								<p className={styles.emailDisplay}>{email}</p>
+							) : (
+								<p className={styles.emailPlaceholder}>your email address</p>
+							)}
+							<p className={styles.helperText}>Please check your inbox</p>
+						</div>
+					</div>
+				</div>
+
+				{/* Toast / status message */}
+				{resendStatus === "success" && (
+					<p className={styles.toastSuccess} role="status" aria-live="polite">
+						{resendMessage}
+					</p>
+				)}
+				{resendStatus === "error" && (
+					<p className={styles.toastError} role="alert" aria-live="assertive">
+						{resendMessage}
+					</p>
+				)}
+
+				{/* Didn’t receive — Figma: direct card child, 448 × 19 */}
+				<p className={styles.resendPrompt}>Didn&apos;t receive the email?</p>
+
+				{/* Actions group — Figma: 362 × 127, gap 32 */}
+				<div className={styles.actionsGroup}>
+					<button
+						type="button"
+						className={styles.resendBtn}
+						onClick={handleResend}
+						disabled={resendStatus === "loading"}
+						aria-label="Resend password reset email"
+					>
+						{resendStatus === "loading" ? "Sending…" : "Resend Email"}
+					</button>
+
+					<Link
+						href="/auth/login"
+						className={styles.backLink}
+						aria-label="Back to Sign In page"
+					>
+						Back to Sign In
+					</Link>
+				</div>
+			</section>
+		</main>
+	);
+}

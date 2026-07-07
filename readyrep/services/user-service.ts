@@ -65,33 +65,9 @@ type ApiUserResponse = {
   country: string;
 };
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
-const USE_MOCK = process.env.NEXT_PUBLIC_USER_API_MOCK === "true" || !API_BASE_URL;
+const API_BASE_URL = "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net";
 
 const DEFAULT_BILLING_LABEL = "Billing address";
-
-let mockUserProfile: UserProfile = {
-  userId: 1,
-  personalInfo: {
-    name: "Alex Johnson",
-    emailId: "alex.johnson@example.com",
-    contactNumber: "678-785-5454",
-    primaryBusinessNumber: "678-785-5454",
-  },
-  addressInfo: {
-    billingAddress: DEFAULT_BILLING_LABEL,
-    addressLine1: "1234 Oak Street",
-    addressLine2: "",
-    city: "Springfield",
-    state: "Massachusetts",
-    zipCode: "62704",
-    country: "United States",
-  },
-};
-
-let mockPassword = "Password@123";
-
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const getToken = (): string => {
   if (typeof window === "undefined") {
@@ -162,69 +138,8 @@ const requestJson = async <TResponse>(
   return (await response.json()) as TResponse;
 };
 
-const getMockUserInfo = async (userId?: number): Promise<UserProfile> => {
-  await wait(400);
-
-  return {
-    ...mockUserProfile,
-    userId: userId ?? mockUserProfile.userId,
-  };
-};
-
-const updateMockUserInfo = async (data: UpdateUserInfoPayload): Promise<PersonalInfo> => {
-  await wait(450);
-
-  mockUserProfile = {
-    ...mockUserProfile,
-    userId: data.userId,
-    personalInfo: {
-      name: data.name,
-      emailId: data.emailId,
-      contactNumber: data.contactNumber,
-      primaryBusinessNumber: data.primaryBusinessNumber,
-    },
-  };
-
-  return mockUserProfile.personalInfo;
-};
-
-const updateMockAddress = async (data: UpdateAddressPayload): Promise<AddressInfo> => {
-  await wait(450);
-
-  mockUserProfile = {
-    ...mockUserProfile,
-    userId: data.userId,
-    addressInfo: {
-      billingAddress: DEFAULT_BILLING_LABEL,
-      addressLine1: data.addressLine1,
-      addressLine2: data.addressLine2,
-      city: data.city,
-      state: data.state,
-      zipCode: data.zipCode,
-      country: data.country,
-    },
-  };
-
-  return mockUserProfile.addressInfo;
-};
-
-const changeMockPassword = async (data: ChangePasswordPayload): Promise<{ message: string }> => {
-  await wait(500);
-
-  if (data.oldPassword !== mockPassword) {
-    throw new Error("Current password is incorrect");
-  }
-
-  mockPassword = data.newPassword;
-  return { message: "Password changed successfully" };
-};
-
 export const getUserInfo = async (userId?: number): Promise<UserProfile> => {
   try {
-    if (USE_MOCK) {
-      return await getMockUserInfo(userId);
-    }
-
     const resolvedUserId = userId ?? getSessionUserId();
     const apiData = await requestJson<ApiUserResponse>(
       `${API_BASE_URL}/api/GetUserDetailById?id=${resolvedUserId}`,
@@ -239,10 +154,6 @@ export const getUserInfo = async (userId?: number): Promise<UserProfile> => {
 
 export const updateUserInfo = async (data: UpdateUserInfoPayload): Promise<PersonalInfo> => {
   try {
-    if (USE_MOCK) {
-      return await updateMockUserInfo(data);
-    }
-
     await requestJson<unknown>(`${API_BASE_URL}/api/UpdateUserDetail`, {
       method: "POST",
       body: JSON.stringify(data),
@@ -261,10 +172,6 @@ export const updateUserInfo = async (data: UpdateUserInfoPayload): Promise<Perso
 
 export const updateAddress = async (data: UpdateAddressPayload): Promise<AddressInfo> => {
   try {
-    if (USE_MOCK) {
-      return await updateMockAddress(data);
-    }
-
     await requestJson<unknown>(`${API_BASE_URL}/api/UpdateUserAddress`, {
       method: "POST",
       body: JSON.stringify({
@@ -294,10 +201,6 @@ export const updateAddress = async (data: UpdateAddressPayload): Promise<Address
 
 export const changePassword = async (data: ChangePasswordPayload): Promise<{ message: string }> => {
   try {
-    if (USE_MOCK) {
-      return await changeMockPassword(data);
-    }
-
     return await requestJson<{ message: string }>(`${API_BASE_URL}/api/ChangePassword`, {
       method: "POST",
       body: JSON.stringify({

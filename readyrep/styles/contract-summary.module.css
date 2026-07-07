@@ -250,6 +250,28 @@
   gap: 4px;
 }
 
+.iconBase {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: #f5ffe8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.redIconBase {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: #ffe4e4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .icon {
   width: 24px;
   height: 24px;
