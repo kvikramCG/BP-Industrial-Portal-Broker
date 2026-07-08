@@ -29,6 +29,28 @@ export type RenewalQuote = {
   sentOn: string;
 };
 
+export type RenewalQuoteDetail = {
+  quoteId: string;
+  requestedOn: string;
+  companyName: string;
+  contractId: string;
+  serviceAddress: string;
+  productType: string;
+  contactTerm: string;
+  meterCount: number;
+  startDate: string;
+  endDate: string;
+  daysRemaining: number;
+  planTermMonths: number;
+  quotedPrice: number;
+  rateType: string;
+  baseCharge: number;
+  baseChargeUnit: string;
+  brokerMargin: number;
+  finalRate: number;
+  quoteValidTill: string;
+};
+
 // ── Helpers ────────────────────────────────────────────────────────────────────
 
 const getAccessToken = (): string => {
@@ -178,6 +200,34 @@ export const getRenewalAddresses = async (): Promise<string[]> => {
   const raw = await requestJson<unknown>("GetRenewalAddressDD");
   if (Array.isArray(raw)) return raw.map((v) => toStr(v)).filter(Boolean);
   return [];
+};
+
+export const getQuoteDetail = async (
+  quoteId: string
+): Promise<RenewalQuoteDetail> => {
+  const raw = await requestJson<unknown>("GetRenewalQuoteDetail", { quoteId });
+  const r = asRec(raw);
+  return {
+    quoteId:       toStr(r.quoteId       ?? r.QuoteId),
+    requestedOn:   toStr(r.requestedOn   ?? r.RequestedOn),
+    companyName:   toStr(r.companyName   ?? r.CompanyName),
+    contractId:    toStr(r.contractId    ?? r.ContractId),
+    serviceAddress:toStr(r.serviceAddress?? r.ServiceAddress),
+    productType:   toStr(r.productType   ?? r.ProductType),
+    contactTerm:   toStr(r.contactTerm   ?? r.ContactTerm),
+    meterCount:    toNum(r.meterCount    ?? r.MeterCount),
+    startDate:     toStr(r.startDate     ?? r.StartDate),
+    endDate:       toStr(r.endDate       ?? r.EndDate),
+    daysRemaining: toNum(r.daysRemaining ?? r.DaysRemaining),
+    planTermMonths:toNum(r.planTermMonths ?? r.PlanTermMonths),
+    quotedPrice:   toNum(r.quotedPrice   ?? r.QuotedPrice),
+    rateType:      toStr(r.rateType      ?? r.RateType),
+    baseCharge:    toNum(r.baseCharge    ?? r.BaseCharge),
+    baseChargeUnit:toStr(r.baseChargeUnit ?? r.BaseChargeUnit, "month"),
+    brokerMargin:  toNum(r.brokerMargin  ?? r.BrokerMargin),
+    finalRate:     toNum(r.finalRate     ?? r.FinalRate),
+    quoteValidTill:toStr(r.quoteValidTill ?? r.QuoteValidTill),
+  };
 };
 
 export const getQuotesByContractId = async (

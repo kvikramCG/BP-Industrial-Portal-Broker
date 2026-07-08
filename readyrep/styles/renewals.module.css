@@ -5,6 +5,10 @@
   padding: 28px 32px;
 }
 
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
 /* ===== MODAL ===== */
 .modalOverlay {
   position: fixed;
