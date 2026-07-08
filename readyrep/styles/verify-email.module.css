@@ -206,6 +206,27 @@
   opacity: 0.8;
 }
 
+.resendBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.resendSuccess {
+  margin: 0 auto;
+  text-align: center;
+  color: #007f00;
+  font-family: "Roboto", sans-serif;
+  font-size: 13px;
+}
+
+.resendError {
+  margin: 0 auto;
+  text-align: center;
+  color: #d93025;
+  font-family: "Roboto", sans-serif;
+  font-size: 13px;
+}
+
 @media (max-width: 480px) {
   .page {
     padding: 14px;

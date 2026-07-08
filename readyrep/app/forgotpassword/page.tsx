@@ -7,9 +7,7 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import logo from "./logo.png";
 import styles from "../../styles/forgotpassword-page.module.css";
-
-const API_BASE =
-	"https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api";
+import { forgotPassword } from "@/services/account-recovery-service";
 
 export default function ForgotPasswordPage() {
 	const [email, setEmail] = useState("");
@@ -36,16 +34,17 @@ export default function ForgotPasswordPage() {
 		setLoading(true);
 
 		try {
-			await axios.post(`${API_BASE}/forgotPassword`, { emailId: trimmed });
-		} catch {
-			// Proceed to Check Email page regardless — avoids email enumeration
+			await forgotPassword({ EmailId: trimmed });
+		} catch (err) {
+			if (axios.isAxiosError(err) && err.response?.data?.message) {
+				setError(err.response.data.message);
+			}
+			// Proceed regardless to avoid email enumeration
 		} finally {
 			setLoading(false);
 		}
 
-		router.push(
-			`/auth/check-email?email=${encodeURIComponent(trimmed)}`
-		);
+		router.push(`/auth/check-email?email=${encodeURIComponent(trimmed)}`);
 	};
 
 	return (
