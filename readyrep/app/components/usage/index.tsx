@@ -140,8 +140,8 @@ const fallbackRecords: UsageRecord[] = [
 
 const defaultFilters = {
   utility: "Electricity",
-  startDate: "08/01/2025",
-  endDate: "08/31/2025",
+  startDate: "05/01/2026",
+  endDate: "05/31/2026",
   timeRange: "Days",
   error: "",
 };
@@ -617,16 +617,14 @@ export default function UsageTab() {
         <Card className={styles.summaryCard}>
           <CardHeader className={styles.summaryCardHeader}>
             <div className={styles.summaryHeaderRow}> 
-              <div className={styles.summaryMeterBlock}>
-                <UsageFilters filters={filters} onFiltersChange={setFilters} compact meterOptions={meterOptions} />
-              </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
-                <span style={{ fontSize: 11, color: "#6b7280", fontWeight: 500 }}>Service Address</span>
+              <div style={{ display: "flex", alignItems: "flex-end", gap: "1rem" }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                <span style={{ fontSize: 15, color: "#6b7280", fontWeight: 500, marginBottom: "4px" }}>Service Address</span>
                 <select
                   style={{
-                    height: 34,
+                    height: 39,
                     padding: "0 32px 0 10px",
-                    border: "1px solid #d1d5db",
+                    border: "1px solid gray",
                     borderRadius: 6,
                     fontSize: 13,
                     color: "#374151",
@@ -648,6 +646,10 @@ export default function UsageTab() {
                     <option key={addr} value={addr}>{addr}</option>
                   ))}
                 </select>
+              </div>
+              <div className={styles.summaryMeterBlock}>
+                <UsageFilters filters={filters} onFiltersChange={setFilters} compact meterOptions={meterOptions} />
+              </div>
               </div>
               <div className={styles.summaryUpdatedBlock}>
                 <div className={styles.lastUpdatedPill}>
