@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import SkeletonCard from "../ui/skeleton-card";
-import InvoiceDetailModal, { type InvoiceDetail } from "./InvoiceDetailModal";
-import "../../../styles/contracts-module.css";
+import { InvoiceDetailModal, type InvoiceDetail } from "./InvoiceDetailModal";
+import styles from "../../../styles/contracts.module.css";
 
 interface OutstandingInvoice {
   id: string;
@@ -29,7 +29,7 @@ interface PaymentHistoryItem {
   amount: string;
 }
 
-export default function ContractInvoicesTab() {
+export function ContractInvoicesTab() {
   const [outstandingInvoices, setOutstandingInvoices] = useState<OutstandingInvoice[]>([]);
   const [outstandingLoading, setOutstandingLoading] = useState(false);
   const [outstandingError, setOutstandingError] = useState<string | null>(null);
@@ -66,8 +66,9 @@ export default function ContractInvoicesTab() {
     setInvoiceDetailError(null);
     try {
       const accessToken =
-        sessionStorage.getItem("accessToken") ||
-        process.env.NEXT_PUBLIC_AUTH_TOKEN ||
+        sessionStorage.getItem("token") ??
+        sessionStorage.getItem("accessToken") ??
+        sessionStorage.getItem("bearerToken") ??
         "";
       const response = await axios.get(
         `https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/GetInvoiceDetail?invoiceId=${encodeURIComponent(invoiceId)}`,
@@ -86,8 +87,9 @@ export default function ContractInvoicesTab() {
 
     const fetchAllInvoiceData = async () => {
       const accessToken =
-        sessionStorage.getItem("accessToken") ||
-        process.env.NEXT_PUBLIC_AUTH_TOKEN ||
+        sessionStorage.getItem("token") ??
+        sessionStorage.getItem("accessToken") ??
+        sessionStorage.getItem("bearerToken") ??
         "";
       const headers = { Authorization: `Bearer ${accessToken}` };
 
@@ -198,15 +200,15 @@ export default function ContractInvoicesTab() {
 
   return (
     <>
-      <div className="invoice-page">
+      <div className={styles.invoicePage}>
         {/* ── OUTSTANDING INVOICES ── */}
-        <h3 className="invoice-section-title">OUTSTANDING INVOICES</h3>
-        <div className="history-table-section">
-          {outstandingError && <p style={{ color: "red", marginBottom: "8px" }}>{outstandingError}</p>}
-          <div className="history-controls-row contract-history-controls-row">
-            <div className="history-summary-text">Total entries: {outstandingLoading ? "—" : filteredInvoiceData.length}</div>
-            <div className="history-actions contract-history-actions">
-              <div className="history-action-item contract-history-action-item records-select-item">
+        <h3 className={styles.invoiceSectionTitle}>OUTSTANDING INVOICES</h3>
+        <div className={styles.historyTableSection}>
+          {outstandingError && <p className={styles.errorText}>{outstandingError}</p>}
+          <div className={`${styles.historyControlsRow} ${styles.contractHistoryControlsRow}`}>
+            <div className={styles.historySummaryText}>Total entries: {outstandingLoading ? "—" : filteredInvoiceData.length}</div>
+            <div className={`${styles.historyActions} ${styles.contractHistoryActions}`}>
+              <div className={`${styles.historyActionItem} ${styles.contractHistoryActionItem} ${styles.recordsSelectItem}`}>
                 <label htmlFor="invoice-records-per-page">Show records</label>
                 <select
                   id="invoice-records-per-page"
@@ -216,7 +218,7 @@ export default function ContractInvoicesTab() {
                   {[5, 10, 20].map((value) => (<option key={value} value={value}>{value}</option>))}
                 </select>
               </div>
-              <div className="history-action-item contract-history-action-item contract-search-box">
+              <div className={`${styles.historyActionItem} ${styles.contractHistoryActionItem} ${styles.contractSearchBox}`}>
                 <input
                   type="search"
                   placeholder="Search by invoice ID"
@@ -228,14 +230,14 @@ export default function ContractInvoicesTab() {
           </div>
 
           {outstandingLoading ? (
-            <div style={{ marginTop: 12 }}>
+            <div className={styles.skeletonContainer}>
               {Array.from({ length: 5 }).map((_, i) => (
                 <SkeletonCard key={`inv-sk-${i}`} height={44} />
               ))}
             </div>
           ) : (
-            <div className="contract-history-table-container">
-              <table className="contract-history-table invoice-outstanding-table">
+            <div className={styles.contractHistoryTableContainer}>
+              <table className={`${styles.contractHistoryTable} ${styles.invoiceOutstandingTable}`}>
                 <thead>
                   <tr>
                     <th>INVOICE ID</th>
@@ -253,19 +255,19 @@ export default function ContractInvoicesTab() {
                       <td>{item.totalDue}</td>
                       <td>{item.date}</td>
                       <td>
-                        <span className={`invoice-status-badge ${item.status === "OVERDUE" ? "invoice-overdue-badge" : "invoice-due-badge"}`}>
+                        <span className={`${styles.invoiceStatusBadge} ${item.status === "OVERDUE" ? styles.invoiceOverdueBadge : styles.invoiceDueBadge}`}>
                           {item.status}
                         </span>
                       </td>
                       <td>
-                        <div className="invoice-action-cell">
-                          <button type="button" className="invoice-icon-btn" aria-label="View invoice" onClick={() => handleViewInvoice(item.id)}>
+                          <div className={styles.invoiceActionCell}>
+                          <button type="button" className={styles.invoiceIconBtn} aria-label="View invoice" onClick={() => handleViewInvoice(item.id)}>
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                               <path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12C23 12 19 20 12 20C5 20 1 12 1 12Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                               <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
                             </svg>
                           </button>
-                          <button type="button" className="invoice-icon-btn" aria-label="Download invoice">
+                          <button type="button" className={styles.invoiceIconBtn} aria-label="Download invoice">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                               <path d="M12 4V14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                               <path d="M8.5 10.5L12 14L15.5 10.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -274,8 +276,8 @@ export default function ContractInvoicesTab() {
                           </button>
                         </div>
                       </td>
-                      <td className="invoice-pay-cell">
-                        <button type="button" className="pay-btn">Pay</button>
+                      <td className={styles.invoicePayCell}>
+                        <button type="button" className={styles.payBtn}>Pay</button>
                       </td>
                     </tr>
                   ))}
@@ -284,33 +286,33 @@ export default function ContractInvoicesTab() {
             </div>
           )}
 
-          <div className="history-pagination contract-history-pagination">
-            <button className="page-btn nav prev" aria-label="Previous page" disabled={invoicePage === 1} onClick={() => setInvoicePage((p) => Math.max(1, p - 1))}>
+          <div className={`${styles.historyPagination} ${styles.contractHistoryPagination}`}>
+            <button className={`${styles.pageBtn} ${styles.nav}`} aria-label="Previous page" disabled={invoicePage === 1} onClick={() => setInvoicePage((p) => Math.max(1, p - 1))}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18L9 12L15 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              <span className="nav-label">Previous</span>
+              <span className={styles.navLabel}>Previous</span>
             </button>
             {buildPageItems(totalInvoicePages, invoicePage).map((item) =>
               typeof item === "number" ? (
-                <button key={item} className={`page-btn number ${invoicePage === item ? "active" : ""}`} onClick={() => setInvoicePage(item)}>{item}</button>
+                <button key={item} className={`${styles.pageBtn} ${styles.number} ${invoicePage === item ? styles.active : ""}`} onClick={() => setInvoicePage(item)}>{item}</button>
               ) : (
-                <span key={String(item)} className="ellipsis">...</span>
+                <span key={String(item)} className={styles.ellipsis}>...</span>
               )
             )}
-            <button className="page-btn nav next" aria-label="Next page" disabled={invoicePage === totalInvoicePages} onClick={() => setInvoicePage((p) => Math.min(totalInvoicePages, p + 1))}>
-              <span className="nav-label">Next</span>
+            <button className={`${styles.pageBtn} ${styles.nav}`} aria-label="Next page" disabled={invoicePage === totalInvoicePages} onClick={() => setInvoicePage((p) => Math.min(totalInvoicePages, p + 1))}>
+              <span className={styles.navLabel}>Next</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18L15 12L9 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
           </div>
         </div>
 
         {/* ── INVOICE HISTORY ── */}
-        <h3 className="invoice-section-title">INVOICE HISTORY</h3>
-        <div className="history-table-section">
-          {invoiceHistoryError && <p style={{ color: "red", marginBottom: "8px" }}>{invoiceHistoryError}</p>}
-          <div className="history-controls-row contract-history-controls-row">
-            <div className="history-summary-text">Total entries: {invoiceHistoryLoading ? "—" : filteredInvoiceHistoryData.length}</div>
-            <div className="history-actions contract-history-actions">
-              <div className="history-action-item contract-history-action-item records-select-item">
+        <h3 className={styles.invoiceSectionTitle}>INVOICE HISTORY</h3>
+        <div className={styles.historyTableSection}>
+          {invoiceHistoryError && <p className={styles.errorText}>{invoiceHistoryError}</p>}
+          <div className={`${styles.historyControlsRow} ${styles.contractHistoryControlsRow}`}>
+            <div className={styles.historySummaryText}>Total entries: {invoiceHistoryLoading ? "—" : filteredInvoiceHistoryData.length}</div>
+            <div className={`${styles.historyActions} ${styles.contractHistoryActions}`}>
+              <div className={`${styles.historyActionItem} ${styles.contractHistoryActionItem} ${styles.recordsSelectItem}`}>
                 <label htmlFor="invoice-history-records-per-page">Show records</label>
                 <select
                   id="invoice-history-records-per-page"
@@ -320,14 +322,14 @@ export default function ContractInvoicesTab() {
                   {[5, 10, 20].map((value) => (<option key={value} value={value}>{value}</option>))}
                 </select>
               </div>
-              <div className="history-action-item contract-history-action-item contract-search-box">
+              <div className={`${styles.historyActionItem} ${styles.contractHistoryActionItem} ${styles.contractSearchBox}`}>
                 <input
                   type="search"
                   placeholder="Search by invoice ID"
                   value={invoiceHistorySearchQuery}
                   onChange={(event) => { setInvoiceHistorySearchQuery(event.target.value); setInvoiceHistoryPage(1); }}
                 />
-                <span className="search-icon" aria-hidden="true">
+                <span className={styles.searchIcon} aria-hidden="true">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8" />
                     <path d="M16 16L21 21" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -338,14 +340,14 @@ export default function ContractInvoicesTab() {
           </div>
 
           {invoiceHistoryLoading ? (
-            <div style={{ marginTop: 12 }}>
+            <div className={styles.skeletonContainer}>
               {Array.from({ length: 5 }).map((_, i) => (
                 <SkeletonCard key={`ih-sk-${i}`} height={44} />
               ))}
             </div>
           ) : (
-            <div className="contract-history-table-container">
-              <table className="contract-history-table invoice-history-table">
+            <div className={styles.contractHistoryTableContainer}>
+              <table className={`${styles.contractHistoryTable} ${styles.invoiceHistoryTable}`}>
                 <thead>
                   <tr>
                     <th>INVOICE ID</th>
@@ -363,14 +365,14 @@ export default function ContractInvoicesTab() {
                       <td>{item.totalDue}</td>
                       <td>{item.pastDue}</td>
                       <td>
-                        <div className="invoice-action-cell">
-                          <button type="button" className="invoice-icon-btn" aria-label="View invoice" onClick={() => handleViewInvoice(item.id)}>
+                        <div className={styles.invoiceActionCell}>
+                          <button type="button" className={styles.invoiceIconBtn} aria-label="View invoice" onClick={() => handleViewInvoice(item.id)}>
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                               <path d="M1 12C1 12 5 4 12 4C19 4 23 12 23 12C23 12 19 20 12 20C5 20 1 12 1 12Z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                               <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
                             </svg>
                           </button>
-                          <button type="button" className="invoice-icon-btn" aria-label="Download invoice">
+                          <button type="button" className={styles.invoiceIconBtn} aria-label="Download invoice">
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                               <path d="M12 4V14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                               <path d="M8.5 10.5L12 14L15.5 10.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -386,33 +388,33 @@ export default function ContractInvoicesTab() {
             </div>
           )}
 
-          <div className="history-pagination contract-history-pagination">
-            <button className="page-btn nav prev" aria-label="Previous page" disabled={invoiceHistoryPage === 1} onClick={() => setInvoiceHistoryPage((p) => Math.max(1, p - 1))}>
+          <div className={`${styles.historyPagination} ${styles.contractHistoryPagination}`}>
+            <button className={`${styles.pageBtn} ${styles.nav}`} aria-label="Previous page" disabled={invoiceHistoryPage === 1} onClick={() => setInvoiceHistoryPage((p) => Math.max(1, p - 1))}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18L9 12L15 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              <span className="nav-label">Previous</span>
+              <span className={styles.navLabel}>Previous</span>
             </button>
             {buildPageItems(totalInvoiceHistoryPages, invoiceHistoryPage).map((item) =>
               typeof item === "number" ? (
-                <button key={`ih-${item}`} className={`page-btn number ${invoiceHistoryPage === item ? "active" : ""}`} onClick={() => setInvoiceHistoryPage(item)}>{item}</button>
+                <button key={`ih-${item}`} className={`${styles.pageBtn} ${styles.number} ${invoiceHistoryPage === item ? styles.active : ""}`} onClick={() => setInvoiceHistoryPage(item)}>{item}</button>
               ) : (
-                <span key={String(item)} className="ellipsis">...</span>
+                <span key={String(item)} className={styles.ellipsis}>...</span>
               )
             )}
-            <button className="page-btn nav next" aria-label="Next page" disabled={invoiceHistoryPage === totalInvoiceHistoryPages} onClick={() => setInvoiceHistoryPage((p) => Math.min(totalInvoiceHistoryPages, p + 1))}>
-              <span className="nav-label">Next</span>
+            <button className={`${styles.pageBtn} ${styles.nav}`} aria-label="Next page" disabled={invoiceHistoryPage === totalInvoiceHistoryPages} onClick={() => setInvoiceHistoryPage((p) => Math.min(totalInvoiceHistoryPages, p + 1))}>
+              <span className={styles.navLabel}>Next</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18L15 12L9 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
           </div>
         </div>
 
         {/* ── PAYMENT HISTORY ── */}
-        <h3 className="invoice-section-title">PAYMENT HISTORY</h3>
-        <div className="history-table-section">
-          {paymentHistoryError && <p style={{ color: "red", marginBottom: "8px" }}>{paymentHistoryError}</p>}
-          <div className="history-controls-row contract-history-controls-row">
-            <div className="history-summary-text">Total entries: {paymentHistoryLoading ? "—" : filteredPaymentData.length}</div>
-            <div className="history-actions contract-history-actions">
-              <div className="history-action-item contract-history-action-item records-select-item">
+        <h3 className={styles.invoiceSectionTitle}>PAYMENT HISTORY</h3>
+        <div className={styles.historyTableSection}>
+          {paymentHistoryError && <p className={styles.errorText}>{paymentHistoryError}</p>}
+          <div className={`${styles.historyControlsRow} ${styles.contractHistoryControlsRow}`}>
+            <div className={styles.historySummaryText}>Total entries: {paymentHistoryLoading ? "—" : filteredPaymentData.length}</div>
+            <div className={`${styles.historyActions} ${styles.contractHistoryActions}`}>
+              <div className={`${styles.historyActionItem} ${styles.contractHistoryActionItem} ${styles.recordsSelectItem}`}>
                 <label htmlFor="payment-records-per-page">Show records</label>
                 <select
                   id="payment-records-per-page"
@@ -422,14 +424,14 @@ export default function ContractInvoicesTab() {
                   {[5, 10, 20].map((value) => (<option key={value} value={value}>{value}</option>))}
                 </select>
               </div>
-              <div className="history-action-item contract-history-action-item contract-search-box">
+              <div className={`${styles.historyActionItem} ${styles.contractHistoryActionItem} ${styles.contractSearchBox}`}>
                 <input
                   type="search"
                   placeholder="Search by payment ID"
                   value={paymentSearchQuery}
                   onChange={(event) => { setPaymentSearchQuery(event.target.value); setPaymentPage(1); }}
                 />
-                <span className="search-icon" aria-hidden="true">
+                <span className={styles.searchIcon} aria-hidden="true">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8" />
                     <path d="M16 16L21 21" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -440,14 +442,14 @@ export default function ContractInvoicesTab() {
           </div>
 
           {paymentHistoryLoading ? (
-            <div style={{ marginTop: 12 }}>
+            <div className={styles.skeletonContainer}>
               {Array.from({ length: 5 }).map((_, i) => (
                 <SkeletonCard key={`pay-sk-${i}`} height={44} />
               ))}
             </div>
           ) : (
-            <div className="contract-history-table-container">
-              <table className="contract-history-table invoice-payment-table">
+            <div className={styles.contractHistoryTableContainer}>
+              <table className={`${styles.contractHistoryTable} ${styles.invoicePaymentTable}`}>
                 <thead>
                   <tr>
                     <th>PAYMENT ID</th>
@@ -472,20 +474,20 @@ export default function ContractInvoicesTab() {
             </div>
           )}
 
-          <div className="history-pagination contract-history-pagination">
-            <button className="page-btn nav prev" aria-label="Previous page" disabled={paymentPage === 1} onClick={() => setPaymentPage((p) => Math.max(1, p - 1))}>
+          <div className={`${styles.historyPagination} ${styles.contractHistoryPagination}`}>
+            <button className={`${styles.pageBtn} ${styles.nav}`} aria-label="Previous page" disabled={paymentPage === 1} onClick={() => setPaymentPage((p) => Math.max(1, p - 1))}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18L9 12L15 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              <span className="nav-label">Previous</span>
+              <span className={styles.navLabel}>Previous</span>
             </button>
             {buildPageItems(totalPaymentPages, paymentPage).map((item) =>
               typeof item === "number" ? (
-                <button key={`pay-${item}`} className={`page-btn number ${paymentPage === item ? "active" : ""}`} onClick={() => setPaymentPage(item)}>{item}</button>
+                <button key={`pay-${item}`} className={`${styles.pageBtn} ${styles.number} ${paymentPage === item ? styles.active : ""}`} onClick={() => setPaymentPage(item)}>{item}</button>
               ) : (
-                <span key={String(item)} className="ellipsis">...</span>
+                <span key={String(item)} className={styles.ellipsis}>...</span>
               )
             )}
-            <button className="page-btn nav next" aria-label="Next page" disabled={paymentPage === totalPaymentPages} onClick={() => setPaymentPage((p) => Math.min(totalPaymentPages, p + 1))}>
-              <span className="nav-label">Next</span>
+            <button className={`${styles.pageBtn} ${styles.nav}`} aria-label="Next page" disabled={paymentPage === totalPaymentPages} onClick={() => setPaymentPage((p) => Math.min(totalPaymentPages, p + 1))}>
+              <span className={styles.navLabel}>Next</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18L15 12L9 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
           </div>

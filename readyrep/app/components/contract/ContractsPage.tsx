@@ -1,15 +1,16 @@
 "use client";
 
-import MetricsBar from "./MetricsBar";
-import ExpiringAlert from "./ExpiringAlert";
+import { MetricsBar } from "./MetricsBar";
+import { ExpiringAlert } from "./ExpiringAlert";
 import { useState, useEffect } from "react";
-import Filters from "./Filters";
-import ContractsTable from "./ContractsTable";
-import "../../../styles/contracts-module.css";
-import "../../../styles/contract-table.css";
+import { Filters } from "./Filters";
+import { ContractsTable } from "./ContractsTable";
+import { PricingIntelligence } from "./PricingIntelligence";
+import styles from "../../../styles/contracts.module.css";
 import { type Contract, overrideContractStatus } from "../data/contractsData";
+import axios from "axios";
 
-const ContractsPage = () => {
+export function ContractsPage() {
     const [allContracts, setAllContracts] = useState<Contract[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -17,14 +18,20 @@ const ContractsPage = () => {
     const [filterTab, setFilterTab] = useState<"active" | "inactive">("active");
     const [statusFilter, setStatusFilter] = useState("ALL");
 
+    const token = sessionStorage.getItem("accessToken") || localStorage.getItem("authToken") || "";
+
     useEffect(() => {
         const fetchContracts = async () => {
             try {
                 setLoading(true);
                 setError(null);
-                const res = await fetch("/api/contracts");
-                if (!res.ok) throw new Error(`Failed to fetch contracts (${res.status})`);
-                const data = await res.json();
+                const res = await axios.get("https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/GetContracts", {
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                    }
+                });
+                const data = res.data;
 
                 // Support both a direct array and wrapped { contracts: [...] }
                 const raw: Record<string, unknown>[] = Array.isArray(data)
@@ -64,16 +71,16 @@ const ContractsPage = () => {
     };
 
     return (
-        <div className="p-6 bg-gray-50 min-h-screen">
-            <h1 className="contract-header-main font-bold mb-4">Contracts</h1>
+        <div className={styles.pageWrapper}>
+            <h1 className={styles.contractHeaderMain}>Contracts</h1>
 
             <MetricsBar />
-            <ExpiringAlert contracts={allContracts} onRenew={handleRenew} />
+            {/* <ExpiringAlert contracts={allContracts} onRenew={handleRenew} /> */}
 
-            <div className="mt-6">
-                <h2 className="font-semibold mb-2"
-                    style={{ fontSize: "18px" }}
-                >ALL CONTRACTS</h2>
+            <PricingIntelligence />
+
+            <div className={styles.allContractsSection}>
+                <h2 className={styles.allContractsHeading}>ALL CONTRACTS</h2>
             </div>
 
             <Filters
@@ -86,12 +93,12 @@ const ContractsPage = () => {
             />
 
             {loading ? (
-                <div className="table-box" style={{ padding: "32px", textAlign: "center", color: "#6b7280" }}>
-                    Loading contracts...
+                <div className={styles.tableBox}>
+                    <p className={styles.tableLoading}>Loading contracts...</p>
                 </div>
             ) : error ? (
-                <div className="table-box" style={{ padding: "32px", textAlign: "center", color: "#ef4444" }}>
-                    {error}
+                <div className={styles.tableBox}>
+                    <p className={styles.tableError}>{error}</p>
                 </div>
             ) : (
                 <ContractsTable
@@ -103,6 +110,4 @@ const ContractsPage = () => {
             )}
         </div>
     );
-};
-
-export default ContractsPage;
+}

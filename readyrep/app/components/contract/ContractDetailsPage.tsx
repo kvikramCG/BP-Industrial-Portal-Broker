@@ -3,13 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { contracts } from "../data/contractsData";
-import ContractInfoTab from "./ContractInfoTab";
-import ContractHistoryTab from "./ContractHistoryTab";
-import ContractInvoicesTab from "./ContractInvoicesTab";
-import ContractMetersTab from "./ContractMetersTab";
-import "../../../styles/contracts-module.css";
+import { ContractInfoTab } from "./ContractInfoTab";
+import { ContractHistoryTab } from "./ContractHistoryTab";
+import { ContractInvoicesTab } from "./ContractInvoicesTab";
+import { ContractMetersTab } from "./ContractMetersTab";
+import styles from "../../../styles/contracts.module.css";
 
-const ContractDetailsPage = ({ id }: { id: string }) => {
+export function ContractDetailsPage({ id }: { id: string }) {
   const exactContract = contracts.find((c) => c.id === Number(id));
   const contract =
     exactContract ?? contracts[Math.abs(Number(id)) % contracts.length];
@@ -24,33 +24,33 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
   if (!contract) return <p>Not found</p>;
 
   return (
-    <div className="details-page">
-      <div className="breadcrumb">
-        <Link href="/contracts" className="breadcrumb-link">Contract</Link> &gt; #{id}
+    <div className={styles.detailsPage}>
+      <div className={styles.breadcrumb}>
+        <Link href="/contracts" className={styles.breadcrumbLink}>Contract</Link> &gt; #{id}
       </div>
-      <h1 className="title">#{id}</h1>
+      <h1 className={styles.title}>#{id}</h1>
 
-      <div className="tabs">
+      <div className={styles.tabs}>
         <button
-          className={`tab ${activeTab === "info" ? "active" : ""}`}
+          className={`${styles.tab} ${activeTab === "info" ? styles.active : ""}`}
           onClick={() => setActiveTab("info")}
         >
           Contract Information
         </button>
         <button
-          className={`tab ${activeTab === "history" ? "active" : ""}`}
+          className={`${styles.tab} ${activeTab === "history" ? styles.active : ""}`}
           onClick={() => setActiveTab("history")}
         >
           Contract History
         </button>
         <button
-          className={`tab ${activeTab === "invoices" ? "active" : ""}`}
+          className={`${styles.tab} ${activeTab === "invoices" ? styles.active : ""}`}
           onClick={() => setActiveTab("invoices")}
         >
           Invoices
         </button>
         <button
-          className={`tab ${activeTab === "meters" ? "active" : ""}`}
+          className={`${styles.tab} ${activeTab === "meters" ? styles.active : ""}`}
           onClick={() => setActiveTab("meters")}
         >
           Meters
@@ -65,6 +65,4 @@ const ContractDetailsPage = ({ id }: { id: string }) => {
       {activeTab === "meters" && <ContractMetersTab id={id} />}
     </div>
   );
-};
-
-export default ContractDetailsPage;
+}

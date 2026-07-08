@@ -1,5 +1,8 @@
+"use client";
+
 import { useState } from "react";
-import ContractDropdown from "./ContractsDropdown";
+import { ContractDropdown } from "./ContractsDropdown";
+import styles from "../../../styles/contracts.module.css";
 interface Props {
     filterTab: "active" | "inactive";
     setFilterTab: (val: "active" | "inactive") => void;
@@ -11,30 +14,27 @@ interface Props {
     setSelectedContract: (val: number | null) => void;
 }
 
-const Filters = ({ filterTab, setFilterTab, statusFilter, setStatusFilter, selectedContract, setSelectedContract }: Props) => {
+export function Filters({ filterTab, setFilterTab, statusFilter, setStatusFilter, selectedContract, setSelectedContract }: Props) {
     const statusOptions = [
         { label: "All", value: "ALL" },
         { label: "Active", value: "ACTIVE" },
         { label: "Expiring", value: "EXPIRING" },
         { label: "Expired", value: "EXPIRED" },
     ];
-    ``
     const [isStatusOpen, setIsStatusOpen] = useState(false);
     return (
-        <div className="filters">
-            <div className="table-controls">
+        <div className={styles.filters}>
+            <div className={styles.tableControls}>
                 <ContractDropdown
                     selectedContract={selectedContract}
                     setSelectedContract={setSelectedContract}
                 />
-                <div className="status-container">
-
-                    {/* ✅ Label */}
+                <div className={styles.statusContainer}>
 
                     {/* ✅ Dropdown header */}
-                    <div className="status-label">Status</div>
+                    <div className={styles.statusLabel}>Status</div>
                     <div
-                        className="status-header dropdown-common status-container dropdown-header"
+                        className={`${styles.statusHeader} ${styles.dropdownCommon} ${styles.dropdownHeader}`}
                         onClick={() => setIsStatusOpen(!isStatusOpen)}
                     >
                         <span>{statusOptions.find((s) => s.value === statusFilter)?.label}</span>
@@ -55,11 +55,11 @@ const Filters = ({ filterTab, setFilterTab, statusFilter, setStatusFilter, selec
 
                     {/* ✅ Dropdown list */}
                     {isStatusOpen && (
-                        <div className="status-dropdown-list">
+                        <div className={styles.statusDropdownList}>
                             {statusOptions.map((status) => (
                                 <div
                                     key={status.value}
-                                    className="status-item"
+                                    className={styles.statusItem}
                                     onClick={() => {
                                         setStatusFilter(status.value);
                                         setIsStatusOpen(false);
@@ -75,17 +75,17 @@ const Filters = ({ filterTab, setFilterTab, statusFilter, setStatusFilter, selec
 
             </div>
 
-            <div className="toggle">
+            <div className={styles.toggle}>
 
                 <button
-                    className={filterTab === "active" ? "active-btn" : "inactive-btn"}
+                    className={filterTab === "active" ? styles.activeBtn : styles.inactiveBtn}
                     onClick={() => setFilterTab("active")}
                 >
                     Active
                 </button>
 
                 <button
-                    className={filterTab === "inactive" ? "active-btn" : "inactive-btn"}
+                    className={filterTab === "inactive" ? styles.activeBtn : styles.inactiveBtn}
                     onClick={() => setFilterTab("inactive")}
                 >
                     Inactive
@@ -94,6 +94,4 @@ const Filters = ({ filterTab, setFilterTab, statusFilter, setStatusFilter, selec
             </div>
         </div>
     );
-};
-
-export default Filters;
+}

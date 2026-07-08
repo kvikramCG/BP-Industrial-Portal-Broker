@@ -1,15 +1,16 @@
 "use client";
 import { useState, useEffect } from "react";
+import styles from "../../../styles/contracts.module.css";
 
 interface Props {
   selectedContract: number | null;
   setSelectedContract: (id: number | null) => void;
 }
 
-const ContractDropdown = ({
+export function ContractDropdown({
   selectedContract,
   setSelectedContract,
-}: Props) => {
+}: Props) {
   const [isOpen, setIsOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [contractIds, setContractIds] = useState<number[]>([]);
@@ -46,10 +47,10 @@ const ContractDropdown = ({
   );
 
   return (
-    <div className="contract-select status-container">
-      <div className="status-label">Contract</div>
+    <div className={`${styles.contractSelect} ${styles.statusContainer}`}>
+      <div className={styles.statusLabel}>Contract</div>
       <div
-        className="status-header"
+        className={styles.statusHeader}
         onClick={() => !loading && setIsOpen(!isOpen)}
       >
         <span>
@@ -62,7 +63,7 @@ const ContractDropdown = ({
             : `All contracts (${contractIds.length})`}
         </span>
         <svg
-          className="status-arrow"
+          className={styles.statusArrow}
           width="20"
           height="20"
           viewBox="0 0 24 24"
@@ -78,8 +79,8 @@ const ContractDropdown = ({
 
       {/* ✅ OPEN DROPDOWN */}
       {isOpen && (
-        <div className="status-dropdown-list">
-          <div className="dropdown-search">
+        <div className={styles.statusDropdownList}>
+          <div className={styles.dropdownSearch}>
             <input
               placeholder="Search here..."
               value={search}
@@ -87,9 +88,9 @@ const ContractDropdown = ({
             />
           </div>
 
-          <div className="status-dropdown-options">
+          <div className={styles.statusDropdownOptions}>
             <div
-              className="status-item"
+              className={styles.statusItem}
               onClick={() => {
                 setSelectedContract(null);
                 setIsOpen(false);
@@ -101,7 +102,7 @@ const ContractDropdown = ({
             {filtered.map((id) => (
               <div
                 key={id}
-                className="status-item"
+                className={styles.statusItem}
                 onClick={() => {
                   setSelectedContract(id);
                   setIsOpen(false);
@@ -115,6 +116,4 @@ const ContractDropdown = ({
       )}
     </div>
   );
-};
-
-export default ContractDropdown;
+}
