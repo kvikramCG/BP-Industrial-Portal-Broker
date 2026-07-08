@@ -166,6 +166,8 @@ export default function UsageTab() {
   const [lastUpdated, setLastUpdated] = useState("");
   const [meterSummary, setMeterSummary] = useState<MeterSummaryResponse | null>(null);
   const [usageTrend, setUsageTrend] = useState<UsageTrendResponse | null>(null);
+  const [serviceAddresses, setServiceAddresses] = useState<string[]>([]);
+  const [selectedServiceAddress, setSelectedServiceAddress] = useState("");
 
   useEffect(() => {
     const fetchContractDropdown = async () => {
@@ -190,6 +192,26 @@ export default function UsageTab() {
       }
     };
     fetchContractDropdown();
+  }, []);
+
+  useEffect(() => {
+    const fetchAddresses = async () => {
+      try {
+        const token = sessionStorage.getItem("accessToken") ?? "";
+        const res = await axios.get<string[]>(`${API_BASE_URL}/api/GetRenewalAddressDD`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        });
+        if (Array.isArray(res.data)) {
+          setServiceAddresses(res.data);
+        }
+      } catch {
+        // keep empty on error
+      }
+    };
+    fetchAddresses();
   }, []);
 
   const currentContractIndex = contracts.findIndex((c) => c.contractId === contractId);
@@ -597,6 +619,35 @@ export default function UsageTab() {
             <div className={styles.summaryHeaderRow}> 
               <div className={styles.summaryMeterBlock}>
                 <UsageFilters filters={filters} onFiltersChange={setFilters} compact meterOptions={meterOptions} />
+              </div>
+              <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
+                <span style={{ fontSize: 11, color: "#6b7280", fontWeight: 500 }}>Service Address</span>
+                <select
+                  style={{
+                    height: 34,
+                    padding: "0 32px 0 10px",
+                    border: "1px solid #d1d5db",
+                    borderRadius: 6,
+                    fontSize: 13,
+                    color: "#374151",
+                    background: "#fff",
+                    minWidth: 240,
+                    appearance: "none",
+                    backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E\")",
+                    backgroundPosition: "right 8px center",
+                    backgroundSize: "14px",
+                    backgroundRepeat: "no-repeat",
+                    cursor: "pointer",
+                    outline: "none",
+                  }}
+                  value={selectedServiceAddress}
+                  onChange={(e) => setSelectedServiceAddress(e.target.value)}
+                >
+                  <option value="">All addresses</option>
+                  {serviceAddresses.map((addr) => (
+                    <option key={addr} value={addr}>{addr}</option>
+                  ))}
+                </select>
               </div>
               <div className={styles.summaryUpdatedBlock}>
                 <div className={styles.lastUpdatedPill}>
