@@ -3,31 +3,17 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import styles from "../../../styles/renewals.module.css";
+import {
+  getRenewalSummary,
+  getRenewalContracts,
+  getRenewalAddresses,
+  getQuotesByContractId,
+  type RenewalSummary,
+  type RenewalContract,
+  type RenewalQuote,
+} from "../../../services/renewals-service";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
-type QuoteStatus = "QUOTE SENT" | "REJECTED" | "APPROVED" | "REQUESTED";
-
-interface Quote {
-  quoteId: string;
-  requestedOn: string;
-  requestedPlan: string;
-  termLength: number;
-  quotedPrice: number;
-  status: QuoteStatus;
-  sentOn: string;
-}
-
-interface RenewalContract {
-  contractId: string;
-  serviceAddress: string;
-  contractStatus: "ACTIVE" | "INACTIVE";
-  currentPlan: number;
-  endDate: string;
-  daysRemaining: number;
-  lastQuoteStatus: QuoteStatus;
-  quotes: Quote[];
-}
-
 interface QuoteModalData {
   quoteId: string; requestedOn: string;
   companyName: string; contractId: string; serviceAddress: string;
@@ -38,7 +24,7 @@ interface QuoteModalData {
   finalRate: string; validTill: string;
 }
 
-// ─── Modal data per quote ─────────────────────────────────────────────────────
+// ─── Static modal detail data (supplementary details not in quote API) ────────
 const QUOTE_MODAL_DATA: Record<string, QuoteModalData> = {
   "QT-10033": { quoteId:"QT-10033", requestedOn:"5/10/2026", companyName:"Acme Manufacturing Ltd.", contractId:"CID-10293", serviceAddress:"456 Oak Street, Dallas, TX 75201", productType:"Fixed", contactTerm:"36 Month", meterCount:5, startDate:"6/4/2024", endDate:"7/10/2026", daysRemaining:"10 Days", planName:"24 Month Plan", pricePerMWh:62.45, rateType:"Fixed", baseCharge:"$5/month", brokerMargin:"$.025", finalRate:"$62.475 / MWh", validTill:"7 July, 2026" },
   "QT-10019": { quoteId:"QT-10019", requestedOn:"5/10/2026", companyName:"Acme Manufacturing Ltd.", contractId:"CID-10293", serviceAddress:"456 Oak Street, Dallas, TX 75201", productType:"Fixed", contactTerm:"24 Month", meterCount:5, startDate:"6/4/2024", endDate:"7/10/2026", daysRemaining:"10 Days", planName:"24 Month Plan", pricePerMWh:61.10, rateType:"Fixed", baseCharge:"$5/month", brokerMargin:"$.025", finalRate:"$61.125 / MWh", validTill:"7 July, 2026" },
@@ -48,6 +34,33 @@ const QUOTE_MODAL_DATA: Record<string, QuoteModalData> = {
   "QT-10025": { quoteId:"QT-10025", requestedOn:"5/1/2026", companyName:"Acme Manufacturing Ltd.", contractId:"CID-10290", serviceAddress:"123 Maplewood Avenue, San Antonio, TX 78201", productType:"Fixed", contactTerm:"36 Month", meterCount:4, startDate:"6/20/2024", endDate:"6/20/2026", daysRemaining:"30 Days", planName:"36 Month Plan", pricePerMWh:58.90, rateType:"Fixed", baseCharge:"$5/month", brokerMargin:"$.025", finalRate:"$58.925 / MWh", validTill:"7 July, 2026" },
   "QT-10018": { quoteId:"QT-10018", requestedOn:"4/15/2026", companyName:"Acme Manufacturing Ltd.", contractId:"CID-10290", serviceAddress:"123 Maplewood Avenue, San Antonio, TX 78201", productType:"Market Index", contactTerm:"24 Month", meterCount:4, startDate:"6/20/2024", endDate:"6/20/2026", daysRemaining:"30 Days", planName:"24 Month Plan", pricePerMWh:60.20, rateType:"Index", baseCharge:"$5/month", brokerMargin:"$.025", finalRate:"$60.225 / MWh", validTill:"7 July, 2026" },
 };
+
+// Build a modal object from API quote + contract context (fallback for unknown quotes)
+function buildModalFromApi(
+  q: RenewalQuote,
+  contract: RenewalContract
+): QuoteModalData {
+  return {
+    quoteId: q.quoteId,
+    requestedOn: q.requestedOn,
+    companyName: "—",
+    contractId: contract.contractId,
+    serviceAddress: contract.serviceAddress,
+    productType: q.requestedPlan,
+    contactTerm: `${q.termLength} Month`,
+    meterCount: 0,
+    startDate: "—",
+    endDate: contract.endDate,
+    daysRemaining: `${contract.daysRemaining} Days`,
+    planName: `${q.termLength} Month Plan`,
+    pricePerMWh: q.quotedPrice,
+    rateType: q.requestedPlan.toLowerCase().includes("index") ? "Index" : "Fixed",
+    baseCharge: "$5/month",
+    brokerMargin: "$.025",
+    finalRate: `$${(q.quotedPrice + 0.025).toFixed(3)} / MWh`,
+    validTill: "—",
+  };
+}
 
 // ─── Quote Detail Modal ───────────────────────────────────────────────────────
 function QuoteDetailModal({ data, onClose }: { data: QuoteModalData; onClose: () => void }) {
@@ -160,126 +173,15 @@ function QuoteDetailModal({ data, onClose }: { data: QuoteModalData; onClose: ()
   );
 }
 
-// ─── Dummy Data ───────────────────────────────────────────────────────────────
-const RENEWAL_DATA: RenewalContract[] = [
-  {
-    contractId: "CID-10293",
-    serviceAddress: "456 Oak Street, Dallas, TX 75201",
-    contractStatus: "ACTIVE",
-    currentPlan: 24,
-    endDate: "7/10/2026",
-    daysRemaining: 12,
-    lastQuoteStatus: "QUOTE SENT",
-    quotes: [
-      {
-        quoteId: "QT-10033",
-        requestedOn: "5/10/2026",
-        requestedPlan: "Market Index",
-        termLength: 24,
-        quotedPrice: 62.45,
-        status: "QUOTE SENT",
-        sentOn: "5/21/2026",
-      },
-      {
-        quoteId: "QT-10019",
-        requestedOn: "5/10/2026",
-        requestedPlan: "Fixed Price",
-        termLength: 24,
-        quotedPrice: 61.1,
-        status: "REJECTED",
-        sentOn: "5/12/2026",
-      },
-      {
-        quoteId: "QT-10005",
-        requestedOn: "4/25/2026",
-        requestedPlan: "Fixed Price",
-        termLength: 18,
-        quotedPrice: 63.8,
-        status: "REJECTED",
-        sentOn: "4/27/2026",
-      },
-    ],
-  },
-  {
-    contractId: "CID-10292",
-    serviceAddress: "321 Birch Lane, Austin, TX 78701",
-    contractStatus: "ACTIVE",
-    currentPlan: 24,
-    endDate: "6/15/2026",
-    daysRemaining: 15,
-    lastQuoteStatus: "REQUESTED",
-    quotes: [
-      {
-        quoteId: "QT-10030",
-        requestedOn: "5/8/2026",
-        requestedPlan: "Fixed Price",
-        termLength: 24,
-        quotedPrice: 60.5,
-        status: "REQUESTED",
-        sentOn: "-",
-      },
-      {
-        quoteId: "QT-10022",
-        requestedOn: "4/20/2026",
-        requestedPlan: "Market Index",
-        termLength: 12,
-        quotedPrice: 59.8,
-        status: "REJECTED",
-        sentOn: "4/25/2026",
-      },
-    ],
-  },
-  {
-    contractId: "CID-10291",
-    serviceAddress: "321 Birch Lane, Austin, TX 78701",
-    contractStatus: "ACTIVE",
-    currentPlan: 24,
-    endDate: "6/25/2026",
-    daysRemaining: 25,
-    lastQuoteStatus: "APPROVED",
-    quotes: [],
-  },
-  {
-    contractId: "CID-10290",
-    serviceAddress: "123 Maplewood Avenue, San Antonio, TX 78201",
-    contractStatus: "ACTIVE",
-    currentPlan: 24,
-    endDate: "6/20/2026",
-    daysRemaining: 30,
-    lastQuoteStatus: "REQUESTED",
-    quotes: [
-      {
-        quoteId: "QT-10025",
-        requestedOn: "5/1/2026",
-        requestedPlan: "Fixed Price",
-        termLength: 36,
-        quotedPrice: 58.9,
-        status: "REQUESTED",
-        sentOn: "-",
-      },
-      {
-        quoteId: "QT-10018",
-        requestedOn: "4/15/2026",
-        requestedPlan: "Market Index",
-        termLength: 24,
-        quotedPrice: 60.2,
-        status: "REJECTED",
-        sentOn: "4/18/2026",
-      },
-    ],
-  },
-];
-
-const ALL_ADDRESSES = Array.from(new Set(RENEWAL_DATA.map((c) => c.serviceAddress)));
-
 // ─── Badge helper ─────────────────────────────────────────────────────────────
-function QuoteBadge({ status }: { status: QuoteStatus }) {
+function QuoteBadge({ status }: { status: string }) {
+  const s = (status ?? "").toUpperCase();
   const cls =
-    status === "QUOTE SENT"
+    s === "QUOTE SENT"
       ? styles.badgeQuoteSent
-      : status === "REJECTED"
+      : s === "REJECTED"
       ? styles.badgeRejected
-      : status === "APPROVED"
+      : s === "APPROVED"
       ? styles.badgeApproved
       : styles.badgeRequested;
   return <span className={`${styles.badge} ${cls}`}>{status}</span>;
@@ -300,20 +202,75 @@ function buildPageItems(total: number, current: number): (number | "…")[] {
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function RenewalsPage() {
-  const [addressSearch, setAddressSearch] = useState("");
+  // ── API state
+  const [summary, setSummary] = useState<RenewalSummary>({
+    activeContracts: 0,
+    expiringIn60Days: 0,
+    openQuoteRequests: 0,
+    quotesApproved: 0,
+  });
+  const [contracts, setContracts] = useState<RenewalContract[]>([]);
+  const [addresses, setAddresses] = useState<string[]>([]);
+  const [quotesMap, setQuotesMap] = useState<Record<string, RenewalQuote[]>>({});
+  const [loadingQuotes, setLoadingQuotes] = useState<Record<string, boolean>>({});
+  const [pageLoading, setPageLoading] = useState(true);
+
+  // ── UI state
+  const [addressFilter, setAddressFilter] = useState("");
   const [contractFilter, setContractFilter] = useState("ALL");
   const [search, setSearch] = useState("");
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [page, setPage] = useState(1);
-  const [expandedRow, setExpandedRow] = useState<string | null>("CID-10293");
+  const [expandedRow, setExpandedRow] = useState<string | null>(null);
   const [selectedModal, setSelectedModal] = useState<QuoteModalData | null>(null);
 
-  // Filter logic
-  const filtered = RENEWAL_DATA.filter((c) => {
-    if (addressSearch && !c.serviceAddress.toLowerCase().includes(addressSearch.toLowerCase())) return false;
+  // ── Load page data on mount
+  useEffect(() => {
+    const load = async () => {
+      setPageLoading(true);
+      try {
+        const [summaryResult, contractsResult, addressesResult] = await Promise.allSettled([
+          getRenewalSummary(),
+          getRenewalContracts(),
+          getRenewalAddresses(),
+        ]);
+        if (summaryResult.status === "fulfilled") setSummary(summaryResult.value);
+        if (contractsResult.status === "fulfilled") setContracts(contractsResult.value);
+        if (addressesResult.status === "fulfilled") setAddresses(addressesResult.value);
+      } finally {
+        setPageLoading(false);
+      }
+    };
+    load();
+  }, []);
+
+  // ── Expand row and fetch quotes on demand
+  const toggleRow = async (id: string) => {
+    const isExpanding = expandedRow !== id;
+    setExpandedRow(isExpanding ? id : null);
+    if (isExpanding && !quotesMap[id] && !loadingQuotes[id]) {
+      setLoadingQuotes((prev) => ({ ...prev, [id]: true }));
+      try {
+        const quotes = await getQuotesByContractId(id);
+        setQuotesMap((prev) => ({ ...prev, [id]: quotes }));
+      } catch {
+        setQuotesMap((prev) => ({ ...prev, [id]: [] }));
+      } finally {
+        setLoadingQuotes((prev) => ({ ...prev, [id]: false }));
+      }
+    }
+  };
+
+  // ── Filter logic
+  const filtered = contracts.filter((c) => {
+    if (addressFilter && c.serviceAddress !== addressFilter) return false;
     if (contractFilter !== "ALL" && c.contractId !== contractFilter) return false;
-    if (search && !c.contractId.toLowerCase().includes(search.toLowerCase()) &&
-        !c.serviceAddress.toLowerCase().includes(search.toLowerCase())) return false;
+    if (
+      search &&
+      !c.contractId.toLowerCase().includes(search.toLowerCase()) &&
+      !c.serviceAddress.toLowerCase().includes(search.toLowerCase())
+    )
+      return false;
     return true;
   });
 
@@ -321,9 +278,14 @@ export default function RenewalsPage() {
   const paginated = filtered.slice((page - 1) * rowsPerPage, page * rowsPerPage);
   const pageItems = buildPageItems(totalPages, page);
 
-  const toggleRow = (id: string) => {
-    setExpandedRow((prev) => (prev === id ? null : id));
-  };
+  if (pageLoading) {
+    return (
+      <div className={styles.pageWrapper}>
+        <h1 className={styles.pageTitle}>Renewals</h1>
+        <div style={{ textAlign: "center", padding: "48px", color: "#6b7280" }}>Loading...</div>
+      </div>
+    );
+  }
 
   return (
     <div className={styles.pageWrapper}>
@@ -334,91 +296,92 @@ export default function RenewalsPage() {
 
       {/* ── Summary Cards ── */}
       <div className={styles.metricsBar}>
-        {/* Active Contracts — Contract.svg */}
+        {/* Active Contracts */}
         <div className={styles.metricCard}>
           <div className={styles.metricIconBox}>
             <Image src="/Images/home/Contract.svg" width={44} height={44} alt="active contracts" />
           </div>
           <div className={styles.metricText}>
             <div className={styles.metricLabel}>ACTIVE CONTRACTS</div>
-            <div className={styles.metricNumber}>4</div>
+            <div className={styles.metricNumber}>{summary.activeContracts}</div>
           </div>
         </div>
 
-        {/* Expiring in 60 Days — Alert.svg */}
+        {/* Expiring in 60 Days */}
         <div className={styles.metricCard}>
           <div className={styles.metricIconBox}>
             <Image src="/Images/home/Alert.svg" width={44} height={44} alt="expiring contracts" />
           </div>
           <div className={styles.metricText}>
             <div className={styles.metricLabel}>EXPIRING IN 60 DAYS</div>
-            <div className={`${styles.metricNumber} ${styles.metricNumberRed}`}>1</div>
+            <div className={`${styles.metricNumber} ${styles.metricNumberRed}`}>
+              {summary.expiringIn60Days}
+            </div>
           </div>
         </div>
 
-        {/* Open Quote Request — Past Due.svg */}
+        {/* Open Quote Requests */}
         <div className={styles.metricCard}>
           <div className={styles.metricIconBox}>
             <Image src="/Images/home/Past Due.svg" width={44} height={44} alt="open quote requests" />
           </div>
           <div className={styles.metricText}>
             <div className={styles.metricLabel}>OPEN QUOTE REQUEST</div>
-            <div className={styles.metricNumber}>5</div>
+            <div className={styles.metricNumber}>{summary.openQuoteRequests}</div>
           </div>
         </div>
 
-        {/* Quotes Approved — Close.svg */}
+        {/* Quotes Approved */}
         <div className={styles.metricCard}>
           <div className={styles.metricIconBox}>
             <Image src="/Images/home/Close.svg" width={44} height={44} alt="quotes approved" />
           </div>
           <div className={styles.metricText}>
             <div className={styles.metricLabel}>QUOTES APPROVED</div>
-            <div className={styles.metricNumber}>3</div>
+            <div className={styles.metricNumber}>{summary.quotesApproved}</div>
           </div>
         </div>
       </div>
 
-      {/* ── Renewal Request Status header — sits on bg, outside the white box ── */}
+      {/* ── Section Header ── */}
       <div className={styles.sectionHeader}>
         <span className={styles.sectionTitle}>Renewal Request Status</span>
         <div className={styles.sectionFilters}>
-            {/* Service Address */}
-            <div className={styles.filterGroup}>
-              <span className={styles.filterLabel}>Service Address</span>
-              <div className={styles.addressInputWrapper}>
-                <input
-                  type="text"
-                  className={styles.addressInput}
-                  placeholder="456 Oak Street, Dallas, TX 75201"
-                  value={addressSearch}
-                  onChange={(e) => { setAddressSearch(e.target.value); setPage(1); }}
-                />
-                <svg className={styles.addressSearchIcon} width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <circle cx="11" cy="11" r="8" />
-                  <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                </svg>
-              </div>
-            </div>
 
-            {/* Expiring Contract */}
-            <div className={styles.filterGroup}>
-              <span className={styles.filterLabel}>Expiring Contract</span>
-              <select
-                className={styles.filterSelect}
-                value={contractFilter}
-                onChange={(e) => { setContractFilter(e.target.value); setPage(1); }}
-              >
-                <option value="ALL">All contracts ({RENEWAL_DATA.length})</option>
-                {RENEWAL_DATA.map((c) => (
-                  <option key={c.contractId} value={c.contractId}>{c.contractId}</option>
-                ))}
-              </select>
-            </div>
+          {/* Service Address Dropdown */}
+          <div className={styles.filterGroup}>
+            <span className={styles.filterLabel}>Service Address</span>
+            <select
+              className={styles.filterSelect}
+              value={addressFilter}
+              onChange={(e) => { setAddressFilter(e.target.value); setPage(1); }}
+              style={{ minWidth: 280 }}
+            >
+              <option value="">All addresses</option>
+              {addresses.map((addr) => (
+                <option key={addr} value={addr}>{addr}</option>
+              ))}
+            </select>
           </div>
+
+          {/* Expiring Contract */}
+          <div className={styles.filterGroup}>
+            <span className={styles.filterLabel}>Expiring Contract</span>
+            <select
+              className={styles.filterSelect}
+              value={contractFilter}
+              onChange={(e) => { setContractFilter(e.target.value); setPage(1); }}
+            >
+              <option value="ALL">All contracts ({contracts.length})</option>
+              {contracts.map((c) => (
+                <option key={c.contractId} value={c.contractId}>{c.contractId}</option>
+              ))}
+            </select>
+          </div>
+        </div>
       </div>
 
-      {/* ── White card — starts at Total entries ── */}
+      {/* ── White card ── */}
       <div className={styles.sectionBox}>
         {/* Table top controls */}
         <div className={styles.tableTopBar}>
@@ -474,111 +437,127 @@ export default function RenewalsPage() {
                   </td>
                 </tr>
               ) : (
-                paginated.map((contract, contractIdx) => (
-                  <React.Fragment key={contract.contractId}>
-                    {/* ── Main contract row ── */}
-                    <tr className={`${styles.mainRow} ${contractIdx % 2 !== 0 ? styles.mainRowEven : ""}`}>
-                      <td className={styles.tdExpand}>
-                        <button
-                          className={styles.expandBtn}
-                          onClick={() => toggleRow(contract.contractId)}
-                          aria-label={expandedRow === contract.contractId ? "Collapse" : "Expand"}
-                        >
-                          <svg
-                            width="16"
-                            height="16"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="#007F00"
-                            strokeWidth="3"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            style={{
-                              transform: expandedRow === contract.contractId ? "rotate(90deg)" : "rotate(0deg)",
-                              transition: "transform 0.2s ease",
-                              display: "block",
-                            }}
+                paginated.map((contract, contractIdx) => {
+                  const quotes: RenewalQuote[] = quotesMap[contract.contractId] ?? [];
+                  const isLoadingQ = loadingQuotes[contract.contractId] ?? false;
+                  return (
+                    <React.Fragment key={contract.contractId}>
+                      {/* ── Main contract row ── */}
+                      <tr className={`${styles.mainRow} ${contractIdx % 2 !== 0 ? styles.mainRowEven : ""}`}>
+                        <td className={styles.tdExpand}>
+                          <button
+                            className={styles.expandBtn}
+                            onClick={() => toggleRow(contract.contractId)}
+                            aria-label={expandedRow === contract.contractId ? "Collapse" : "Expand"}
                           >
-                            <polyline points="9 18 15 12 9 6" />
-                          </svg>
-                        </button>
-                      </td>
-                      <td className={styles.tdContractId}>{contract.contractId}</td>
-                      <td>{contract.serviceAddress}</td>
-                      <td style={{ textAlign: "center" }}>
-                        <span className={`${styles.badge} ${styles.badgeActive}`}>
-                          {contract.contractStatus}
-                        </span>
-                      </td>
-                      <td style={{ textAlign: "center" }}>{contract.currentPlan}</td>
-                      <td style={{ textAlign: "center" }}>{contract.endDate}</td>
-                      <td style={{ textAlign: "center" }}>{contract.daysRemaining}</td>
-                      <td style={{ textAlign: "right", paddingRight: 16 }}>
-                        <QuoteBadge status={contract.lastQuoteStatus} />
-                      </td>
-                      <td></td>
-                    </tr>
+                            <svg
+                              width="16"
+                              height="16"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="#007F00"
+                              strokeWidth="3"
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              style={{
+                                transform: expandedRow === contract.contractId ? "rotate(90deg)" : "rotate(0deg)",
+                                transition: "transform 0.2s ease",
+                                display: "block",
+                              }}
+                            >
+                              <polyline points="9 18 15 12 9 6" />
+                            </svg>
+                          </button>
+                        </td>
+                        <td className={styles.tdContractId}>{contract.contractId}</td>
+                        <td>{contract.serviceAddress}</td>
+                        <td style={{ textAlign: "center" }}>
+                          <span className={`${styles.badge} ${styles.badgeActive}`}>
+                            {contract.contractStatus}
+                          </span>
+                        </td>
+                        <td style={{ textAlign: "center" }}>{contract.currentPlan}</td>
+                        <td style={{ textAlign: "center" }}>{contract.endDate}</td>
+                        <td style={{ textAlign: "center" }}>{contract.daysRemaining}</td>
+                        <td style={{ textAlign: "right", paddingRight: 16 }}>
+                          <QuoteBadge status={contract.lastQuoteStatus} />
+                        </td>
+                        <td></td>
+                      </tr>
 
-                    {/* ── Expanded: QUOTE HISTORY label row ── */}
-                    {expandedRow === contract.contractId && (
-                      <>
-                        <tr className={styles.quoteHistoryLabelRow}>
-                          <td></td>
-                          <td colSpan={8} className={styles.quoteHistoryLabelCell}>
-                            QUOTE HISTORY
-                          </td>
-                        </tr>
-
-                        {/* ── Sub-header row ── */}
-                        <tr className={styles.subHeaderRow}>
-                          <td></td>
-                          <td className={styles.subTh}>QUOTE ID</td>
-                          <td className={styles.subTh}>REQUESTED ON</td>
-                          <td className={styles.subTh}>REQUESTED PLAN</td>
-                          <td className={styles.subTh} style={{ textAlign: "center" }}>TERM LENGTH (MONTH)</td>
-                          <td className={styles.subTh} style={{ textAlign: "center" }}>QUOTED PRICE ($/MWh)</td>
-                          <td className={styles.subTh} style={{ textAlign: "center" }}>STATUS</td>
-                          <td className={styles.subTh}>SENT ON</td>
-                          <td className={styles.subTh} style={{ textAlign: "center" }}>ACTION</td>
-                        </tr>
-
-                        {/* ── Quote data rows ── */}
-                        {contract.quotes.length === 0 ? (
-                          <tr className={styles.quoteDataRow}>
+                      {/* ── Expanded: QUOTE HISTORY ── */}
+                      {expandedRow === contract.contractId && (
+                        <>
+                          <tr className={styles.quoteHistoryLabelRow}>
                             <td></td>
-                            <td colSpan={7} style={{ color: "#9ca3af", fontSize: 12, padding: "10px 12px" }}>
-                              No quote history available.
+                            <td colSpan={8} className={styles.quoteHistoryLabelCell}>
+                              QUOTE HISTORY
                             </td>
                           </tr>
-                        ) : (
-                          contract.quotes.map((q, qi) => (
-                            <tr key={q.quoteId} className={`${styles.quoteDataRow} ${qi % 2 === 1 ? styles.quoteDataRowAlt : ""}`}>
+
+                          {/* Sub-header row */}
+                          <tr className={styles.subHeaderRow}>
+                            <td></td>
+                            <td className={styles.subTh}>QUOTE ID</td>
+                            <td className={styles.subTh}>REQUESTED ON</td>
+                            <td className={styles.subTh}>REQUESTED PLAN</td>
+                            <td className={styles.subTh} style={{ textAlign: "center" }}>TERM LENGTH (MONTH)</td>
+                            <td className={styles.subTh} style={{ textAlign: "center" }}>QUOTED PRICE ($/MWh)</td>
+                            <td className={styles.subTh} style={{ textAlign: "center" }}>STATUS</td>
+                            <td className={styles.subTh}>SENT ON</td>
+                            <td className={styles.subTh} style={{ textAlign: "center" }}>ACTION</td>
+                          </tr>
+
+                          {/* Quote data rows */}
+                          {isLoadingQ ? (
+                            <tr className={styles.quoteDataRow}>
                               <td></td>
-                              <td className={styles.tdQuoteId}>{q.quoteId}</td>
-                              <td>{q.requestedOn}</td>
-                              <td>{q.requestedPlan}</td>
-                              <td style={{ textAlign: "center" }}>{q.termLength}</td>
-                              <td style={{ textAlign: "right", paddingRight: 16 }}>${q.quotedPrice.toFixed(2)}</td>
-                              <td style={{ textAlign: "center" }}>
-                                <QuoteBadge status={q.status} />
-                              </td>
-                              <td>{q.sentOn}</td>
-                              <td style={{ textAlign: "center" }}>
-                                <button
-                                  className={styles.actionBtn}
-                                  title="View details"
-                                  onClick={() => setSelectedModal(QUOTE_MODAL_DATA[q.quoteId] ?? null)}
-                                >
-                                  <Image src="/Images/home/Eye.svg" width={20} height={20} alt="view" />
-                                </button>
+                              <td colSpan={7} style={{ color: "#6b7280", fontSize: 12, padding: "10px 12px" }}>
+                                Loading quotes...
                               </td>
                             </tr>
-                          ))
-                        )}
-                      </>
-                    )}
-                  </React.Fragment>
-                ))
+                          ) : quotes.length === 0 ? (
+                            <tr className={styles.quoteDataRow}>
+                              <td></td>
+                              <td colSpan={7} style={{ color: "#9ca3af", fontSize: 12, padding: "10px 12px" }}>
+                                No quote history available.
+                              </td>
+                            </tr>
+                          ) : (
+                            quotes.map((q, qi) => (
+                              <tr key={q.quoteId} className={`${styles.quoteDataRow} ${qi % 2 === 1 ? styles.quoteDataRowAlt : ""}`}>
+                                <td></td>
+                                <td className={styles.tdQuoteId}>{q.quoteId}</td>
+                                <td>{q.requestedOn}</td>
+                                <td>{q.requestedPlan}</td>
+                                <td style={{ textAlign: "center" }}>{q.termLength}</td>
+                                <td style={{ textAlign: "right", paddingRight: 16 }}>${q.quotedPrice.toFixed(2)}</td>
+                                <td style={{ textAlign: "center" }}>
+                                  <QuoteBadge status={q.status} />
+                                </td>
+                                <td>{q.sentOn}</td>
+                                <td style={{ textAlign: "center" }}>
+                                  <button
+                                    className={styles.actionBtn}
+                                    title="View details"
+                                    onClick={() => {
+                                      const modalData =
+                                        QUOTE_MODAL_DATA[q.quoteId] ??
+                                        buildModalFromApi(q, contract);
+                                      setSelectedModal(modalData);
+                                    }}
+                                  >
+                                    <Image src="/Images/home/Eye.svg" width={20} height={20} alt="view" />
+                                  </button>
+                                </td>
+                              </tr>
+                            ))
+                          )}
+                        </>
+                      )}
+                    </React.Fragment>
+                  );
+                })
               )}
             </tbody>
           </table>
