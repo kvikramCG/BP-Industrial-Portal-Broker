@@ -1,0 +1,367 @@
+.section {
+  margin-bottom: 24px;
+}
+
+.headerRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.title {
+  margin: 0 0 4px;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #111525;
+  letter-spacing: 0.4px;
+}
+
+.subtitle {
+  margin: 0;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  color: #6b7280;
+}
+
+/* Contract navigator */
+.contractNav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.contractSelectContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.contractNavLabel {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+.contractNavRow {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.contractSelect {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: #111525;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  padding: 5px 28px 5px 10px;
+  background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 8px center;
+  appearance: none;
+  cursor: pointer;
+  min-width: 130px;
+  outline: none;
+}
+
+.contractSelect:focus {
+  border-color: #007F00;
+  box-shadow: 0 0 0 2px rgba(0, 127, 0, 0.1);
+}
+
+.navChevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  margin-top: 20px;
+  border-radius: 50%;
+  border: 1.5px solid #007F00;
+  background: #ffffff;
+  color: #007F00;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+  flex-shrink: 0;
+}
+
+.navChevron:hover:not(:disabled) {
+  background: #f0fdf4;
+}
+
+.navChevron:disabled {
+  border-color: #d1d5db;
+  color: #d1d5db;
+  cursor: not-allowed;
+}
+
+/* Card */
+.card {
+  background: linear-gradient(90.44deg, #ECFAFE -13.93%, #F9FFE7 105.92%);
+  box-shadow: 0px 4px 12px 0px #0000001A;
+  border: none;
+  border-radius: 10px;
+  padding: 0;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+.loadingCard {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 24px 20px;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 13px;
+  color: #9ca3af;
+  text-align: center;
+}
+
+/* Invoice block */
+.invoiceBlock {
+  flex: 1;
+  padding: 18px 24px;
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* Amount block */
+.amountBlock {
+  flex: 1;
+  padding: 18px 24px;
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+/* AutoPay block */
+.autoPayBlock {
+  flex: 1;
+  padding: 18px 24px;
+  border-right: 1px solid rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+/* Actions block */
+.actionsBlock {
+  flex: 0 0 auto;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  align-items: center;
+  align-self: center;
+}
+
+.fieldLabel {
+  margin: 0 0 6px;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: #6b7280;
+  letter-spacing: 0.2px;
+}
+
+.invoiceId {
+  margin: 0 0 4px;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #111525;
+}
+
+.billingPeriod {
+  margin: 0;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  color: #374151;
+}
+
+.amountLabelRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.statusBadge {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  letter-spacing: 0.2px;
+  line-height: 1.6;
+}
+
+.badgeOverdue {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.badgePaid {
+  background: #d1fae5;
+  color: #059669;
+}
+
+.badgeDue {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.amount {
+  margin: 0 0 4px;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #111525;
+}
+
+.amountOverdue {
+  color: #dc2626;
+}
+
+.amountPaid {
+  color: #16a34a;
+}
+
+.dateText {
+  margin: 0;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  color: #374151;
+}
+
+/* AutoPay states */
+.autoPayEnabled {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #059669;
+  background: #d1fae5;
+  border-radius: 20px;
+  padding: 4px 12px;
+}
+
+.checkIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #059669;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.autoPayDisabled {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #dc2626;
+  background: #fee2e2;
+  border-radius: 20px;
+  padding: 4px 12px;
+}
+
+.crossIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #dc2626;
+  color: #ffffff;
+  flex-shrink: 0;
+}
+
+.scheduledText {
+  margin: 0 0 4px;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 12px;
+  color: #374151;
+}
+
+.textLink {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  color: #007F00;
+  text-decoration: none;
+  text-align: left;
+}
+
+.textLink:hover {
+  text-decoration: underline;
+}
+
+/* Action buttons */
+.payNowBtn {
+  cursor: pointer;
+  background: #007F00;
+  color: #ffffff;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+  border-radius: 50px;
+  padding: 10px 24px;
+  min-width: 110px;
+  transition: background 0.15s ease;
+  white-space: nowrap;
+}
+
+.payNowBtn:hover:not(:disabled) {
+  background: #005C00;
+}
+
+.payNowBtnDisabled {
+  background: #d1d5db;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.viewInvoiceBtn {
+  cursor: pointer;
+  background: #ffffff;
+  color: #374151;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  border: 1.5px solid #d1d5db;
+  border-radius: 50px;
+  padding: 10px 24px;
+  min-width: 110px;
+  transition: border-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.viewInvoiceBtn:hover {
+  border-color: #007F00;
+  color: #007F00;
+}

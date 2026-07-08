@@ -21,9 +21,10 @@
   background: #ffffff;
   border: 1px solid #e5e5e5;
   border-radius: 8px;
-  padding: 24px 16px;
+  padding: 12px 16px;
+  min-height: 72px;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   gap: 12px;
   cursor: pointer;
@@ -40,17 +41,21 @@
 .card:hover::after {
   content: '';
   position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
-  height: 3px;
-  background: linear-gradient(to right, #007F00, #FFD700);
-  border-radius: 0 0 8px 8px;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  width: 2px;
+  background: #007F00;
+  border-radius: 8px 0 0 8px;
+}
+
+.card:hover .cardTitle {
+  color: #007F00;
 }
 
 .iconBase {
-  width: 64px;
-  height: 64px;
+  width: 52px;
+  height: 52px;
   border-radius: 50%;
   background-color: #f5ffe8;
   display: flex;
@@ -60,10 +65,9 @@
 }
 
 .icon {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   color: #007F00;
-  stroke-width: 2;
 }
 
 .cardTitle {
@@ -71,8 +75,9 @@
   font-size: 13px;
   font-weight: 500;
   color: #1f2521;
-  text-align: center;
+  text-align: left;
   line-height: 1.4;
+  transition: color 0.2s ease;
 }
 
 .supportModalOverlay {
