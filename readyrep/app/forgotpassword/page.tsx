@@ -108,7 +108,11 @@ export default function ForgotPasswordPage() {
 				<div className={styles.helpCard}>
 					<p className={styles.helpTitle}>Can&apos;t remember your User ID?</p>
 					<p className={styles.helpText}>Find your account using your Email.</p>
-					<button type="button" className={styles.helpLink}>
+					<button
+						type="button"
+						className={styles.helpLink}
+						onClick={() => router.push("/auth/find-user-id")}
+					>
 						<span className={styles.helpLinkText}>Find User ID</span>
 						<svg
 							width="16"

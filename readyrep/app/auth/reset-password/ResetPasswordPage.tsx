@@ -2,13 +2,14 @@
 
 import { FormEvent, useState } from "react";
 import Image from "next/image";
-import { useRouter, useSearchParams } from "next/navigation";
+// import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import axios from "axios";
 import logo from "../../forgotpassword/logo.png";
 import styles from "../../../styles/reset-password.module.css";
 
-const API_BASE =
-  "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api";
+// const API_BASE =
+//   "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api";
 
 function EyeIcon({ visible }: { visible: boolean }) {
   return visible ? (
@@ -67,8 +68,8 @@ function EyeIcon({ visible }: { visible: boolean }) {
 }
 
 export default function ResetPasswordPage() {
-  const searchParams = useSearchParams();
-  const token = searchParams.get("token");
+  // const searchParams = useSearchParams();
+  // const token = searchParams.get("token");
   const router = useRouter();
 
   const [newPassword, setNewPassword] = useState("");
@@ -105,19 +106,19 @@ export default function ResetPasswordPage() {
 
     if (!validate()) return;
 
-    if (!token) {
-      setFormError(
-        "Reset token is missing or invalid. Please request a new password reset link."
-      );
-      return;
-    }
+    // if (!token) {
+    //   setFormError(
+    //     "Reset token is missing or invalid. Please request a new password reset link."
+    //   );
+    //   return;
+    // }
 
     setLoading(true);
     try {
-      await axios.post(`${API_BASE}/resetPassword`, {
-        token,
-        newPassword,
-      });
+      // await axios.post(`${API_BASE}/resetPassword`, {
+      //   token,
+      //   newPassword,
+      // });
       setSuccess(true);
     } catch (err) {
       if (axios.isAxiosError(err) && err.response?.status === 400) {

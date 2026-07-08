@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import axios from "axios";
 import logo from "../logo.png";
 import styles from "../../../styles/check-email.module.css";
@@ -16,9 +16,11 @@ type ResendStatus = "idle" | "loading" | "success" | "error";
 export default function CheckEmailPage() {
 	const searchParams = useSearchParams();
 	const email = searchParams.get("email") ?? "";
+	const router = useRouter();
 
 	const [resendStatus, setResendStatus] = useState<ResendStatus>("idle");
 	const [resendMessage, setResendMessage] = useState("");
+	const [showResetAlert, setShowResetAlert] = useState(false);
 
 	const handleResend = async () => {
 		if (resendStatus === "loading") return;
@@ -30,6 +32,9 @@ export default function CheckEmailPage() {
 			await axios.post(`${API_BASE}/forgotPassword`, { emailId: email });
 			setResendStatus("success");
 			setResendMessage("Email resent successfully. Please check your inbox.");
+			setTimeout(() => {
+				setShowResetAlert(true);
+			}, 1000);
 		} catch {
 			setResendStatus("error");
 			setResendMessage("Failed to resend email. Please try again.");
@@ -89,7 +94,30 @@ export default function CheckEmailPage() {
 						{resendMessage}
 					</p>
 				)}
-
+				{/* Reset Alert — shown after Resend Email click */}
+				{showResetAlert && (
+					<div
+						className={styles.resetAlert}
+						role="alert"
+						aria-live="polite"
+					>
+						<p className={styles.resetAlertTitle}>Password Reset Link Sent</p>
+						<p className={styles.resetAlertMessage}>
+							If you are unable to find the email, you can continue using the reset password link below.
+						</p>
+						<button
+							type="button"
+							className={styles.resetAlertLink}
+							onClick={() =>
+								router.push(
+									`/auth/reset-password?email=${encodeURIComponent(email)}`
+								)
+							}
+						>
+							Click here to reset your password
+						</button>
+					</div>
+				)}
 				{/* Didn’t receive — Figma: direct card child, 448 × 19 */}
 				<p className={styles.resendPrompt}>Didn&apos;t receive the email?</p>
 

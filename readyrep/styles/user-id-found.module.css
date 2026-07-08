@@ -1,0 +1,229 @@
+/* ============================================================
+   User ID Found Page — CSS Module
+   Figma: width 458 · height 478.81817626953125
+          top 272.59 · left 411 · border-radius 8
+          padding 48 · gap 24 · angle 0deg · opacity 1
+          bg #FFFFFF · shadow 0px 3px 8px 0px #0000003D
+          page bg #F8F8F8
+   ============================================================ */
+
+/* ── Page shell ──────────────────────────────────────────────── */
+.page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: #f8f8f8;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* ── Card ─────────────────────────────────────────────────────── */
+.card {
+  width: 458px;
+  min-height: 478.81817626953125px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px;
+  gap: 24px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0px 3px 8px 0px #0000003d;
+  opacity: 1;
+}
+
+/* ── Logo ─────────────────────────────────────────────────────── */
+.brandWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo {
+  width: 56px;
+  height: 73.81818389892578px;
+  object-fit: contain;
+  display: block;
+}
+
+/* ── Text group ───────────────────────────────────────────────── */
+.textGroup {
+  width: 362px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Figma: 362 × 40, weight 600, size 32, line-height 40 */
+.title {
+  margin: 0;
+  width: 362px;
+  height: 40px;
+  text-align: center;
+  color: #252530;
+  font-family: "Roboto", sans-serif;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 600;
+}
+
+/* Figma: 362 × 48, weight 400, size 16, line-height 24, 2 lines */
+.subtitle {
+  margin: 0;
+  width: 362px;
+  min-height: 48px;
+  text-align: center;
+  color: #666666;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0px;
+}
+
+/* ── User ID display card ─────────────────────────────────────── */
+/* Figma: 262 × 55 · border-radius 5 · padding 16 · gap 10      */
+/* bg: #B2D8B2 at 20% opacity (#B2D8B233)                        */
+.userIdCard {
+  width: 262px;
+  height: 55px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  gap: 10px;
+  background: #B2D8B233;
+  border-radius: 5px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+/* Figma: 146 × 23 · SemiBold 600 · 20px · line-height 100%     */
+/* color: #004F00 (BP Green Hover)                               */
+.userIdText {
+  width: 146px;
+  height: 23px;
+  color: #004f00;
+  font-family: "Roboto", sans-serif;
+  font-size: 20px;
+  line-height: 100%;
+  font-weight: 600;
+  letter-spacing: 0px;
+  text-align: center;
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+
+/* ── Copy button ──────────────────────────────────────────────── */
+.copyBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  color: #007f00;
+  transition: opacity 0.15s ease;
+  flex-shrink: 0;
+}
+
+.copyBtn:hover {
+  opacity: 0.75;
+}
+
+.copiedHint {
+  font-family: "Roboto", sans-serif;
+  font-size: 12px;
+  line-height: 18px;
+  color: #007f00;
+  font-weight: 400;
+}
+
+/* ── Actions group ────────────────────────────────────────────── */
+/* Figma: 362 wide, gap 16 between button and link */
+.actions {
+  width: 362px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* ── Primary CTA button ───────────────────────────────────────── */
+/* Figma: 362 × 39 · border-radius 20 · bg #007F00 · weight 500 */
+.signInBtn {
+  width: 362px;
+  height: 39px;
+  padding: 10px 24px;
+  gap: 8px;
+  border: none;
+  border-radius: 20px;
+  background: #007f00;
+  color: #ffffff;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  line-height: 19px;
+  font-weight: 500;
+  letter-spacing: 0px;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  text-decoration: none;
+  transition: opacity 0.15s ease;
+  flex-shrink: 0;
+}
+
+.signInBtn:hover {
+  opacity: 0.9;
+}
+
+/* ── Reset password link ──────────────────────────────────────── */
+/* Figma: color #008F1F · underline · weight 500 · size 16 */
+.resetLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 19px;
+  color: #008f1f;
+  text-decoration: underline;
+  text-decoration-style: solid;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  line-height: 19px;
+  font-weight: 500;
+  letter-spacing: 0px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.resetLink:hover {
+  opacity: 0.8;
+}
+
+/* ── Responsive ───────────────────────────────────────────────── */
+@media (max-width: 500px) {
+  .card {
+    width: 100%;
+    min-height: unset;
+    padding: 32px 20px;
+  }
+
+  .title,
+  .subtitle,
+  .textGroup,
+  .userIdCard,
+  .actions,
+  .signInBtn {
+    width: 100%;
+  }
+}
