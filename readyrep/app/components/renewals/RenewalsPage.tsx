@@ -8,9 +8,11 @@ import {
   getRenewalContracts,
   getRenewalAddresses,
   getQuotesByContractId,
+  getQuoteDetail,
   type RenewalSummary,
   type RenewalContract,
   type RenewalQuote,
+  type RenewalQuoteDetail,
 } from "../../../services/renewals-service";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -59,6 +61,30 @@ function buildModalFromApi(
     brokerMargin: "$.025",
     finalRate: `$${(q.quotedPrice + 0.025).toFixed(3)} / MWh`,
     validTill: "—",
+  };
+}
+
+// Map GetRenewalQuoteDetail API response to QuoteModalData
+function mapDetailToModal(d: RenewalQuoteDetail): QuoteModalData {
+  return {
+    quoteId: d.quoteId,
+    requestedOn: d.requestedOn,
+    companyName: d.companyName,
+    contractId: d.contractId,
+    serviceAddress: d.serviceAddress,
+    productType: d.productType,
+    contactTerm: d.contactTerm,
+    meterCount: d.meterCount,
+    startDate: d.startDate,
+    endDate: d.endDate,
+    daysRemaining: `${d.daysRemaining} Days`,
+    planName: `${d.planTermMonths} Month Plan`,
+    pricePerMWh: d.quotedPrice,
+    rateType: d.rateType,
+    baseCharge: `$${d.baseCharge}/${d.baseChargeUnit}`,
+    brokerMargin: `$${d.brokerMargin}`,
+    finalRate: `$${d.finalRate} / MWh`,
+    validTill: d.quoteValidTill,
   };
 }
 
@@ -223,6 +249,7 @@ export default function RenewalsPage() {
   const [page, setPage] = useState(1);
   const [expandedRow, setExpandedRow] = useState<string | null>(null);
   const [selectedModal, setSelectedModal] = useState<QuoteModalData | null>(null);
+  const [modalLoading, setModalLoading] = useState<string | null>(null);
 
   // ── Load page data on mount
   useEffect(() => {
@@ -540,14 +567,22 @@ export default function RenewalsPage() {
                                   <button
                                     className={styles.actionBtn}
                                     title="View details"
+                                    disabled={modalLoading === q.quoteId}
                                     onClick={() => {
-                                      const modalData =
-                                        QUOTE_MODAL_DATA[q.quoteId] ??
-                                        buildModalFromApi(q, contract);
-                                      setSelectedModal(modalData);
+                                      setModalLoading(q.quoteId);
+                                      getQuoteDetail(q.quoteId)
+                                        .then((detail) => setSelectedModal(mapDetailToModal(detail)))
+                                        .catch(() => setSelectedModal(buildModalFromApi(q, contract)))
+                                        .finally(() => setModalLoading(null));
                                     }}
                                   >
-                                    <Image src="/Images/home/Eye.svg" width={20} height={20} alt="view" />
+                                    {modalLoading === q.quoteId ? (
+                                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#007F00" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ animation: "spin 0.8s linear infinite" }}>
+                                        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                                      </svg>
+                                    ) : (
+                                      <Image src="/Images/home/Eye.svg" width={20} height={20} alt="view" />
+                                    )}
                                   </button>
                                 </td>
                               </tr>
