@@ -957,9 +957,7 @@
 
 .summaryCardHeader,
 .trendCardHeader {
-  padding-bottom: 0.5rem;
-  display:flex;
-  justify-content: space-between;
+  padding-bottom: 0;
 }
 
 .summaryHeaderRow {
@@ -983,7 +981,7 @@
 }
 
 .summaryCardContent {
-  padding-top: 1.5rem;
+  padding-top: 1rem;
   padding-bottom: 1rem;
 }
 
