@@ -3,6 +3,7 @@
 import MetricsBar from "./MetricsBar";
 import ExpiringAlert from "./ExpiringAlert";
 import { useState, useEffect } from "react";
+import axios from "axios";
 import Filters from "./Filters";
 import ContractsTable from "./ContractsTable";
 import "../../../styles/contracts-module.css";
@@ -22,9 +23,15 @@ const ContractsPage = () => {
             try {
                 setLoading(true);
                 setError(null);
-                const res = await fetch("/api/contracts");
-                if (!res.ok) throw new Error(`Failed to fetch contracts (${res.status})`);
-                const data = await res.json();
+                const accessToken =
+                    sessionStorage.getItem("accessToken") ||
+                    process.env.NEXT_PUBLIC_AUTH_TOKEN ||
+                    "";
+                const response = await axios.get(
+                    "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/GetContracts",
+                    { headers: { Authorization: `Bearer ${accessToken}` } }
+                );
+                const data = response.data;
 
                 // Support both a direct array and wrapped { contracts: [...] }
                 const raw: Record<string, unknown>[] = Array.isArray(data)

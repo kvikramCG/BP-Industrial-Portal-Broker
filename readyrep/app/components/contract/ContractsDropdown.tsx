@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect } from "react";
+import axios from "axios";
 
 interface Props {
   selectedContract: number | null;
@@ -21,9 +22,15 @@ const ContractDropdown = ({
       try {
         setLoading(true);
         setError(null);
-        const res = await fetch("/api/contract-dropdown", { method: "GET" });
-        if (!res.ok) throw new Error(`Failed to fetch contracts (${res.status})`);
-        const data = await res.json();
+        const accessToken =
+          sessionStorage.getItem("accessToken") ||
+          process.env.NEXT_PUBLIC_AUTH_TOKEN ||
+          "";
+        const response = await axios.get(
+          "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/GetContractDropdown",
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+        const data = response.data;
         // API returns { lastUpdated: string, contracts: { contractId: string, label: string }[] }
         if (data.contracts && Array.isArray(data.contracts)) {
           const ids = data.contracts

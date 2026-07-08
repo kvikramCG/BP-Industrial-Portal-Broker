@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useState } from "react";
+import axios from "axios";
 import "../../../styles/contracts-module.css";
 
 type MeterItem = {
@@ -37,12 +38,11 @@ export default function ContractMetersTab({ id }: Props) {
           sessionStorage.getItem("accessToken") ||
           process.env.NEXT_PUBLIC_AUTH_TOKEN ||
           "";
-        const res = await fetch(
-          `/api/meters-by-contract?contractId=${encodeURIComponent(id)}`,
+        const response = await axios.get(
+          `https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/GetMetersByContractId?contractId=${encodeURIComponent(id)}`,
           { headers: { Authorization: `Bearer ${accessToken}` } }
         );
-        if (!res.ok) throw new Error(`Failed to fetch meters (${res.status})`);
-        const data = await res.json();
+        const data = response.data;
         const list: MeterItem[] = Array.isArray(data)
           ? data
           : Array.isArray(data.meters)
