@@ -8,6 +8,7 @@ import { getUserInfo } from "@/services/user-service";
 import { QuickLinksSection } from "../quick-links-section";
 import { UsageSummarySection } from "../usage-summary-section";
 import { ContractSummarySection } from "../contract-summary-section";
+import { BillingSummarySection } from "../billing-summary-section";
 
 export const HeroSection = () => {
   const [customerName, setCustomerName] = useState("Stark Corporation");
@@ -74,6 +75,8 @@ export const HeroSection = () => {
           <span className={styles.navArrowIcon}>❯</span>
         </button>
       </div>
+
+      <BillingSummarySection />
 
       <QuickLinksSection />
 
