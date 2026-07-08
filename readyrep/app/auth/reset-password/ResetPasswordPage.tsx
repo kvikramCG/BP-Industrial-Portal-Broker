@@ -2,14 +2,11 @@
 
 import { FormEvent, useState } from "react";
 import Image from "next/image";
-// import { useRouter, useSearchParams } from "next/navigation";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import axios from "axios";
 import logo from "../../forgotpassword/logo.png";
 import styles from "../../../styles/reset-password.module.css";
-
-// const API_BASE =
-//   "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api";
+import { resetPassword } from "@/services/account-recovery-service";
 
 function EyeIcon({ visible }: { visible: boolean }) {
   return visible ? (
@@ -68,8 +65,8 @@ function EyeIcon({ visible }: { visible: boolean }) {
 }
 
 export default function ResetPasswordPage() {
-  // const searchParams = useSearchParams();
-  // const token = searchParams.get("token");
+  const searchParams = useSearchParams();
+  const token = searchParams.get("token") ?? "";
   const router = useRouter();
 
   const [newPassword, setNewPassword] = useState("");
@@ -106,27 +103,36 @@ export default function ResetPasswordPage() {
 
     if (!validate()) return;
 
-    // if (!token) {
-    //   setFormError(
-    //     "Reset token is missing or invalid. Please request a new password reset link."
-    //   );
-    //   return;
-    // }
+    if (!token) {
+      setFormError(
+        "Reset token is missing or invalid. Please request a new password reset link."
+      );
+      return;
+    }
 
     setLoading(true);
     try {
-      // await axios.post(`${API_BASE}/resetPassword`, {
-      //   token,
-      //   newPassword,
-      // });
+      await resetPassword({
+        Token: token,
+        NewPassword: newPassword,
+        ConfirmPassword: confirmPassword,
+      });
       setSuccess(true);
+      router.push("/auth/login");
     } catch (err) {
-      if (axios.isAxiosError(err) && err.response?.status === 400) {
-        setFormError(
-          "Your reset link has expired or is invalid. Please request a new one."
-        );
+      if (axios.isAxiosError(err)) {
+        const msg = err.response?.data?.message;
+        if (err.response?.status === 400) {
+          setFormError(
+            msg ?? "Your reset link has expired or is invalid. Please request a new one."
+          );
+        } else if (err.response?.status === 404) {
+          setFormError("Reset token not found. Please request a new password reset link.");
+        } else {
+          setFormError(msg ?? "Something went wrong. Please try again.");
+        }
       } else {
-        setFormError("Something went wrong. Please try again.");
+        setFormError("Network error. Please check your connection and try again.");
       }
     } finally {
       setLoading(false);

@@ -7,9 +7,7 @@ import { useSearchParams, useRouter } from "next/navigation";
 import axios from "axios";
 import logo from "../logo.png";
 import styles from "../../../styles/check-email.module.css";
-
-const API_BASE =
-	"https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api";
+import { resendForgotPassword } from "@/services/account-recovery-service";
 
 type ResendStatus = "idle" | "loading" | "success" | "error";
 
@@ -29,15 +27,19 @@ export default function CheckEmailPage() {
 		setResendMessage("");
 
 		try {
-			await axios.post(`${API_BASE}/forgotPassword`, { emailId: email });
+			await resendForgotPassword({ EmailId: email });
 			setResendStatus("success");
 			setResendMessage("Email resent successfully. Please check your inbox.");
 			setTimeout(() => {
 				setShowResetAlert(true);
 			}, 1000);
-		} catch {
+		} catch (err) {
 			setResendStatus("error");
-			setResendMessage("Failed to resend email. Please try again.");
+			if (axios.isAxiosError(err) && err.response?.data?.message) {
+				setResendMessage(err.response.data.message);
+			} else {
+				setResendMessage("Failed to resend email. Please try again.");
+			}
 		}
 	};
 

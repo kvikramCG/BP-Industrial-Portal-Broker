@@ -4,15 +4,18 @@ import { FormEvent, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import axios from "axios";
 import logo from "../../forgotpassword/logo.png";
 import styles from "../../../styles/find-user-id.module.css";
+import { findUserId } from "@/services/account-recovery-service";
 
 export default function FindUserIdPage() {
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     const trimmed = email.trim();
@@ -28,7 +31,25 @@ export default function FindUserIdPage() {
     }
 
     setError("");
-    router.push(`/auth/verify-email?email=${encodeURIComponent(trimmed)}`);
+    setLoading(true);
+
+    try {
+      await findUserId({ EmailId: trimmed });
+      router.push(`/auth/verify-email?email=${encodeURIComponent(trimmed)}`);
+    } catch (err) {
+      if (axios.isAxiosError(err)) {
+        const msg = err.response?.data?.message;
+        if (err.response?.status === 404) {
+          setError("No account found with this email address.");
+        } else {
+          setError(msg ?? "Something went wrong. Please try again.");
+        }
+      } else {
+        setError("Network error. Please check your connection and try again.");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -76,8 +97,8 @@ export default function FindUserIdPage() {
             {error ? <p className={styles.error}>{error}</p> : null}
           </div>
 
-          <button type="submit" className={styles.submitBtn}>
-            Find User ID
+          <button type="submit" className={styles.submitBtn} disabled={loading}>
+            {loading ? "Searching…" : "Find User ID"}
           </button>
 
           <Link href="/auth/login" className={styles.backLink}>
