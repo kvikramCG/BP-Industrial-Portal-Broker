@@ -90,7 +90,7 @@ export function LoginForm() {
 
       <div className={styles.signupSection}>
         <span className={styles.signupText}>
-          Don't have an online account?{" "}
+          Do not have an online account?{" "}
         </span>
         <Link href="/auth/signup" className={styles.signupLink}>
           Create Account

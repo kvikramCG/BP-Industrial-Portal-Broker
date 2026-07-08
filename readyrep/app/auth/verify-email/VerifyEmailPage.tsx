@@ -34,8 +34,8 @@ export default function VerifyEmailPage() {
     }
 
     setError("");
-    // TODO: verify code via API
-    router.push("/home");
+    // TODO: verify code via API — on success, userId returned from response
+    router.push("/auth/user-id-found?userId=CUSTID-458921");
   };
 
   return (
