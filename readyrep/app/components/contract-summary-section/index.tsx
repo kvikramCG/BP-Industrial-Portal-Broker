@@ -293,7 +293,7 @@ export const ContractSummarySection = () => {
             <div className={styles.filterSection} ref={serviceRef}>
               <label className={styles.filterLabel}>Service Address</label>
               <button
-                className={styles.dropdownButton}
+                className={`${styles.dropdownButton} ${styles.serviceDropdownButton}`}
                 onClick={() => setIsServiceOpen(!isServiceOpen)}
                 aria-expanded={isServiceOpen}
                 aria-haspopup="listbox"
@@ -345,58 +345,58 @@ export const ContractSummarySection = () => {
 
             {/* Contract dropdown */}
             <div className={styles.filterSection} ref={dropdownRef}>
-            <label className={styles.filterLabel}>Contract</label>
-            <button
-              className={styles.dropdownButton}
-              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              aria-expanded={isDropdownOpen}
-              aria-haspopup="listbox"
-            >
-              <span>{displayLabel}</span>
-              <ChevronDown size={18} className={isDropdownOpen ? styles.chevronOpen : ""} />
-            </button>
+              <label className={styles.filterLabel}>Contract</label>
+              <button
+                className={`${styles.dropdownButton} ${styles.contractDropdownButton}`}
+                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                aria-expanded={isDropdownOpen}
+                aria-haspopup="listbox"
+              >
+                <span>{displayLabel}</span>
+                <ChevronDown size={18} className={isDropdownOpen ? styles.chevronOpen : ""} />
+              </button>
 
-            {isDropdownOpen && (
-              <div className={styles.dropdownMenu}>
-                <div className={styles.searchBox}>
-                  <Search size={18} className={styles.searchIcon} />
-                  <input
-                    type="text"
-                    placeholder="Search here..."
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    className={styles.searchInput}
-                    autoFocus
-                  />
-                </div>
+              {isDropdownOpen && (
+                <div className={styles.dropdownMenu}>
+                  <div className={styles.searchBox}>
+                    <Search size={18} className={styles.searchIcon} />
+                    <input
+                      type="text"
+                      placeholder="Search here..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className={styles.searchInput}
+                      autoFocus
+                    />
+                  </div>
 
-                <ul className={styles.contractsList} role="listbox">
-                  <li key="all">
-                    <button
-                      className={`${styles.contractItem} ${styles.allOption}`}
-                      onClick={() => handleContractSelect(ALL_OPTION)}
-                      role="option"
-                      aria-selected={selectedContract.id === "all"}
-                    >
-                      All Contracts ({contractsList.length})
-                    </button>
-                  </li>
-                  {filteredContracts.map((contract) => (
-                    <li key={contract.id}>
+                  <ul className={styles.contractsList} role="listbox">
+                    <li key="all">
                       <button
-                        className={styles.contractItem}
-                        onClick={() => handleContractSelect(contract)}
+                        className={`${styles.contractItem} ${styles.allOption}`}
+                        onClick={() => handleContractSelect(ALL_OPTION)}
                         role="option"
-                        aria-selected={selectedContract.id === contract.id}
+                        aria-selected={selectedContract.id === "all"}
                       >
-                        {contract.label}
+                        All Contracts ({contractsList.length})
                       </button>
                     </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
+                    {filteredContracts.map((contract) => (
+                      <li key={contract.id}>
+                        <button
+                          className={styles.contractItem}
+                          onClick={() => handleContractSelect(contract)}
+                          role="option"
+                          aria-selected={selectedContract.id === contract.id}
+                        >
+                          {contract.label}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
 
           </div>
 
@@ -440,4 +440,3 @@ export const ContractSummarySection = () => {
     </div>
   );
 };
-

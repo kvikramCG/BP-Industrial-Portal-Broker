@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
-import "../../../styles/contracts-module.css";
+import styles from "../../../styles/contracts.module.css";
 
 type MeterItem = {
   meterId: string;
@@ -20,7 +20,7 @@ interface Props {
   id: string;
 }
 
-export default function ContractMetersTab({ id }: Props) {
+export function ContractMetersTab({ id }: Props) {
   const [metersData, setMetersData] = useState<MeterItem[]>([]);
   const [metersLoading, setMetersLoading] = useState(false);
   const [metersError, setMetersError] = useState<string | null>(null);
@@ -35,8 +35,9 @@ export default function ContractMetersTab({ id }: Props) {
         setMetersLoading(true);
         setMetersError(null);
         const accessToken =
-          sessionStorage.getItem("accessToken") ||
-          process.env.NEXT_PUBLIC_AUTH_TOKEN ||
+          sessionStorage.getItem("token") ??
+          sessionStorage.getItem("accessToken") ??
+          sessionStorage.getItem("bearerToken") ??
           "";
         const response = await axios.get(
           `https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/GetMetersByContractId?contractId=${encodeURIComponent(id)}`,
@@ -94,21 +95,21 @@ export default function ContractMetersTab({ id }: Props) {
   );
 
   return (
-    <div className="meters-page">
-      <div className="history-heading-row">
-        <h3 className="section-title">METERS</h3>
-        <button type="button" className="export-button" onClick={handleExportMetersCSV}>Export</button>
+    <div className={styles.metersPage}>
+      <div className={styles.historyHeadingRow}>
+        <h3 className={styles.sectionTitle}>METERS</h3>
+        <button type="button" className={styles.exportButton} onClick={handleExportMetersCSV}>Export</button>
       </div>
       {metersLoading ? (
-        <div className="history-table-section" style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>Loading meters...</div>
+        <div className={styles.historyTableSection}><p className={styles.statusLoading}>Loading meters...</p></div>
       ) : metersError ? (
-        <div className="history-table-section" style={{ padding: "24px", textAlign: "center", color: "#ef4444" }}>{metersError}</div>
+        <div className={styles.historyTableSection}><p className={styles.statusError}>{metersError}</p></div>
       ) : (
-        <div className="history-table-section">
-          <div className="history-controls-row contract-history-controls-row">
-            <div className="history-summary-text">Total entries: {metersData.length}</div>
-            <div className="history-actions contract-history-actions">
-              <div className="history-action-item contract-history-action-item records-select-item">
+        <div className={styles.historyTableSection}>
+          <div className={`${styles.historyControlsRow} ${styles.contractHistoryControlsRow}`}>
+            <div className={styles.historySummaryText}>Total entries: {metersData.length}</div>
+            <div className={`${styles.historyActions} ${styles.contractHistoryActions}`}>
+              <div className={`${styles.historyActionItem} ${styles.contractHistoryActionItem} ${styles.recordsSelectItem}`}>
                 <label htmlFor="meter-records-per-page">Show records</label>
                 <select
                   id="meter-records-per-page"
@@ -118,14 +119,14 @@ export default function ContractMetersTab({ id }: Props) {
                   {[5, 10, 20].map((value) => (<option key={value} value={value}>{value}</option>))}
                 </select>
               </div>
-              <div className="history-action-item contract-history-action-item contract-search-box meter-search-box">
+              <div className={`${styles.historyActionItem} ${styles.contractHistoryActionItem} ${styles.contractSearchBox} ${styles.meterSearchBox}`}>
                 <input
                   type="search"
                   placeholder="Search by meter ID"
                   value={meterSearchQuery}
                   onChange={(event) => { setMeterSearchQuery(event.target.value); setMeterPage(1); }}
                 />
-                <span className="search-icon" aria-hidden="true">
+                <span className={styles.searchIcon} aria-hidden="true">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8" />
                     <path d="M16 16L21 21" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -135,8 +136,8 @@ export default function ContractMetersTab({ id }: Props) {
             </div>
           </div>
 
-          <div className="contract-history-table-container">
-            <table className="contract-history-table meters-table">
+          <div className={styles.contractHistoryTableContainer}>
+            <table className={`${styles.contractHistoryTable} ${styles.metersTable}`}>
               <thead>
                 <tr>
                   <th>METER ID</th>
@@ -159,7 +160,11 @@ export default function ContractMetersTab({ id }: Props) {
                     <td>{item.utility}</td>
                     <td>{item.serviceAddress}</td>
                     <td>
-                      <span className={`meter-status-badge meter-${item.status.toLowerCase()}-badge`}>
+                      <span className={`${styles.meterStatusBadge} ${
+                        item.status.toLowerCase() === "active" ? styles.meterActiveBadge :
+                        item.status.toLowerCase() === "pending" ? styles.meterPendingBadge :
+                        styles.meterInactiveBadge
+                      }`}>
                         {item.status}
                       </span>
                     </td>
@@ -172,10 +177,10 @@ export default function ContractMetersTab({ id }: Props) {
             </table>
           </div>
 
-          <div className="history-pagination contract-history-pagination">
-            <button className="page-btn nav prev" aria-label="Previous page" disabled={meterPage === 1} onClick={() => setMeterPage((p) => Math.max(1, p - 1))}>
+          <div className={`${styles.historyPagination} ${styles.contractHistoryPagination}`}>
+            <button className={`${styles.pageBtn} ${styles.nav}`} aria-label="Previous page" disabled={meterPage === 1} onClick={() => setMeterPage((p) => Math.max(1, p - 1))}>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M15 18L9 12L15 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              <span className="nav-label">Previous</span>
+              <span className={styles.navLabel}>Previous</span>
             </button>
             {(() => {
               const range = (s: number, e: number) => Array.from({ length: e - s + 1 }, (_, i) => s + i);
@@ -191,14 +196,14 @@ export default function ContractMetersTab({ id }: Props) {
               };
               return getPageItems(totalMeterPages, meterPage).map((item) =>
                 typeof item === "number" ? (
-                  <button key={`m-${item}`} className={`page-btn number ${meterPage === item ? "active" : ""}`} onClick={() => setMeterPage(item)}>{item}</button>
+                  <button key={`m-${item}`} className={`${styles.pageBtn} ${styles.number} ${meterPage === item ? styles.active : ""}`} onClick={() => setMeterPage(item)}>{item}</button>
                 ) : (
-                  <span key={String(item)} className="ellipsis">...</span>
+                  <span key={String(item)} className={styles.ellipsis}>...</span>
                 )
               );
             })()}
-            <button className="page-btn nav next" aria-label="Next page" disabled={meterPage === totalMeterPages} onClick={() => setMeterPage((p) => Math.min(totalMeterPages, p + 1))}>
-              <span className="nav-label">Next</span>
+            <button className={`${styles.pageBtn} ${styles.nav}`} aria-label="Next page" disabled={meterPage === totalMeterPages} onClick={() => setMeterPage((p) => Math.min(totalMeterPages, p + 1))}>
+              <span className={styles.navLabel}>Next</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M9 18L15 12L9 6" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
           </div>

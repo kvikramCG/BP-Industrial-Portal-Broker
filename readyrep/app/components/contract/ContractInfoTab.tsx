@@ -12,7 +12,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { type Contract, getEffectiveStatus } from "../data/contractsData";
-import "../../../styles/contracts-module.css";
+import styles from "../../../styles/contracts.module.css";
 
 interface Props {
   id: string;
@@ -20,7 +20,7 @@ interface Props {
   hasData: boolean;
 }
 
-export default function ContractInfoTab({ id, contract }: Props) {
+export function ContractInfoTab({ id, contract, hasData }: Props) {
   const formatToInputDate = (value: string | undefined) => {
     const parsed = value ? new Date(value) : null;
     return parsed && !isNaN(parsed.getTime())
@@ -79,7 +79,7 @@ export default function ContractInfoTab({ id, contract }: Props) {
 
   return (
     <>
-      <div className="info-card">
+      <div className={styles.infoCard}>
         <div>
           <p>Contract status</p>
           <b>{getEffectiveStatus(Number(id), contract.status)}</b>
@@ -114,19 +114,19 @@ export default function ContractInfoTab({ id, contract }: Props) {
         </div>
       </div>
 
-      <div className="chart-header">
-        <h3 className="section-title">USAGE TREND</h3>
-        <div className="chart-filters">
-          <div className="filter-group">
-            <label className="filter-label" htmlFor="meter-select">Meter</label>
+      <div className={styles.chartHeader}>
+        <h3 className={styles.sectionTitle}>USAGE TREND</h3>
+        <div className={styles.chartFilters}>
+            <div className={styles.filterGroup}>
+            <label className={styles.filterLabel} htmlFor="meter-select">Meter</label>
             <select id="meter-select" value={meter} onChange={(event) => setMeter(event.target.value)}>
               {meterOptions.map((meterNumber) => (
                 <option key={meterNumber} value={meterNumber}>{meterNumber}</option>
               ))}
             </select>
           </div>
-          <div className="filter-group">
-            <label className="filter-label" htmlFor="start-date">Start date</label>
+          <div className={styles.filterGroup}>
+            <label className={styles.filterLabel} htmlFor="start-date">Start date</label>
             <input
               id="start-date"
               type="date"
@@ -134,8 +134,8 @@ export default function ContractInfoTab({ id, contract }: Props) {
               onChange={(event) => setStartDate(event.target.value)}
             />
           </div>
-          <div className="filter-group">
-            <label className="filter-label" htmlFor="end-date">End date</label>
+          <div className={styles.filterGroup}>
+            <label className={styles.filterLabel} htmlFor="end-date">End date</label>
             <input
               id="end-date"
               type="date"
@@ -146,22 +146,22 @@ export default function ContractInfoTab({ id, contract }: Props) {
         </div>
       </div>
 
-      <div className="chart-wrapper">
-        <div className="chart-legends">
-          <div className="chart-legend-item">
-            <span className="legend-color-box usage" />
+      <div className={styles.chartWrapper}>
+        <div className={styles.chartLegends}>
+          <div className={styles.chartLegendItem}>
+            <span className={`${styles.legendColorBox} ${styles.usage}`} />
             Actual usage (MWh)
           </div>
-          <div className="chart-legend-item">
-            <span className="legend-color-box blocked" />
+          <div className={styles.chartLegendItem}>
+            <span className={`${styles.legendColorBox} ${styles.blocked}`} />
             Contracted / Blocked volume (MWh)
           </div>
-          <div className="chart-legend-item">
-            <span className="legend-color-box market" />
+          <div className={styles.chartLegendItem}>
+            <span className={`${styles.legendColorBox} ${styles.market}`} />
             Market / Index volume (MWh)
           </div>
-          <div className="chart-legend-item">
-            <span className="legend-color-box temp" />
+          <div className={styles.chartLegendItem}>
+            <span className={`${styles.legendColorBox} ${styles.temp}`} />
             Average temperature (°F)
           </div>
         </div>
@@ -237,22 +237,22 @@ export default function ContractInfoTab({ id, contract }: Props) {
         </ResponsiveContainer>
       </div>
 
-      <div className="summary">
-        <div className="summary-card usage-card">
+      <div className={styles.summary}>
+        <div className={`${styles.summaryCard} ${styles.usageCard}`}>
           <p>Total usage</p>
           <b>{totalUsage.toFixed(1)} <span>MWh</span></b>
         </div>
-        <div className="summary-card blocked-card">
+        <div className={`${styles.summaryCard} ${styles.blockedCard}`}>
           <p>Contracted / Blocked volume</p>
           <b>{blockedVolume.toFixed(1)} <span>MWh</span></b>
         </div>
-        <div className="summary-card market-card">
+        <div className={`${styles.summaryCard} ${styles.marketCard}`}>
           <p>Market / Index volume</p>
           <b>{marketVolume.toFixed(1)} <span>MWh</span></b>
         </div>
-        <div className="summary-card coverage-card">
+        <div className={`${styles.summaryCard} ${styles.coverageCard}`}>
           <p>Contract coverage</p>
-          <b className={coverage > 75 ? "coverage-positive" : "coverage-negative"}>
+          <b className={coverage > 75 ? styles.coveragePositive : styles.coverageNegative}>
             {coverage.toFixed(1)}<span>%</span>
           </b>
         </div>

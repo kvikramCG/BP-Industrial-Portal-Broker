@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useState } from "react";
-import "../../../styles/contracts-module.css";
+import styles from "../../../styles/contracts.module.css";
 
 interface HistoryItem {
   entryId: string;
@@ -16,7 +16,7 @@ interface Props {
   id: string;
 }
 
-export default function ContractHistoryTab({ id }: Props) {
+export function ContractHistoryTab({ id }: Props) {
   const [historyData, setHistoryData] = useState<HistoryItem[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState<string | null>(null);
@@ -31,8 +31,9 @@ export default function ContractHistoryTab({ id }: Props) {
         setHistoryLoading(true);
         setHistoryError(null);
         const accessToken =
-          sessionStorage.getItem("accessToken") ||
-          process.env.NEXT_PUBLIC_AUTH_TOKEN ||
+          sessionStorage.getItem("token") ??
+          sessionStorage.getItem("accessToken") ??
+          sessionStorage.getItem("bearerToken") ??
           "";
         const res = await fetch(
           `https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/GetContractHistory?contractId=${encodeURIComponent(id)}`,
@@ -89,21 +90,21 @@ export default function ContractHistoryTab({ id }: Props) {
   );
 
   return (
-    <div className="history-page">
-      <div className="history-heading-row">
-        <h3 className="section-title">CONTRACT HISTORY</h3>
-        <button type="button" className="export-button" onClick={handleExportHistoryCSV}>Export</button>
+    <div className={styles.historyPage}>
+      <div className={styles.historyHeadingRow}>
+        <h3 className={styles.sectionTitle}>CONTRACT HISTORY</h3>
+        <button type="button" className={styles.exportButton} onClick={handleExportHistoryCSV}>Export</button>
       </div>
       {historyLoading ? (
-        <div className="history-table-section" style={{ padding: "24px", textAlign: "center", color: "#6b7280" }}>Loading history...</div>
+        <div className={styles.historyTableSection}><p className={styles.statusLoading}>Loading history...</p></div>
       ) : historyError ? (
-        <div className="history-table-section" style={{ padding: "24px", textAlign: "center", color: "#ef4444" }}>{historyError}</div>
+        <div className={styles.historyTableSection}><p className={styles.statusError}>{historyError}</p></div>
       ) : (
-        <div className="history-table-section">
-          <div className="history-controls-row contract-history-controls-row">
-            <div className="history-summary-text">Total entries: {historyData.length}</div>
-            <div className="history-actions contract-history-actions">
-              <div className="history-action-item contract-history-action-item records-select-item">
+        <div className={styles.historyTableSection}>
+          <div className={`${styles.historyControlsRow} ${styles.contractHistoryControlsRow}`}>
+            <div className={styles.historySummaryText}>Total entries: {historyData.length}</div>
+            <div className={`${styles.historyActions} ${styles.contractHistoryActions}`}>
+              <div className={`${styles.historyActionItem} ${styles.contractHistoryActionItem} ${styles.recordsSelectItem}`}>
                 <label htmlFor="records-per-page">Show records</label>
                 <select
                   id="records-per-page"
@@ -118,7 +119,7 @@ export default function ContractHistoryTab({ id }: Props) {
                   ))}
                 </select>
               </div>
-              <div className="history-action-item search-box contract-search-box">
+              <div className={`${styles.historyActionItem} ${styles.contractHistoryActionItem} ${styles.contractSearchBox}`}>
                 <input
                   type="search"
                   placeholder="Search here..."
@@ -128,7 +129,7 @@ export default function ContractHistoryTab({ id }: Props) {
                     setCurrentPage(1);
                   }}
                 />
-                <span className="search-icon" aria-hidden="true">
+                <span className={styles.searchIcon} aria-hidden="true">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="1.8" />
                     <path d="M16 16L21 21" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
@@ -138,17 +139,17 @@ export default function ContractHistoryTab({ id }: Props) {
             </div>
           </div>
 
-          <div className="table-container history-table-container contract-history-table-container">
-            <table className="table history-table contract-history-table">
+          <div className={`${styles.historyTableContainer} ${styles.contractHistoryTableContainer}`}>
+            <table className={`${styles.contractHistoryTable}`}>
               <thead>
                 <tr>
                   <th>EFFECTIVE DATE</th>
                   <th>
-                    EVENT TYPE <span className="sort-marker" aria-hidden="true">â†•</span>
+                    EVENT TYPE <span className={styles.sortMarker} aria-hidden="true">↕</span>
                   </th>
                   <th>DESCRIPTION</th>
                   <th>DOCUMENT</th>
-                  <th className="download-head">DOWNLOAD</th>
+                  <th className={styles.downloadHead}>DOWNLOAD</th>
                 </tr>
               </thead>
               <tbody>
@@ -158,8 +159,8 @@ export default function ContractHistoryTab({ id }: Props) {
                     <td>{item.eventType}</td>
                     <td>{item.description}</td>
                     <td>{item.documentName}</td>
-                    <td className="download-cell">
-                      <a href={item.documentUrl} download className="download-icon" aria-label={`Download ${item.documentName}`}>
+                    <td className={styles.downloadCell}>
+                      <a href={item.documentUrl} download className={styles.downloadIcon} aria-label={`Download ${item.documentName}`}>
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                           <path d="M12 4V14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                           <path d="M8.5 10.5L12 14L15.5 10.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -173,9 +174,9 @@ export default function ContractHistoryTab({ id }: Props) {
             </table>
           </div>
 
-          <div className="history-pagination contract-history-pagination">
+          <div className={`${styles.historyPagination} ${styles.contractHistoryPagination}`}>
             <button
-              className="page-btn nav prev"
+              className={`${styles.pageBtn} ${styles.nav}`}
               aria-label="Previous page"
               disabled={currentPage === 1}
               onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
@@ -183,7 +184,7 @@ export default function ContractHistoryTab({ id }: Props) {
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M15 18L9 12L15 6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              <span className="nav-label">Previous</span>
+              <span className={styles.navLabel}>Previous</span>
             </button>
 
             {(() => {
@@ -205,24 +206,24 @@ export default function ContractHistoryTab({ id }: Props) {
                 typeof item === "number" ? (
                   <button
                     key={item}
-                    className={`page-btn number ${currentPage === item ? "active" : ""}`}
+                    className={`${styles.pageBtn} ${styles.number} ${currentPage === item ? styles.active : ""}`}
                     onClick={() => setCurrentPage(item)}
                   >
                     {item}
                   </button>
                 ) : (
-                  <span key={String(item)} className="ellipsis">...</span>
+                  <span key={String(item)} className={styles.ellipsis}>...</span>
                 )
               );
             })()}
 
             <button
-              className="page-btn nav next"
+              className={`${styles.pageBtn} ${styles.nav}`}
               aria-label="Next page"
               disabled={currentPage === totalHistoryPages}
               onClick={() => setCurrentPage((page) => Math.min(totalHistoryPages, page + 1))}
             >
-              <span className="nav-label">Next</span>
+              <span className={styles.navLabel}>Next</span>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M9 18L15 12L9 6" strokeLinecap="round" strokeLinejoin="round" />
               </svg>

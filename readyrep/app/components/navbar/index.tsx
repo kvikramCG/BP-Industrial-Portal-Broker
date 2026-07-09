@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 import { Bell, CircleHelp, CircleUserRound, FileText, LogOut, TriangleAlert, UserCircle2, X } from "lucide-react";
 import styles from "@/styles/navbar.module.css";
 import SkeletonCard from "../ui/skeleton-card";
-import { getUserInfo } from "@/services/user-service";
 
 interface NavbarProps {
   onTabCallback?: (callbackData: string) => void;
@@ -75,15 +74,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
     fetchNotifications();
   }, []);
 
+  // Load profile info from sessionStorage (set during login) instead of calling API repeatedly
   useEffect(() => {
-    getUserInfo()
-      .then((profile) => {
-        setProfileName(profile.personalInfo.name || "Alex Johnson");
-        setProfileEmail(profile.personalInfo.emailId || "alex.johnson@example.com");
-      })
-      .catch(() => {
-        // keep hardcoded fallback values
-      });
+    try {
+      const storedName = sessionStorage.getItem("username");
+      const storedEmail = sessionStorage.getItem("email");
+      if (storedName) setProfileName(storedName);
+      if (storedEmail) setProfileEmail(storedEmail);
+    } catch {
+      // remain with fallback values
+    }
   }, []);
 
   useEffect(() => {
@@ -128,8 +128,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
 
   const handleNavClick = (item: NavItem) => {
     if (item.tab) {
-      // sessionStorage.setItem("tab", item.tab);
-      // sessionStorage.setItem("tablist", "false");
       onTabCallback?.("false");
     }
 
@@ -153,7 +151,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
   };
 
   const handleUserInformationClick = () => {
-    // sessionStorage.setItem("tab", "profile");
     setIsProfileOpen(false);
     window.location.href = "/user-information";
   };

@@ -1,4 +1,4 @@
-import ContractsPage from "../components/contract/ContractsPage";
+import { ContractsPage } from "../components/contract/ContractsPage";
 
 export default function Page() {
   return (
