@@ -1,22 +1,24 @@
 "use client";
 
-import MetricsBar from "./MetricsBar";
-import ExpiringAlert from "./ExpiringAlert";
+import { MetricsBar } from "./MetricsBar";
+import { ExpiringAlert } from "./ExpiringAlert";
 import { useState, useEffect } from "react";
 import axios from "axios";
-import Filters from "./Filters";
-import ContractsTable from "./ContractsTable";
-import "../../../styles/contracts-module.css";
-import "../../../styles/contract-table.css";
+import { Filters } from "./Filters";
+import { ContractsTable } from "./ContractsTable";
+import { PricingIntelligence } from "./PricingIntelligence";
+import styles from "../../../styles/contracts.module.css";
 import { type Contract, overrideContractStatus } from "../data/contractsData";
 
-const ContractsPage = () => {
+export function ContractsPage() {
     const [allContracts, setAllContracts] = useState<Contract[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [selectedContract, setSelectedContract] = useState<number | null>(null);
     const [filterTab, setFilterTab] = useState<"active" | "inactive">("active");
     const [statusFilter, setStatusFilter] = useState("ALL");
+
+    const token = sessionStorage.getItem("accessToken") || localStorage.getItem("authToken") || "";
 
     useEffect(() => {
         const fetchContracts = async () => {
@@ -71,16 +73,33 @@ const ContractsPage = () => {
     };
 
     return (
-        <div className="p-6 bg-gray-50 min-h-screen">
-            <h1 className="contract-header-main font-bold mb-4">Contracts</h1>
+        <div className={styles.pageWrapper}>
+            <h1 className={styles.contractHeaderMain}>Contracts</h1>
 
             <MetricsBar />
-            <ExpiringAlert contracts={allContracts} onRenew={handleRenew} />
 
-            <div className="mt-6">
-                <h2 className="font-semibold mb-2"
-                    style={{ fontSize: "18px" }}
-                >ALL CONTRACTS</h2>
+            <PricingIntelligence />
+
+            <div className={styles.allContractsSection}>
+                <h2 className={styles.allContractsHeading}>ALL CONTRACTS</h2>
+                
+                <div className={styles.toggle}>
+                
+                    <button
+                        className={filterTab === "active" ? styles.activeBtn : styles.inactiveBtn}
+                        onClick={() => setFilterTab("active")}
+                    >
+                        Active
+                    </button>
+                
+                    <button
+                        className={filterTab === "inactive" ? styles.activeBtn : styles.inactiveBtn}
+                        onClick={() => setFilterTab("inactive")}
+                    >
+                        Inactive
+                    </button>
+                
+                </div>
             </div>
 
             <Filters
@@ -93,12 +112,12 @@ const ContractsPage = () => {
             />
 
             {loading ? (
-                <div className="table-box" style={{ padding: "32px", textAlign: "center", color: "#6b7280" }}>
-                    Loading contracts...
+                <div className={styles.tableBox}>
+                    <p className={styles.tableLoading}>Loading contracts...</p>
                 </div>
             ) : error ? (
-                <div className="table-box" style={{ padding: "32px", textAlign: "center", color: "#ef4444" }}>
-                    {error}
+                <div className={styles.tableBox}>
+                    <p className={styles.tableError}>{error}</p>
                 </div>
             ) : (
                 <ContractsTable
@@ -110,6 +129,4 @@ const ContractsPage = () => {
             )}
         </div>
     );
-};
-
-export default ContractsPage;
+}
