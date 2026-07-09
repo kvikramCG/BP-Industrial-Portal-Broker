@@ -4,7 +4,6 @@ import { FormEvent, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import axios from "axios";
 import logo from "./logo.png";
 import styles from "../../styles/forgotpassword-page.module.css";
 import { forgotPassword } from "@/services/account-recovery-service";
@@ -35,11 +34,9 @@ export default function ForgotPasswordPage() {
 
 		try {
 			await forgotPassword({ EmailId: trimmed });
-		} catch (err) {
-			if (axios.isAxiosError(err) && err.response?.data?.message) {
-				setError(err.response.data.message);
-			}
-			// Proceed regardless to avoid email enumeration
+		} catch {
+			// Suppress all API errors to prevent email/account enumeration.
+			// Always navigate to check-email regardless of the outcome.
 		} finally {
 			setLoading(false);
 		}
