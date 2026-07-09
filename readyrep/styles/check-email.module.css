@@ -143,39 +143,6 @@
   opacity: 1;
 }
 
-/* ── Toast messages ──────────────────────────────────────────── */
-.toastSuccess {
-  margin: 0;
-  padding: 10px 16px;
-  border-radius: 4px;
-  background: #e8f5e9;
-  border: 1px solid #b2d8b2;
-  color: #0f5132;
-  font-family: "Roboto", sans-serif;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 400;
-  text-align: center;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.toastError {
-  margin: 0;
-  padding: 10px 16px;
-  border-radius: 4px;
-  background: #fdecea;
-  border: 1px solid #f5c6cb;
-  color: #842029;
-  font-family: "Roboto", sans-serif;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 400;
-  text-align: center;
-  width: 100%;
-  box-sizing: border-box;
-}
-
 /* ── Actions group (Figma: 362 × 127, gap 32) ──────────────── */
 /* resendBtn(39) + gap(32) + backLink(56) = 127                   */
 .actionsGroup {
@@ -267,64 +234,6 @@
 }
 
 .backLink:focus-visible {
-  outline: 3px solid #007f00;
-  outline-offset: 2px;
-  border-radius: 2px;
-}
-
-/* ── Reset Alert (shown after Resend Email click) ─────────────── */
-.resetAlert {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 16px;
-  background: #e8f5e9;
-  border: 1px solid #b2d8b2;
-  border-radius: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.resetAlertTitle {
-  margin: 0;
-  color: #0f5132;
-  font-family: "Roboto", sans-serif;
-  font-size: 16px;
-  line-height: 24px;
-  font-weight: 600;
-}
-
-.resetAlertMessage {
-  margin: 0;
-  color: #0f5132;
-  font-family: "Roboto", sans-serif;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 400;
-}
-
-.resetAlertLink {
-  background: none;
-  border: none;
-  padding: 0;
-  margin-top: 4px;
-  color: #007f00;
-  font-family: "Roboto", sans-serif;
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 500;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  cursor: pointer;
-  text-align: left;
-  transition: color 0.15s ease;
-}
-
-.resetAlertLink:hover {
-  color: #006600;
-}
-
-.resetAlertLink:focus-visible {
   outline: 3px solid #007f00;
   outline-offset: 2px;
   border-radius: 2px;
