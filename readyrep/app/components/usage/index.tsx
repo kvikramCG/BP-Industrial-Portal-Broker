@@ -139,7 +139,7 @@ const fallbackRecords: UsageRecord[] = [
 ];
 
 const defaultFilters = {
-  utility: "Electricity",
+  utility: "00313867",
   startDate: "05/01/2026",
   endDate: "05/31/2026",
   timeRange: "Days",
@@ -158,7 +158,7 @@ export default function UsageTab() {
   const [loading, setLoading] = useState(true);
   const [searchValue, setSearchValue] = useState("");
   const [filters, setFilters] = useState(defaultFilters);
-  const [contractId, setContractId] = useState("all");
+  const [contractId, setContractId] = useState("2453");
   const [contractSearchTerm, setContractSearchTerm] = useState("");
   const [contracts, setContracts] = useState<{ contractId: string; label: string }[]>([]);
   const [meterOptions, setMeterOptions] = useState<{ value: string; label: string }[]>([]);
@@ -184,9 +184,13 @@ export default function UsageTab() {
         });
         const fetched = res.data.contracts;
         setContracts(fetched);
-        if (fetched.length > 0) {
+        const defaultContract = fetched.find((c) => c.contractId === "2453");
+        if (defaultContract) {
+          setContractId(defaultContract.contractId);
+        } else if (fetched.length > 0) {
           setContractId(fetched[0].contractId);
         }
+
       } catch {
         // keep empty; falls back to no items
       }
@@ -233,8 +237,11 @@ export default function UsageTab() {
         const options = data.meters.map((m) => ({ value: m.meterId, label: m.label }));
         setMeterOptions(options);
         allMeterOptions.current = options;
+        const defaultMeter = options.find(
+          (m) => m.value === "00313867"
+        );
         if (options.length > 0) {
-          setFilters((prev) => ({ ...prev, utility: options[0].value }));
+          setFilters((prev) => ({ ...prev, utility: defaultMeter ? defaultMeter.value : options[0].value }));
         }
         if (data.lastUpdated) {
           const d = new Date(data.lastUpdated);
@@ -336,9 +343,10 @@ export default function UsageTab() {
             return { value, label };
           })
           .filter((o) => o.value);
+        const defaultMeter = options.find(m => m.value === "00313867");
         if (options.length > 0) {
           setMeterOptions(options);
-          setFilters((prev) => ({ ...prev, utility: options[0].value }));
+          setFilters((prev) => ({ ...prev, utility: defaultMeter ? defaultMeter.value : options[0].value }));
         } else {
           // API returned nothing useful — restore all meters
           console.warn("[GetMeterIdsByContractId] no usable meters in response, restoring all");
