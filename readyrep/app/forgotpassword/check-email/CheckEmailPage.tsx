@@ -3,43 +3,27 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams, useRouter } from "next/navigation";
-import axios from "axios";
+import { useSearchParams } from "next/navigation";
 import logo from "../logo.png";
 import styles from "../../../styles/check-email.module.css";
 import { resendForgotPassword } from "@/services/account-recovery-service";
 
-type ResendStatus = "idle" | "loading" | "success" | "error";
-
 export default function CheckEmailPage() {
 	const searchParams = useSearchParams();
 	const email = searchParams.get("email") ?? "";
-	const router = useRouter();
 
-	const [resendStatus, setResendStatus] = useState<ResendStatus>("idle");
-	const [resendMessage, setResendMessage] = useState("");
-	const [showResetAlert, setShowResetAlert] = useState(false);
+	const [resendLoading, setResendLoading] = useState(false);
 
 	const handleResend = async () => {
-		if (resendStatus === "loading") return;
+		if (resendLoading) return;
 
-		setResendStatus("loading");
-		setResendMessage("");
-
+		setResendLoading(true);
 		try {
 			await resendForgotPassword({ EmailId: email });
-			setResendStatus("success");
-			setResendMessage("Email resent successfully. Please check your inbox.");
-			setTimeout(() => {
-				setShowResetAlert(true);
-			}, 1000);
-		} catch (err) {
-			setResendStatus("error");
-			if (axios.isAxiosError(err) && err.response?.data?.message) {
-				setResendMessage(err.response.data.message);
-			} else {
-				setResendMessage("Failed to resend email. Please try again.");
-			}
+		} catch {
+			// Silent — keep user on page regardless of outcome
+		} finally {
+			setResendLoading(false);
 		}
 	};
 
@@ -85,42 +69,7 @@ export default function CheckEmailPage() {
 					</div>
 				</div>
 
-				{/* Toast / status message */}
-				{resendStatus === "success" && (
-					<p className={styles.toastSuccess} role="status" aria-live="polite">
-						{resendMessage}
-					</p>
-				)}
-				{resendStatus === "error" && (
-					<p className={styles.toastError} role="alert" aria-live="assertive">
-						{resendMessage}
-					</p>
-				)}
-				{/* Reset Alert — shown after Resend Email click */}
-				{showResetAlert && (
-					<div
-						className={styles.resetAlert}
-						role="alert"
-						aria-live="polite"
-					>
-						<p className={styles.resetAlertTitle}>Password Reset Link Sent</p>
-						<p className={styles.resetAlertMessage}>
-							If you are unable to find the email, you can continue using the reset password link below.
-						</p>
-						<button
-							type="button"
-							className={styles.resetAlertLink}
-							onClick={() =>
-								router.push(
-									`/auth/reset-password?email=${encodeURIComponent(email)}`
-								)
-							}
-						>
-							Click here to reset your password
-						</button>
-					</div>
-				)}
-				{/* Didn’t receive — Figma: direct card child, 448 × 19 */}
+				{/* Didn't receive — Figma: direct card child, 448 × 19 */}
 				<p className={styles.resendPrompt}>Didn&apos;t receive the email?</p>
 
 				{/* Actions group — Figma: 362 × 127, gap 32 */}
@@ -129,10 +78,10 @@ export default function CheckEmailPage() {
 						type="button"
 						className={styles.resendBtn}
 						onClick={handleResend}
-						disabled={resendStatus === "loading"}
+						disabled={resendLoading}
 						aria-label="Resend password reset email"
 					>
-						{resendStatus === "loading" ? "Sending…" : "Resend Email"}
+						{resendLoading ? "Sending…" : "Resend Email"}
 					</button>
 
 					<Link
