@@ -3,37 +3,50 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 18px;
+  padding-top: 36px;
+  padding-bottom: 48px;
   padding-left: 32px;
   padding-right: 32px;
+  box-sizing: border-box;
   background: #f8f8f8;
   color: #2f2f33;
 }
 
 .pageTitle {
   margin: 0;
-  margin-top: 18px;
   font-family: "Roboto", sans-serif;
   font-weight: 700;
   font-style: normal;
-  font-size: 28px !important;
-  line-height: 100%;
+  font-size: 28px;
+  line-height: 33px;
   letter-spacing: 0;
-  gap: 18px !important;
   color: #2d2d36;
 }
 
 .metricsStrip {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0;
-  border-radius: 8px;
-  overflow: hidden;
-  background: linear-gradient(90deg, #007F00 0%, #004F00 100%);
+  display: flex;
+  flex-direction: row;
+  gap: 16px;
+  align-items: stretch;
 }
 
 .metricCard {
-  padding: 12px 18px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  flex: 1;
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #ebebeb;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.metricCard:last-child {
+  border-right: 1px solid #ebebeb;
 }
 
 .metricLabel {
@@ -41,29 +54,55 @@
   font-family: "Roboto", sans-serif;
   font-weight: 500;
   font-style: normal;
-  font-size: 16px !important;
-  line-height: 100%;
-  letter-spacing: 0;
-  text-align: center;
-  color: #f4fff1;
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.5px;
+  text-align: left;
+  text-transform: uppercase;
+  color: #6e6e75;
 }
 
 .metricValue {
-  margin: 6px 0 0;
+  margin: 2px 0 0;
   font-family: "Roboto", sans-serif;
-  font-weight: 600;
+  font-weight: 700;
   font-style: normal;
-  font-size: 20px !important;
-  line-height: 100%;
+  font-size: 20px;
+  line-height: 1.2;
   letter-spacing: 0;
-  text-align: center;
-  color: #ffffff;
+  text-align: left;
+  color: #252530;
+}
+
+/* ── Metric card icon & text layout ─────────────────────────── */
+.metricIconWrap {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.metricTextWrap {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.metricLabelOverdue {
+  color: #dc2626;
+}
+
+.metricValueOverdue {
+  color: #dc2626;
 }
 
 .sectionsWrap {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: 16px;
 }
 
 .sectionBlock {
@@ -83,7 +122,7 @@
   font-family: "Roboto", sans-serif;
   font-weight: 600;
   font-style: normal;
-  font-size: 20px !important;
+  font-size: 20px;
   line-height: 100%;
   letter-spacing: 0;
   text-transform: uppercase;
@@ -91,22 +130,23 @@
 }
 
 .tableShell {
-  width: 1216px;
-  max-width: 100%;
-  min-height: 195px;
+  width: 100%;
   border: 1px solid #d5d5d5;
   background: #ffffff;
+  overflow: hidden;
 }
 
 .tableToolbar {
-  width: 1216px;
-  max-width: 100%;
-  height: 48px;
-  padding: 8px;
+  width: 100%;
+  min-height: 48px;
+  height: auto;
+  padding: 8px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0;
+  gap: 8px;
+  flex-wrap: wrap;
+  box-sizing: border-box;
   opacity: 1;
   border-bottom: 1px solid #d9d9d9;
 }
@@ -171,15 +211,14 @@
 
 .tableContainer {
   width: 100%;
-  overflow-x: hidden;
+  overflow-x: auto;
 }
 
 .dataTable {
-  width: 1216px;
-  max-width: 100%;
+  width: 100%;
+  min-width: 700px;
   border-collapse: collapse;
-  min-width: 0;
-  table-layout: fixed !important;
+  table-layout: fixed;
 }
 
 .equalCol {
@@ -481,57 +520,59 @@
   margin: 0 2px;
 }
 
-@media (max-width: 1400px) {
-  .pageTitle {
-    font-size: 36px;
-  }
+/* ============================================================
+   RESPONSIVE BREAKPOINTS
+   ============================================================ */
 
-  .sectionTitle {
-    font-size: 33px;
-  }
-
-  .metricLabel {
-    font-size: 18px;
-  }
-
-  .metricValue {
-    font-size: 30px;
-  }
-
-  .entryCount,
-  .showRecordsWrap,
-  .pageNavBtn,
-  .payBtn {
-    font-size: 16px;
+/* ── ≤ 1280px: slightly tighten side padding ─────────────────── */
+@media (max-width: 1280px) {
+  .container {
+    padding-left: 24px;
+    padding-right: 24px;
   }
 }
 
+/* ── ≤ 1100px: 2-column metric cards ─────────────────────────── */
 @media (max-width: 1100px) {
   .metricsStrip {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex-wrap: wrap;
+  }
+
+  .metricCard {
+    flex: 0 0 calc(50% - 8px);
   }
 
   .searchWrap {
-    min-width: 260px;
+    min-width: 220px;
   }
 }
 
+/* ── ≤ 860px: tablet layout ─────────────────────────────────── */
 @media (max-width: 860px) {
   .container {
-    gap: 16px;
+    gap: 14px;
+    padding-top: 24px;
+    padding-bottom: 32px;
+    padding-left: 20px;
+    padding-right: 20px;
   }
 
   .pageTitle {
-    font-size: 28px;
+    font-size: 24px;
+  }
+
+  .sectionsWrap {
+    gap: 14px;
   }
 
   .sectionTitle {
-    font-size: 24px;
+    font-size: 17px;
   }
 
   .tableToolbar {
     flex-direction: column;
     align-items: flex-start;
+    height: auto;
   }
 
   .toolbarControls {
@@ -545,44 +586,110 @@
 
   .searchWrap {
     width: 100%;
-    min-width: 100%;
+    min-width: unset;
+    flex: 1;
   }
 
   .pagination {
     flex-wrap: wrap;
-    padding: 8px 10px;
-    gap: 10px;
+    padding: 10px;
+    gap: 8px;
   }
 }
 
+/* ── ≤ 640px: mobile layout ─────────────────────────────────── */
 @media (max-width: 640px) {
+  .container {
+    gap: 12px;
+    padding-top: 20px;
+    padding-bottom: 24px;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .pageTitle {
+    font-size: 22px;
+  }
+
+  .sectionsWrap {
+    gap: 12px;
+  }
+
+  .sectionTitle {
+    font-size: 15px;
+  }
+
+  /* 1-column metric cards */
   .metricsStrip {
-    grid-template-columns: 1fr;
+    flex-direction: column;
   }
 
   .metricCard {
-    padding: 10px 14px;
+    flex: 0 0 auto;
+    width: 100%;
+    padding: 12px 16px;
+    gap: 8px;
   }
 
-  .metricLabel {
-    font-size: 16px;
-  }
-
-  .metricValue {
-    font-size: 28px;
-  }
-
+  /* Tables get min-width so they scroll rather than collapse */
   .dataTable {
-    min-width: 720px;
+    min-width: 600px;
   }
 
   .dataTable th,
   .dataTable td {
+    font-size: 13px;
+    padding: 0 10px !important;
+  }
+
+  .entryCount {
     font-size: 14px;
   }
 
   .payBtn {
-    font-size: 14px;
+    font-size: 13px;
+    width: 44px;
+    height: 22px;
+  }
+
+  .tableSection {
+    gap: 14px;
+  }
+}
+
+/* ── ≤ 480px: very small screens ────────────────────────────── */
+@media (max-width: 480px) {
+  .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .metricCard {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .metricIconWrap {
+    width: 34px;
+    height: 34px;
+  }
+
+  .metricValue {
+    font-size: 18px;
+  }
+
+  .metricLabel {
+    font-size: 11px;
+  }
+
+  .pagination {
+    gap: 4px;
+  }
+
+  .pageNumber {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
   }
 }
 
