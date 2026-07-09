@@ -88,9 +88,10 @@ export function getPriceRange(value: number, rowValues: number[]): PriceRange {
 
 // ── Dropdown options ─────────────────────────────────────────────────────────
 export const CUSTOMER_OPTIONS = [
-  { label: "CID-10293", value: "CID-10293" },
-  { label: "CID-10294", value: "CID-10294" },
-  { label: "CID-10295", value: "CID-10295" },
+  { label: "CID-2453", value: "2453" },
+  { label: "CID-2452", value: "2452" },
+  { label: "CID-2451", value: "2451" },
+  { label: "CID-2450", value: "2450" }
 ];
 
 export const PRICE_UNIT_OPTIONS = [

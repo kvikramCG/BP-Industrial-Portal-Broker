@@ -1,0 +1,375 @@
+/* ============================================================
+   Check Email Page — CSS Module
+   Figma: width 458 · padding 48 · gap 24 · border-radius 8
+          shadow 0px 3px 8px 0px #0000003D · bg #FFFFFF
+   ============================================================ */
+
+/* ── Page shell ──────────────────────────────────────────────── */
+.page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: #f4f4f4;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+/* ── Card ─────────────────────────────────────────────────────── */
+.card {
+  width: min(458px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;                               /* Figma gap: 24px */
+  padding: 48px;                           /* Figma padding: 48px */
+  box-sizing: border-box;
+  background: #ffffff;                     /* Figma bg: #FFFFFF */
+  border-radius: 8px;                      /* Figma border-radius: 8px */
+  box-shadow: 0px 3px 8px 0px #0000003d;  /* Figma shadow */
+}
+
+/* ── Top group (Figma frame: 362 × 213.82, gap 24) ────────────── */
+/* logo(73.82) + gap(24) + title(32) + gap(24) + descGroup(60) = 213.82 */
+.topGroup {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;                               /* Figma gap: 24px */
+}
+
+/* ── Logo ─────────────────────────────────────────────────────── */
+.brandWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.logo {
+  width: 56px;
+  height: 73.81818389892578px;
+  object-fit: contain;
+  display: block;
+  opacity: 1;
+  transform: rotate(0deg);
+}
+
+/* ── Text group (Figma frame: 362 × 116, gap 4) ─────────────── */
+/* title(40) + gap(4) + descGroup(72) = 116                      */
+.textGroup {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;                                /* Figma gap: 4px */
+}
+
+/* ── Heading ─────────────────────────────────────────────────── */
+/* Figma: 362 × 40 → line-height: 40px                          */
+.title {
+  margin: 0;
+  text-align: center;
+  color: #252530;
+  font-family: "Roboto", sans-serif;
+  font-size: 32px;
+  line-height: 40px;                       /* Figma: 40px block */
+  font-weight: 600;
+}
+
+/* ── Description group (Figma: 362 × 72, gap 0, opacity 1) ─────── */
+/* 3 lines × 24px line-height = 72px                              */
+.descGroup {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  opacity: 1;
+}
+
+.description {
+  margin: 0;
+  text-align: center;
+  vertical-align: middle;
+  color: #666666;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0px;
+  opacity: 1;
+}
+
+.emailDisplay {
+  margin: 0;
+  text-align: center;
+  vertical-align: middle;
+  color: #252530;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+  letter-spacing: 0px;
+  opacity: 1;
+  word-break: break-all;
+}
+
+.emailPlaceholder {
+  margin: 0;
+  text-align: center;
+  vertical-align: middle;
+  color: #666666;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0px;
+  opacity: 1;
+  font-style: italic;
+}
+
+.helperText {
+  margin: 0;
+  text-align: center;
+  vertical-align: middle;
+  color: #666666;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0px;
+  opacity: 1;
+}
+
+/* ── Toast messages ──────────────────────────────────────────── */
+.toastSuccess {
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 4px;
+  background: #e8f5e9;
+  border: 1px solid #b2d8b2;
+  color: #0f5132;
+  font-family: "Roboto", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  text-align: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.toastError {
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 4px;
+  background: #fdecea;
+  border: 1px solid #f5c6cb;
+  color: #842029;
+  font-family: "Roboto", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+  text-align: center;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ── Actions group (Figma: 362 × 127, gap 32) ──────────────── */
+/* resendBtn(39) + gap(32) + backLink(56) = 127                   */
+.actionsGroup {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;                               /* Figma gap: 32px */
+}
+
+/* ── "Didn't receive the email?" (Figma: 448 × 19, direct card child) */
+.resendPrompt {
+  margin: 0;
+  width: 100%;
+  text-align: center;
+  color: #666666;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  line-height: 100%;
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: 1;
+}
+
+/* ── Resend Email button (Figma: 362 × 39, radius 20, bg #007F00) */
+.resendBtn {
+  width: 362px;
+  height: 39px;
+  padding: 10px 24px;
+  gap: 8px;
+  border: none;
+  border-radius: 20px;
+  background: #007F00;
+  color: #ffffff;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  line-height: 19px;
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: 1;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  transition: background 0.15s ease, opacity 0.15s ease;
+}
+
+.resendBtn:hover:not(:disabled) {
+  background: #006600;
+}
+
+.resendBtn:focus-visible {
+  outline: 3px solid #007f00;
+  outline-offset: 2px;
+}
+
+.resendBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Back to Sign In link (Figma: 123 × 56, gap 18) ─────────── */
+/* 18px padding top/bottom + 19px text + 19px = 56px             */
+.backLink {
+  display: inline-flex;
+  width: 123px;
+  height: 56px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 18px;
+  opacity: 1;
+  color: #008f1f;
+  text-decoration: underline;
+  text-decoration-style: solid;
+  text-decoration-thickness: auto;
+  text-underline-offset: 2px;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  line-height: 19px;
+  font-weight: 500;
+  letter-spacing: 0;
+  transition: color 0.15s ease;
+}
+
+.backLink:hover {
+  color: #006600;
+}
+
+.backLink:focus-visible {
+  outline: 3px solid #007f00;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ── Reset Alert (shown after Resend Email click) ─────────────── */
+.resetAlert {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  background: #e8f5e9;
+  border: 1px solid #b2d8b2;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.resetAlertTitle {
+  margin: 0;
+  color: #0f5132;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.resetAlertMessage {
+  margin: 0;
+  color: #0f5132;
+  font-family: "Roboto", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+.resetAlertLink {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-top: 4px;
+  color: #007f00;
+  font-family: "Roboto", sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  text-align: left;
+  transition: color 0.15s ease;
+}
+
+.resetAlertLink:hover {
+  color: #006600;
+}
+
+.resetAlertLink:focus-visible {
+  outline: 3px solid #007f00;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+/* ── Responsive — tablet ─────────────────────────────────────── */
+@media (max-width: 768px) {
+  .card {
+    padding: 40px 32px;
+  }
+}
+
+/* ── Responsive — mobile ─────────────────────────────────────── */
+@media (max-width: 480px) {
+  .page {
+    padding: 14px;
+  }
+
+  .card {
+    padding: 24px 20px;
+    border-radius: 10px;
+    gap: 20px;
+  }
+
+  .title {
+    font-size: 24px;
+    line-height: 24px;
+  }
+
+  .description,
+  .emailDisplay,
+  .emailPlaceholder,
+  .helperText,
+  .resendPrompt {
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  .resendBtn {
+    width: 100%;
+    height: 52px;
+    font-size: 16px;
+  }
+
+  .backLink {
+    font-size: 16px;
+  }
+}

@@ -3,14 +3,19 @@
 import { FormEvent, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import axios from "axios";
 import logo from "./logo.png";
 import styles from "../../styles/forgotpassword-page.module.css";
+import { forgotPassword } from "@/services/account-recovery-service";
 
 export default function ForgotPasswordPage() {
 	const [email, setEmail] = useState("");
 	const [error, setError] = useState("");
+	const [loading, setLoading] = useState(false);
+	const router = useRouter();
 
-	const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+	const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
 
 		const trimmed = email.trim();
@@ -26,6 +31,20 @@ export default function ForgotPasswordPage() {
 		}
 
 		setError("");
+		setLoading(true);
+
+		try {
+			await forgotPassword({ EmailId: trimmed });
+		} catch (err) {
+			if (axios.isAxiosError(err) && err.response?.data?.message) {
+				setError(err.response.data.message);
+			}
+			// Proceed regardless to avoid email enumeration
+		} finally {
+			setLoading(false);
+		}
+
+		router.push(`/auth/check-email?email=${encodeURIComponent(trimmed)}`);
 	};
 
 	return (
@@ -71,8 +90,12 @@ export default function ForgotPasswordPage() {
 					{error ? <p className={styles.error}>{error}</p> : null}
 
 					<div className={styles.actionsGroup}>
-						<button type="submit" className={styles.submitBtn}>
-							Send Reset Link
+						<button
+							type="submit"
+							className={styles.submitBtn}
+							disabled={loading}
+						>
+							{loading ? "Sending…" : "Send Reset Link"}
 						</button>
 
 						<Link href="/auth/login" className={styles.backLink}>
@@ -84,7 +107,11 @@ export default function ForgotPasswordPage() {
 				<div className={styles.helpCard}>
 					<p className={styles.helpTitle}>Can&apos;t remember your User ID?</p>
 					<p className={styles.helpText}>Find your account using your Email.</p>
-					<button type="button" className={styles.helpLink}>
+					<button
+						type="button"
+						className={styles.helpLink}
+						onClick={() => router.push("/auth/find-user-id")}
+					>
 						<span className={styles.helpLinkText}>Find User ID</span>
 						<svg
 							width="16"

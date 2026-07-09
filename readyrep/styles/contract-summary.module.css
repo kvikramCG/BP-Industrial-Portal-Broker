@@ -1,5 +1,12 @@
+.contractSummaryWrapper {
+  margin-bottom: 24px;
+}
+
 .contractSummaryContainer {
-  padding: 24px 0;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
 }
 
 .title {
@@ -8,8 +15,9 @@
   font-weight: 700;
   letter-spacing: 0px;
   color: #1f2521;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
+
 
 .header {
   display: flex;
@@ -46,7 +54,9 @@
   font-family: var(--font-inter), sans-serif;
   font-size: 13px;
   color: #1f2521;
-  min-width: 200px;
+  width: fit-content;
+  min-width: 185px;
+  white-space: nowrap;
   transition: border-color 0.2s ease;
 }
 
@@ -61,16 +71,17 @@
 
 .dropdownMenu {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 4px);
   left: 0;
   background: #ffffff;
   border: 1px solid #d1d5db;
-  border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-  width: 360px;
+  border-radius: 8px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  width: 100%;
+  min-width: 100%;
   z-index: 50;
   overflow: hidden;
-  max-height: 400px;
+  max-height: 300px;
   display: flex;
   flex-direction: column;
 }
@@ -78,17 +89,21 @@
 .searchBox {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  border-bottom: 1px solid #e5e5e5;
+  gap: 6px;
+  margin: 8px 8px 4px 8px;
+  padding: 7px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
   background: #ffffff;
+  flex-shrink: 0;
 }
 
 .searchIcon {
-  color: #999999;
+  color: #9ca3af;
   flex-shrink: 0;
-  height: 18px;
-  width: 18px;
+  height: 15px;
+  width: 15px;
+  order: 2;
 }
 
 .searchInput {
@@ -96,13 +111,14 @@
   border: none;
   outline: none;
   font-family: var(--font-inter), sans-serif;
-  font-size: 14px;
-  color: #666666;
+  font-size: 13px;
+  color: #374151;
   background: transparent;
+  order: 1;
 }
 
 .searchInput::placeholder {
-  color: #999999;
+  color: #9ca3af;
 }
 
 .contractsHeader {
@@ -120,29 +136,58 @@
   margin: 0;
   padding: 0;
   overflow-y: auto;
-  max-height: 280px;
+  max-height: 220px;
+}
+
+.contractsList::-webkit-scrollbar {
+  width: 4px;
+}
+
+.contractsList::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.contractsList::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 4px;
+}
+
+.contractsList::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
 }
 
 .contractItem {
   display: block;
   width: 100%;
-  padding: 12px 16px;
+  padding: 10px 16px;
   border: none;
-  background: #ffffff;
+  background: transparent;
   cursor: pointer;
   font-family: var(--font-inter), sans-serif;
-  font-size: 14px;
-  color: #1f2521;
+  font-size: 13px;
+  color: #111827;
   text-align: left;
-  transition: background-color 0.2s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 0.15s ease;
 }
 
 .contractItem:hover {
-  background-color: #f5f5f5;
+  background-color: #f9fafb;
 }
 
 .contractItem:active {
-  background-color: #e8f5e9;
+  background-color: #f3f4f6;
+}
+
+.allOption {
+  background: #f3f4f6;
+  font-weight: 500;
+}
+
+.allOption:hover {
+  background: #e9eaec;
 }
 
 .dropdown {
@@ -179,7 +224,7 @@
 
 .metricsGrid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 16px;
 }
 
@@ -237,11 +282,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  border-radius: 50%;
-  background: #e8efd9;
+  flex-shrink: 0;
 }
 
 .metricContent {
@@ -250,9 +291,42 @@
   gap: 4px;
 }
 
+.iconBase {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: #f5ffe8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.redIconBase {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: #ffe4e4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.blueIconBase {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background-color: #dbeafe;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .icon {
-  width: 24px;
-  height: 24px;
+  width: 22px;
+  height: 22px;
 }
 
 .metricLabel {
@@ -301,35 +375,42 @@
   line-height: 1.2;
 }
 
+.blueBadge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.blueMetricValue {
+  color: #1d4ed8;
+}
+
 @media (max-width: 1023px) {
   .metricsGrid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   }
 
   .header {
     flex-direction: column;
     gap: 16px;
   }
-
-  .dropdownMenu {
-    width: 320px;
-  }
 }
 
 @media (max-width: 600px) {
   .metricsGrid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   }
 
   .dropdownButton {
-    min-width: 160px;
     font-size: 12px;
-  }
-
-  .dropdownMenu {
-    width: min(90vw, 280px);
-    left: 50%;
-    transform: translateX(-50%);
   }
 
   .searchBox {

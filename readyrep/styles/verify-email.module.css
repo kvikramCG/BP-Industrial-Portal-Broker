@@ -1,0 +1,266 @@
+.page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+  background: #F8F8F8;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.card {
+  width: 458px;
+  min-height: 569.8181762695312px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48px 5px;
+  gap: 24px;
+  box-sizing: border-box;
+  background: #FFFFFF;
+  border-radius: 8px;
+  box-shadow: 0px 3px 8px 0px #0000003D;
+}
+
+.brandWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+}
+
+.logo {
+  width: 56px;
+  height: 73.81818389892578px;
+  object-fit: contain;
+  display: block;
+}
+
+.textGroup {
+  width: 448px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.title {
+  margin: 0;
+  width: 448px;
+  height: 40px;
+  text-align: center;
+  color: #252530;
+  font-family: "Roboto", sans-serif;
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 600;
+}
+
+.subtitle {
+  margin: 0;
+  width: 448px;
+  height: 72px;
+  text-align: center;
+  color: #666666;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  letter-spacing: 0px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  width: 362px;
+  gap: 32px;
+  margin: 0 auto;
+}
+
+.fieldGroup {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.label {
+  margin: 0 0 8px;
+  width: 79px;
+  height: 19px;
+  color: #252530;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  line-height: 100%;
+  font-weight: 500;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.input {
+  width: 362px;
+  height: 44px;
+  border: 1px solid #cccccc;
+  border-radius: 4px;
+  background: #ffffff;
+  padding: 2px 8px;
+  color: #252530;
+  font-family: "Roboto", sans-serif;
+  font-size: 14px;
+  line-height: 1.2;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.inputError {
+  border-color: #d93025;
+}
+
+.error {
+  margin: 4px 0 0;
+  color: #d93025;
+  font-family: "Roboto", sans-serif;
+  font-size: 13px;
+}
+
+.submitBtn {
+  width: 362px;
+  height: 39px;
+  padding: 10px 24px;
+  gap: 8px;
+  border: none;
+  border-radius: 20px;
+  background: #007F00;
+  color: #ffffff;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  line-height: 19px;
+  font-weight: 500;
+  letter-spacing: 0px;
+  cursor: pointer;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-sizing: border-box;
+  transition: opacity 0.15s ease;
+}
+
+.submitBtn:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.submitBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.backLink {
+  margin: 0 auto;
+  width: 123px;
+  height: 19px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+  color: #008f1f;
+  text-decoration: underline;
+  text-decoration-style: solid;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  line-height: 19px;
+  letter-spacing: 0;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.resendRow {
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: #666666;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  line-height: 19px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.resendBtn {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #008f1f;
+  text-decoration: underline;
+  text-decoration-style: solid;
+  font-family: "Roboto", sans-serif;
+  font-size: 16px;
+  line-height: 19px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.resendBtn:hover {
+  opacity: 0.8;
+}
+
+.resendBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.resendSuccess {
+  margin: 0 auto;
+  text-align: center;
+  color: #007f00;
+  font-family: "Roboto", sans-serif;
+  font-size: 13px;
+}
+
+.resendError {
+  margin: 0 auto;
+  text-align: center;
+  color: #d93025;
+  font-family: "Roboto", sans-serif;
+  font-size: 13px;
+}
+
+@media (max-width: 480px) {
+  .page {
+    padding: 14px;
+  }
+
+  .card {
+    width: min(458px, 100%);
+    padding: 24px 20px;
+  }
+
+  .textGroup {
+    width: 100%;
+  }
+
+  .title {
+    width: 100%;
+    height: auto;
+    font-size: 24px;
+  }
+
+  .subtitle {
+    width: 100%;
+    height: auto;
+  }
+
+  .form {
+    width: 100%;
+  }
+
+  .input {
+    width: 100%;
+  }
+
+  .submitBtn {
+    width: 100%;
+  }
+}

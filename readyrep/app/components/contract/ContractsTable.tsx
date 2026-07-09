@@ -6,6 +6,15 @@ import React from "react";
 import { useRouter } from "next/navigation";
 import { downloadContractDocx } from "../../../utils/downloadContractDocx";
 import styles from "../../../styles/contracts.module.css";
+import axios from "axios";
+import SkeletonCard from "../ui/skeleton-card";
+
+interface ApiDocument {
+  documentId: number;
+  documentName: string;
+  type: string;
+  signedDate: string;
+}
 
 
 export function ContractsTable({ filterTab, statusFilter, selectedContract, contracts }: { filterTab: "active" | "inactive"; statusFilter: string; selectedContract: number | null; contracts: Contract[] }) {
@@ -14,6 +23,26 @@ export function ContractsTable({ filterTab, statusFilter, selectedContract, cont
     const router = useRouter();
     const [rows, setRows] = useState(10);
     const [openRow, setOpenRow] = useState<number | null>(null);
+    const [contractDocuments, setContractDocuments] = useState<Map<number, ApiDocument[]>>(new Map());
+    const [loadingDocs, setLoadingDocs] = useState<Set<number>>(new Set());
+
+    const fetchContractDocuments = async (contractId: number) => {
+        if (contractDocuments.has(contractId)) return;
+        setLoadingDocs((prev) => new Set(prev).add(contractId));
+        try {
+            const response = await axios.get(
+                `https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/GetContractDetailById?id=${contractId}`,
+                { headers: { Authorization: `Bearer ${sessionStorage.getItem("accessToken")}` } }
+            );
+            setContractDocuments((prev) => new Map(prev).set(contractId, response.data.documents ?? []));
+        } catch (err) {
+            console.error("Error fetching contract documents:", err);
+            setContractDocuments((prev) => new Map(prev).set(contractId, []));
+        } finally {
+            setLoadingDocs((prev) => { const next = new Set(prev); next.delete(contractId); return next; });
+        }
+    };
+
     useEffect(() => {
         setPage(1);
     }, [filterTab, statusFilter, search, rows]);
@@ -36,8 +65,6 @@ export function ContractsTable({ filterTab, statusFilter, selectedContract, cont
 
         return c.status === statusFilter;
     });
-
-
 
     const start = (page - 1) * rows;
     const paginated = filtered.slice(start, start + rows);
@@ -74,7 +101,6 @@ export function ContractsTable({ filterTab, statusFilter, selectedContract, cont
 
     return (
         <div className={styles.tableBox}>
-            {/* Top Controls */}
             <div className={styles.tableTop}>
                 <div>Total Entries: {filtered.length}</div>
 
@@ -116,15 +142,21 @@ export function ContractsTable({ filterTab, statusFilter, selectedContract, cont
                 </thead>
 
                 <tbody>
-                    {paginated.map((c) => (
+                    {paginated.length === 0 ? (
+                        <tr>
+                            <td colSpan={9} className={styles.noContractsTd}>
+                                No contracts available
+                            </td>
+                        </tr>
+                    ) : paginated.map((c) => (
                         <React.Fragment key={c.id}>
-
-                            {/* ✅ MAIN ROW */}
                             <tr>
                                 <td
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        setOpenRow(openRow === c.id ? null : c.id);
+                                        const nextOpen = openRow === c.id ? null : c.id;
+                                        setOpenRow(nextOpen);
+                                        if (nextOpen !== null) fetchContractDocuments(nextOpen);
                                     }}
                                 >
                                     <svg
@@ -191,18 +223,15 @@ export function ContractsTable({ filterTab, statusFilter, selectedContract, cont
                                         className={styles.downloadSvg}
                                         onClick={() => downloadContractDocx(c)}
                                     >
-                                        {/* Arrow */}
                                         <line x1="12" y1="3" x2="12" y2="15" />
                                         <polyline points="8 11 12 15 16 11" />
 
-                                        {/* Bottom tray */}
                                         <line x1="5" y1="21" x2="19" y2="21" />
                                     </svg>
                                 </td>
 
                             </tr>
 
-                            {/* ✅ ✅ EXPANDED ROW (THIS IS STEP 4 PLACEMENT) */}
                             {openRow === c.id && (
                                 <tr>
                                     <td colSpan={9}>
@@ -212,17 +241,25 @@ export function ContractsTable({ filterTab, statusFilter, selectedContract, cont
                                                     <th className={styles.expandedTh}>
                                                         DOCUMENT NAME
                                                     </th>
-                                                    <th >TYPE</th>
+                                                    <th>TYPE</th>
                                                     <th>SIGNED DATE</th>
                                                     <th className={styles.tdCenter}>DOWNLOAD</th>
                                                 </tr>
                                             </thead>
 
                                             <tbody>
-                                                {(c.documents ?? []).length ? (
-                                                    c.documents!.map((doc, i) => (
-                                                        <tr key={i}>
-                                                            <td className={styles.expandedTd}>{doc.name}</td>
+                                                {loadingDocs.has(c.id) ? (
+                                                    <tr>
+                                                        <td colSpan={4}>
+                                                            <SkeletonCard height={36} />
+                                                            <SkeletonCard height={36} />
+                                                            <SkeletonCard height={36} />
+                                                        </td>
+                                                    </tr>
+                                                ) : (contractDocuments.get(c.id) ?? []).length ? (
+                                                    (contractDocuments.get(c.id) ?? []).map((doc) => (
+                                                        <tr key={doc.documentId}>
+                                                            <td className={styles.expandedTd}>{doc.documentName}</td>
                                                             <td>{doc.type}</td>
                                                             <td>{doc.signedDate}</td>
                                                             <td className={styles.tdFlexCenter}>
@@ -255,7 +292,8 @@ export function ContractsTable({ filterTab, statusFilter, selectedContract, cont
                                                             No documents available for this contract.
                                                         </td>
                                                     </tr>
-                                                )}
+                                                )
+                                                }
                                             </tbody>
                                         </table>
                                     </td>

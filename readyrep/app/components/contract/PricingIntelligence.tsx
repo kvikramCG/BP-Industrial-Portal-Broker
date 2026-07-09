@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { CustomSelect } from "../ui/custom-select";
 import { PriceMatrix } from "./PriceMatrix";
+import axios from "axios";
 import { PricingTrendChart } from "./PricingTrendChart";
 import { SnapshotSidebar } from "./SnapshotSidebar";
 import styles from "../../../styles/pricing-intelligence.module.css";
@@ -15,6 +16,7 @@ import {
   type TermLength,
   type SnapshotOption,
 } from "../data/pricingData";
+import { ContractQuote } from "./ContractQuote";
 
 function getSnapshotDate(snapshot: SnapshotOption): Date {
   const now = new Date();
@@ -39,11 +41,30 @@ function getSnapshotDate(snapshot: SnapshotOption): Date {
   }
 }
 
+interface PricingResponse {
+  contractId: string;
+  snapshot: string;
+  snapshotLabel: string;
+  termColumns: {
+    termMonths: number;
+    isRecommended: boolean;
+  }[];
+  rows: {
+    label: string;
+    prices: {
+      price: number;
+      priceRange: string;
+    }[];
+  }[];
+}
+
 export function PricingIntelligence() {
-  const [customer, setCustomer] = useState("CID-10293");
+  const [customer, setCustomer] = useState("2453");
   const [snapshot, setSnapshot] = useState<SnapshotOption>("Today");
   const [priceUnit, setPriceUnit] = useState("MWh");
   const [selectedTerm, setSelectedTerm] = useState<TermLength>("36 Month");
+  const [pricingData, setPricingData] = useState<PricingResponse | null>(null);
+  const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
 
   const snapshotDate = useMemo(() => getSnapshotDate(snapshot), [snapshot]);
 
@@ -59,6 +80,29 @@ export function PricingIntelligence() {
     }
     return { lowestPrice: min, lowestTerm: term };
   }, []);
+
+  const snapshotParamMap: Record<SnapshotOption, string> = {
+    "Today": "today",
+    "3 Days Ago": "3days",
+    "1 Week Ago": "1week",
+    "1 Month Ago": "1month",
+  };
+
+  useEffect(() => {
+    const fetchPricingData = async() => {
+        try{
+            const snapshotParam = snapshotParamMap[snapshot];
+            const response = await axios.get(
+              `https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/GetPricingIntelligence?ContractId=${customer}&Snapshot=${snapshotParam}`,
+              { headers: { Authorization: `Bearer ${sessionStorage.getItem("accessToken")}` } }
+            );
+            setPricingData(response.data);
+        }catch(err : any){
+            console.error("Error fetching pricing data:", err);
+        }
+    }
+    fetchPricingData();
+  },[customer, snapshot]);
 
   return (
     <div className={styles.section}>
@@ -110,12 +154,13 @@ export function PricingIntelligence() {
           </div>
 
           <PriceMatrix
+            pricingData={pricingData}
             selectedTerm={selectedTerm}
-            onTermSelect={setSelectedTerm}
-            onRequestQuote={() => {
-              /* TODO: open formal quote modal */
-            }}
+            onTermSelectAction={setSelectedTerm}
+            onRequestQuoteAction={() => setIsQuoteModalOpen(true)} 
           />
+
+          <ContractQuote isOpen={isQuoteModalOpen} onClose={() => setIsQuoteModalOpen(false)} />
 
           <PricingTrendChart />
         </div>

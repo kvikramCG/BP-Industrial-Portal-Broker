@@ -45,7 +45,6 @@ export function SnapshotSidebar({
         </div>
 
         <div className={styles.indicativeNote}>
-          {/* Info circle icon */}
           <img width="12" height="12" src="/Images/Contracts/Snapshot Info Icon.svg" alt="Info Circle Icon" />
           Prices are indicative and based on real-time market snapshots.
         </div>

@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { Bell, CircleHelp, CircleUserRound, FileText, LogOut, TriangleAlert, UserCircle2, X } from "lucide-react";
 import styles from "@/styles/navbar.module.css";
 import SkeletonCard from "../ui/skeleton-card";
+import { getUserInfo } from "@/services/user-service";
 
 interface NavbarProps {
   onTabCallback?: (callbackData: string) => void;
@@ -34,6 +35,7 @@ const navItems: NavItem[] = [
   { label: "Usage", href: "/usage", tab: "usage" },
   { label: "Bills & Payments", href: "/bills&payments", tab: "bills" },
   { label: "Contracts", href: "/contracts", tab: "services" },
+  { label: "Renewals", href: "/renewals" },
   { label: "Support Requests", href: "/support-requests", tab: "support" },
   { label: "Account Management", href: "/account-management", tab: "profile" },
 ];
@@ -73,27 +75,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onTabCallback }) => {
     fetchNotifications();
   }, []);
 
-  // useEffect(() => {
-  //   const userId = sessionStorage.getItem("userId");
-  //   const activeTab = sessionStorage.getItem("tab");
-
-  //   if (!activeTab) {
-  //     sessionStorage.setItem("tab", "overview");
-  //   }
-
-  //   const storedName = sessionStorage.getItem("userName") || sessionStorage.getItem("name");
-  //   const storedEmail = sessionStorage.getItem("email") || sessionStorage.getItem("userEmail");
-
-  //   if (storedName) {
-  //     setProfileName(storedName);
-  //   }
-
-  //   if (storedEmail) {
-  //     setProfileEmail(storedEmail);
-  //   }
-
-  //   setIsLoggedIn(Boolean(userId));
-  // }, []);
+  useEffect(() => {
+    getUserInfo()
+      .then((profile) => {
+        setProfileName(profile.personalInfo.name || "Alex Johnson");
+        setProfileEmail(profile.personalInfo.emailId || "alex.johnson@example.com");
+      })
+      .catch(() => {
+        // keep hardcoded fallback values
+      });
+  }, []);
 
   useEffect(() => {
     const closeOnOutsideClick = (event: MouseEvent) => {

@@ -76,6 +76,18 @@
   color: #cc3300;
 }
 
+.inputError {
+  border-color: #cc3300 !important;
+  box-shadow: 0 0 0 2px rgba(204, 51, 0, 0.1) !important;
+}
+
+.errorText {
+  font-size: 11px;
+  color: #cc3300;
+  margin-top: 3px;
+  display: block;
+}
+
 .select,
 .input {
   height: 38px;
@@ -165,6 +177,40 @@
   justify-content: flex-end;
   gap: 12px;
   flex-shrink: 0;
+}
+
+.successBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 24px 24px;
+  gap: 12px;
+  text-align: center;
+}
+
+.successIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #f0fdf4;
+  margin-bottom: 8px;
+}
+
+.successTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+  margin: 0;
+}
+
+.successSubtitle {
+  font-size: 13px;
+  color: #6b7280;
+  margin: 0;
 }
 
 .cancelButton {

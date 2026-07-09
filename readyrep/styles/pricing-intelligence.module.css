@@ -136,15 +136,16 @@
 /* ── Table ─────────────────────────────────────────────────── */
 .table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
 }
 
 .th {
   text-align: center;
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   color: #374151;
-  padding: 4px 6px 14px;
+  padding: 14px 6px 24px;
 }
 
 .thFirst {
@@ -201,7 +202,7 @@
 }
 
 .priceCell {
-  padding: 4px 4px;
+  padding: 0px 0px;
   text-align: center;
 }
 
@@ -214,6 +215,7 @@
   font-size: 13px;
   font-weight: 600;
   min-width: 120px;
+  /* margin-top: 15px; */
   justify-content: center;
 }
 
@@ -247,8 +249,8 @@
   color: #00A63E;
 }
 .lowest {
-  background: #ECFAFE;
-  color: #006000;
+  background: #DCFCE7;
+  color: #166534;
 }
 
 /* Selected column highlight */
@@ -280,7 +282,7 @@
 }
 
 .sidebar {
-  width: 300px;
+  width: 310px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -401,9 +403,9 @@
 
 .importantCard {
   background: #fffbe6;
-  border: 1px solid #fdc700;
+  /* border: 1px solid #fdc700; */
   border-radius: 8px;
-  padding: 16px;
+  padding: 10px 12px;
 }
 
 .importantTitle {
@@ -551,6 +553,28 @@
   background: #e5e7eb;
   flex-shrink: 0;
 }
+
+
+.recommendedHeader {
+  border-top: 2px solid #0b7d16;
+  border-left: 2px solid #8bc98b;
+  border-right: 2px solid #8bc98b;
+  border-top-left-radius: 8px;
+  border-top-right-radius: 8px;
+}
+
+.recommendedCell {
+  border-left: 2px solid #8bc98b;
+  border-right: 2px solid #8bc98b;
+  padding: 6px 0px;
+}
+
+.recommendedCellLastRow {
+  border-bottom: 2px solid #8bc98b;
+  border-bottom-left-radius: 8px;
+  border-bottom-right-radius: 8px;
+}
+
 
 /* ═══════════════════════════════════════════════════════════
    PRICING ALERTS

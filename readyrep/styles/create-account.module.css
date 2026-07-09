@@ -1,0 +1,693 @@
+.container {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f8fafc;
+  padding: 2rem 1rem;
+}
+
+.card {
+  width: 100%;
+  max-width: 600px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0px 4px 10px 0px rgba(0, 0, 0, 0.16);
+  overflow: hidden;
+}
+
+.header {
+  padding: 2.5rem 2.5rem 0rem 2rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3rem;
+}
+
+.logoSection {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+}
+
+.logo {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+}
+
+.title {
+  width: 152px;
+  height: 36px;
+}
+
+.content {
+  padding: 2.2rem;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 90%;
+  margin: 0 auto;
+}
+
+.pageTitle {
+  font-size: 20px;
+  font-family: "inter", sans-serif;
+  font-weight: 700;
+  color: #232122;
+  text-align: center;
+  margin: 0;
+  letter-spacing: -0.3px;
+}
+
+.sectionDivider {
+  font-size: 13px;
+  font-family: "inter", sans-serif;
+  font-weight: 600;
+  color: #007F00;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  border-bottom: 1.5px solid #e5e7eb;
+  padding-bottom: 6px;
+  margin-bottom: -4px;
+}
+
+.inputGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.label {
+  color: #232122;
+  font-family: "inter", sans-serif;
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 130%;
+  letter-spacing: 0.3px;
+}
+
+.input {
+  width: 100%;
+  padding: 12px 14px;
+  font-family: "inter", sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  color: #232122;
+  border: 1.5px solid #d1d5db;
+  border-radius: 3px;
+  transition: all 0.2s ease;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.input:focus {
+  border-color: #007F00;
+  box-shadow: 0 0 0 3px rgba(0, 127, 0, 0.1);
+}
+
+.input:hover:not(:focus) {
+  border-color: #999999;
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.threeCol {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 16px;
+}
+
+.errorMessage {
+  color: #dc2626;
+  font-size: 13px;
+  font-family: "inter", sans-serif;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-top: -8px;
+  line-height: 140%;
+}
+
+.successMessage {
+  color: #15803d;
+  font-size: 13px;
+  font-family: "inter", sans-serif;
+  background-color: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin-top: -8px;
+  line-height: 140%;
+}
+
+.submitButton {
+  width: 100%;
+  padding: 12px 24px;
+  background-color: #007F00;
+  color: white;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: "inter", sans-serif;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  letter-spacing: 0.5px;
+  box-sizing: border-box;
+}
+
+.submitButton:hover:not(:disabled) {
+  background-color: #005a00;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 127, 0, 0.25);
+}
+
+.submitButton:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(0, 127, 0, 0.2);
+}
+
+.submitButton:disabled {
+  background-color: #b3e0b3;
+  cursor: not-allowed;
+  opacity: 0.8;
+}
+
+.loginSection {
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 0;
+  margin-top: -4px;
+  flex-wrap: wrap;
+  text-align: center;
+}
+
+.loginText {
+  font-size: 15px;
+  color: #666666;
+  font-family: "inter", sans-serif;
+  font-weight: 500;
+}
+
+.loginLink {
+  font-size: 15px;
+  color: #007F00;
+  text-decoration: underline;
+  font-family: "inter", sans-serif;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+/* Responsive Design */
+@media (max-width: 640px) {
+  .container {
+    padding: 1rem;
+    align-items: flex-start;
+  }
+
+  .card {
+    max-width: 100%;
+    border-radius: 8px;
+  }
+
+  .header {
+    padding: 2rem 1.5rem 1.5rem;
+    gap: 2rem;
+  }
+
+  .content {
+    padding: 1.5rem;
+  }
+
+  .form {
+    gap: 16px;
+    width: 100%;
+  }
+
+  .twoCol {
+    grid-template-columns: 1fr;
+  }
+
+  .threeCol {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .submitButton {
+    padding: 11px 20px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 400px) {
+  .threeCol {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ─── Multi-step form ────────────────────────────────────────────────── */
+
+/* Steps 1 & 2: centred card page */
+.msPageWrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #f3f4f6;
+  padding: 2rem 1rem;
+}
+
+.msCard {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.10);
+  padding: 2.2rem 2.5rem 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.msCardTop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 1.4rem;
+}
+
+.msTitle {
+  font-size: 22px;
+  font-family: "inter", sans-serif;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 8px 0 0;
+  text-align: center;
+}
+
+.msSubtitle {
+  font-size: 13.5px;
+  font-family: "inter", sans-serif;
+  color: #6b7280;
+  margin: 2px 0 10px;
+  text-align: center;
+}
+
+/* Step indicator */
+.stepIndicator {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.stepItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.stepCircle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stepActive {
+  background-color: #007F00;
+}
+
+.stepDone {
+  background-color: #007F00;
+}
+
+.stepPending {
+  background-color: #ffffff;
+  border: 1.5px solid #d1d5db;
+}
+
+.stepLabel {
+  font-size: 11.5px;
+  font-family: "inter", sans-serif;
+  white-space: nowrap;
+}
+
+.stepLabelActive {
+  color: #007F00;
+  font-weight: 700;
+}
+
+.stepLabelInactive {
+  color: #9ca3af;
+  font-weight: 500;
+}
+
+.stepConnector {
+  flex: 1;
+  height: 2px;
+  background-color: #d1d5db;
+  margin-top: 18px; /* aligns with centre of 38px circle */
+}
+
+.stepConnectorDone {
+  background-color: #007F00;
+}
+
+/* Form fields area */
+.msFields {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Back / Continue buttons */
+.msButtonRow {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.msBackBtn {
+  flex: 1;
+  padding: 12px 20px;
+  background: #ffffff;
+  color: #374151;
+  font-size: 14.5px;
+  font-weight: 600;
+  font-family: "inter", sans-serif;
+  border: 1.5px solid #d1d5db;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.msBackBtn:hover:not(:disabled) {
+  border-color: #9ca3af;
+  color: #1a1a1a;
+}
+
+.msBackBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.msContinueBtn {
+  flex: 1.4;
+  padding: 12px 20px;
+  background: #007F00;
+  color: #ffffff;
+  font-size: 14.5px;
+  font-weight: 700;
+  font-family: "inter", sans-serif;
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+
+.msContinueBtn:hover:not(:disabled) {
+  background-color: #005f00;
+  box-shadow: 0 4px 12px rgba(0, 127, 0, 0.22);
+}
+
+.msContinueBtn:disabled {
+  background-color: #b3e0b3;
+  cursor: not-allowed;
+}
+
+/* Login link */
+.msLoginText {
+  text-align: center;
+  font-size: 13.5px;
+  color: #6b7280;
+  font-family: "inter", sans-serif;
+  margin: 0;
+}
+
+.msLoginLink {
+  color: #007F00;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ── Step 3: split layout ─────────────────────────────────────────── */
+
+.msSplitPage {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+/* Left green panel */
+.msGreenPanel {
+  width: 42%;
+  background-color: #007F00;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+}
+
+.msGreenPanel::before {
+  content: '';
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.12);
+  bottom: -90px;
+  right: -70px;
+}
+
+.msGreenPanel::after {
+  content: '';
+  position: absolute;
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.10);
+  bottom: 60px;
+  right: 50px;
+}
+
+.msGreenContent {
+  position: relative;
+  z-index: 1;
+  padding: 3rem 2.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  height: 100%;
+  justify-content: center;
+}
+
+.msPortalTitle {
+  font-size: 28px;
+  font-family: "inter", sans-serif;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 0 0 8px;
+}
+
+.msPortalUnderline {
+  width: 44px;
+  height: 3px;
+  background-color: #facc15;
+  border-radius: 2px;
+  margin-bottom: 14px;
+}
+
+.msPortalDesc {
+  font-size: 14px;
+  font-family: "inter", sans-serif;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.msFeatureList {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.msFeatureItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.msFeatureIcon {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.msFeatureText {
+  font-size: 14px;
+  font-family: "inter", sans-serif;
+  color: #ffffff;
+  font-weight: 500;
+}
+
+.msQuote {
+  font-size: 12.5px;
+  font-family: "inter", sans-serif;
+  color: rgba(255, 255, 255, 0.65);
+  line-height: 1.6;
+  font-style: italic;
+  margin: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+  padding-top: 1.2rem;
+}
+
+/* Right white panel */
+.msWhitePanel {
+  flex: 1;
+  background: #f3f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 2rem 1.5rem;
+}
+
+.msWhiteInner {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.10);
+  padding: 2.2rem 2.5rem 2rem;
+}
+
+/* Security heading inside right panel */
+.msSecurityHeading {
+  margin-bottom: 4px;
+}
+
+.msSecurityTitle {
+  font-size: 17px;
+  font-family: "inter", sans-serif;
+  font-weight: 700;
+  color: #1a1a1a;
+  margin: 0 0 4px;
+}
+
+.msSecuritySubtitle {
+  font-size: 13px;
+  font-family: "inter", sans-serif;
+  color: #6b7280;
+  margin: 0;
+}
+
+/* Password field with icons */
+.msPasswordWrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.msPasswordIconLeft {
+  position: absolute;
+  left: 12px;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+
+.msPasswordInput {
+  padding-left: 38px !important;
+  padding-right: 40px !important;
+}
+
+.msEyeBtn {
+  position: absolute;
+  right: 10px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  color: #9ca3af;
+}
+
+/* Password requirements box */
+.msRequirements {
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 12px 16px;
+}
+
+.msReqTitle {
+  font-size: 11px;
+  font-family: "inter", sans-serif;
+  font-weight: 700;
+  color: #6b7280;
+  letter-spacing: 0.6px;
+  margin: 0 0 8px;
+}
+
+.msReqList {
+  list-style: disc;
+  padding-left: 18px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.msReqList li {
+  font-size: 13px;
+  font-family: "inter", sans-serif;
+  color: #374151;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .msSplitPage {
+    flex-direction: column;
+  }
+  .msGreenPanel {
+    width: 100%;
+    min-height: 220px;
+  }
+  .msWhitePanel {
+    padding: 1.5rem 1rem;
+  }
+  .msCard,
+  .msWhiteInner {
+    padding: 1.6rem 1.4rem;
+  }
+}

@@ -99,14 +99,50 @@ const getToken = (): string => {
   return "";
 };
 
+const ALL_METER_OPTION: MeterOption = { id: "all", label: "All Meters" };
+
 export const UsageSummarySection = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedMeter, setSelectedMeter] = useState<MeterOption | null>(null);
+  const [selectedMeter, setSelectedMeter] = useState<MeterOption | null>(ALL_METER_OPTION);
   const [metersList, setMetersList] = useState<MeterOption[]>([]);
   const [apiData, setApiData] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  // Service Address state
+  const [serviceAddresses, setServiceAddresses] = useState<string[]>([]);
+  const [selectedAddress, setSelectedAddress] = useState<string | null>(null);
+  const [isServiceOpen, setIsServiceOpen] = useState(false);
+  const [serviceQuery, setServiceQuery] = useState("");
+  const serviceRef = useRef<HTMLDivElement>(null);
+
+  // Fetch service addresses on mount
+  useEffect(() => {
+    const fetchAddresses = async () => {
+      try {
+        const res = await fetch(`${BASE_URL}/api/GetRenewalAddressDD`, {
+          headers: { Authorization: `Bearer ${getToken()}` },
+        });
+        if (!res.ok) return;
+        const data: unknown = await res.json();
+        if (Array.isArray(data)) setServiceAddresses(data as string[]);
+      } catch {
+        // keep empty on error
+      }
+    };
+    fetchAddresses();
+  }, []);
+
+  // Close service dropdown on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (serviceRef.current && !serviceRef.current.contains(e.target as Node))
+        setIsServiceOpen(false);
+    };
+    if (isServiceOpen) document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, [isServiceOpen]);
 
   // Fetch meter dropdown on mount
   useEffect(() => {
@@ -119,7 +155,11 @@ export const UsageSummarySection = () => {
         const data: unknown = await res.json();
         const items = extractArray(data);
         if (items.length > 0) {
-          setMetersList(items.map(normalizeMeterItem));
+          setMetersList(
+            items
+              .map(normalizeMeterItem)
+              .filter((m) => String(m.id).toLowerCase() !== "all" && m.label.toLowerCase() !== "all")
+          );
         }
       } catch {
         // leave list empty on error
@@ -133,10 +173,8 @@ export const UsageSummarySection = () => {
     const fetchUsage = async () => {
       setLoading(true);
       try {
-        const meterId = selectedMeter?.id ?? "";
-        const url = meterId
-          ? `${BASE_URL}/api/GetMeterSummary?meterId=${encodeURIComponent(String(meterId))}`
-          : `${BASE_URL}/api/GetMeterSummary`;
+        const meterId = selectedMeter?.id ?? "all";
+        const url = `${BASE_URL}/api/GetMeterSummary?meterId=${encodeURIComponent(String(meterId))}`;
         const res = await fetch(url, {
           headers: { Authorization: `Bearer ${getToken()}` },
         });
@@ -178,9 +216,10 @@ export const UsageSummarySection = () => {
     setSearchQuery("");
   };
 
-  const displayLabel = selectedMeter
-    ? selectedMeter.label
-    : `All Meters (${metersList.length})`;
+  const displayLabel =
+    !selectedMeter || selectedMeter.id === "all"
+      ? `All Meters (${metersList.length})`
+      : selectedMeter.label;
 
   // Resolve each field: API value (if a valid primitive) ?? dummy fallback
   const d = apiData ?? {};
@@ -233,12 +272,75 @@ export const UsageSummarySection = () => {
     },
   ];
 
+  const filteredAddresses = serviceAddresses.filter((a) =>
+    a.toLowerCase().includes(serviceQuery.toLowerCase())
+  );
+  const serviceDisplayLabel = selectedAddress ?? "All Addresses";
+
   return (
-    <div className={styles.usageSummaryContainer}>
+    <div className={styles.usageSummaryWrapper}>
       <h2 className={styles.title}>USAGE SUMMARY</h2>
+      <div className={styles.usageSummaryContainer}>
 
       <div className={styles.header}>
-        <div className={styles.filterSection} ref={dropdownRef}>
+        <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
+
+          {/* Service Address dropdown */}
+          <div className={styles.filterSection} ref={serviceRef}>
+            <label className={styles.filterLabel}>Service Address</label>
+            <button
+              className={styles.dropdownButton}
+              onClick={() => setIsServiceOpen(!isServiceOpen)}
+              aria-expanded={isServiceOpen}
+              aria-haspopup="listbox"
+            >
+              <span>{serviceDisplayLabel}</span>
+              <ChevronDown size={18} className={isServiceOpen ? styles.chevronOpen : ""} />
+            </button>
+
+            {isServiceOpen && (
+              <div className={styles.dropdownMenu}>
+                <div className={styles.searchBox}>
+                  <Search size={18} className={styles.searchIcon} />
+                  <input
+                    type="text"
+                    placeholder="Search here..."
+                    value={serviceQuery}
+                    onChange={(e) => setServiceQuery(e.target.value)}
+                    className={styles.searchInput}
+                    autoFocus
+                  />
+                </div>
+                <ul className={styles.metersList} role="listbox">
+                  <li>
+                    <button
+                      className={`${styles.meterItem} ${styles.allOption}`}
+                      onClick={() => { setSelectedAddress(null); setIsServiceOpen(false); setServiceQuery(""); }}
+                      role="option"
+                      aria-selected={selectedAddress === null}
+                    >
+                      All Addresses
+                    </button>
+                  </li>
+                  {filteredAddresses.map((addr) => (
+                    <li key={addr}>
+                      <button
+                        className={styles.meterItem}
+                        onClick={() => { setSelectedAddress(addr); setIsServiceOpen(false); setServiceQuery(""); }}
+                        role="option"
+                        aria-selected={selectedAddress === addr}
+                      >
+                        {addr}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          {/* Meter dropdown */}
+          <div className={styles.filterSection} ref={dropdownRef}>
           <label className={styles.filterLabel}>Meter</label>
           <button
             className={styles.dropdownButton}
@@ -264,11 +366,17 @@ export const UsageSummarySection = () => {
                 />
               </div>
 
-              {/* <div className={styles.metersHeader}>
-                All Meters ({filteredMeters.length})
-              </div> */}
-
               <ul className={styles.metersList} role="listbox">
+                <li>
+                  <button
+                    className={`${styles.meterItem} ${styles.allOption}`}
+                    onClick={() => { setSelectedMeter(ALL_METER_OPTION); setIsDropdownOpen(false); setSearchQuery(""); }}
+                    role="option"
+                    aria-selected={selectedMeter?.id === "all"}
+                  >
+                    All Meters ({metersList.length})
+                  </button>
+                </li>
                 {filteredMeters.map((meter) => (
                   <li key={meter.id}>
                     <button
@@ -284,6 +392,8 @@ export const UsageSummarySection = () => {
               </ul>
             </div>
           )}
+          </div>
+
         </div>
         <span className={styles.lastUpdated}>Last Updated On: {resolvedLastUpdated}</span>
       </div>
@@ -295,7 +405,9 @@ export const UsageSummarySection = () => {
             <div key={metric.id} className={styles.metricCard}>
               <div className={styles.metricMainRow}>
                 <div className={styles.metricHeader}>
-                  <IconComponent size={24} className={styles.icon} />
+                  <div className={styles.iconBase}>
+                    <IconComponent size={24} className={styles.icon} />
+                  </div>
                 </div>
                 <div className={styles.metricContent}>
                   <div className={styles.metricLabel}>{metric.label}</div>
@@ -304,10 +416,10 @@ export const UsageSummarySection = () => {
                     {metric.unit && (
                       <span className={styles.unit}> {metric.unit}</span>
                     )}
+                    {metric.subtext && (
+                      <span className={styles.subtext}> {metric.subtext}</span>
+                    )}
                   </div>
-                  {metric.subtext && (
-                    <div className={styles.subtext}>{metric.subtext}</div>
-                  )}
                 </div>
               </div>
               {metric.badge && (
@@ -333,6 +445,7 @@ export const UsageSummarySection = () => {
             </div>
           );
         })}
+      </div>
       </div>
     </div>
   );

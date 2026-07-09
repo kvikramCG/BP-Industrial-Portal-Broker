@@ -3,12 +3,12 @@
 import { MetricsBar } from "./MetricsBar";
 import { ExpiringAlert } from "./ExpiringAlert";
 import { useState, useEffect } from "react";
+import axios from "axios";
 import { Filters } from "./Filters";
 import { ContractsTable } from "./ContractsTable";
 import { PricingIntelligence } from "./PricingIntelligence";
 import styles from "../../../styles/contracts.module.css";
 import { type Contract, overrideContractStatus } from "../data/contractsData";
-import axios from "axios";
 
 export function ContractsPage() {
     const [allContracts, setAllContracts] = useState<Contract[]>([]);
@@ -25,13 +25,15 @@ export function ContractsPage() {
             try {
                 setLoading(true);
                 setError(null);
-                const res = await axios.get("https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/GetContracts", {
-                    headers: {
-                        "Content-Type": "application/json",
-                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-                    }
-                });
-                const data = res.data;
+                const accessToken =
+                    sessionStorage.getItem("accessToken") ||
+                    process.env.NEXT_PUBLIC_AUTH_TOKEN ||
+                    "";
+                const response = await axios.get(
+                    "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net/api/GetContracts",
+                    { headers: { Authorization: `Bearer ${accessToken}` } }
+                );
+                const data = response.data;
 
                 // Support both a direct array and wrapped { contracts: [...] }
                 const raw: Record<string, unknown>[] = Array.isArray(data)
@@ -75,12 +77,29 @@ export function ContractsPage() {
             <h1 className={styles.contractHeaderMain}>Contracts</h1>
 
             <MetricsBar />
-            {/* <ExpiringAlert contracts={allContracts} onRenew={handleRenew} /> */}
 
             <PricingIntelligence />
 
             <div className={styles.allContractsSection}>
                 <h2 className={styles.allContractsHeading}>ALL CONTRACTS</h2>
+                
+                <div className={styles.toggle}>
+                
+                    <button
+                        className={filterTab === "active" ? styles.activeBtn : styles.inactiveBtn}
+                        onClick={() => setFilterTab("active")}
+                    >
+                        Active
+                    </button>
+                
+                    <button
+                        className={filterTab === "inactive" ? styles.activeBtn : styles.inactiveBtn}
+                        onClick={() => setFilterTab("inactive")}
+                    >
+                        Inactive
+                    </button>
+                
+                </div>
             </div>
 
             <Filters

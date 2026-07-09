@@ -18,7 +18,7 @@ export default function HomePage() {
       <Suspense fallback={null}>
         <Navbar />
       </Suspense>
-      <div style={{ background: "#28519e", minHeight: "100vh" }}>
+      <div style={{ background: "#F8F8F8", minHeight: "100vh" }}>
         <div style={{ minHeight: "fit-content" }}>
           <HeroSection />
         </div>
