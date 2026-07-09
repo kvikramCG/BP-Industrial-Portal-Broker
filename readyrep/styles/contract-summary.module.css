@@ -10,14 +10,14 @@
 }
 
 .title {
-  font-family: var(--font-inter), sans-serif;
-  font-size: 16px;
-  font-weight: 700;
+  font-family: var(--font-inter), roboto;
+  font-size: 20px;
+  font-weight: 600;
+  font-style: semibold;
   letter-spacing: 0px;
-  color: #1f2521;
+  color: #252530;
   margin-bottom: 12px;
 }
-
 
 .header {
   display: flex;
@@ -35,7 +35,7 @@
 }
 
 .filterLabel {
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), roboto;
   font-size: 12px;
   font-weight: 500;
   color: #666666;
@@ -51,7 +51,7 @@
   border-radius: 6px;
   background: #ffffff;
   cursor: pointer;
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), roboto;
   font-size: 13px;
   color: #1f2521;
   width: fit-content;
@@ -63,6 +63,26 @@
 .dropdownButton:hover {
   border-color: #9ca3af;
 }
+
+/* --- Added specific dropdown button dimensions --- */
+.serviceDropdownButton {
+  width: 282px;
+  height: 32px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+}
+
+.contractDropdownButton {
+  width: 200px;
+  height: 32px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+}
+/* ------------------------------------------------ */
 
 .chevronOpen {
   transform: rotate(180deg);
@@ -122,7 +142,7 @@
 }
 
 .contractsHeader {
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), roboto;
   font-size: 13px;
   font-weight: 600;
   color: #1f2521;
@@ -163,7 +183,7 @@
   border: none;
   background: transparent;
   cursor: pointer;
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), roboto;
   font-size: 13px;
   color: #111827;
   text-align: left;
@@ -199,7 +219,7 @@
   border-radius: 6px;
   background: #ffffff;
   cursor: pointer;
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), roboto;
   font-size: 13px;
   color: #1f2521;
   min-width: 200px;
@@ -212,7 +232,7 @@
 .lastUpdated {
   display: inline-flex;
   align-items: center;
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), roboto;
   font-size: 12px;
   color: #4b5563;
   background: #eef1f4;
@@ -253,7 +273,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), roboto;
   font-size: 9px;
   font-weight: 700;
   line-height: 1;
@@ -330,7 +350,7 @@
 }
 
 .metricLabel {
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), roboto;
   font-size: 12px;
   font-weight: 600;
   color: #666666;
@@ -339,7 +359,7 @@
 }
 
 .metricValue {
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), roboto;
   font-size: 24px;
   font-weight: 700;
   color: #1f2521;
@@ -369,7 +389,7 @@
   border-radius: 999px;
   background: #efd4cc;
   color: #b3261e;
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), roboto;
   font-size: 11px;
   font-weight: 500;
   line-height: 1.2;
@@ -383,7 +403,7 @@
   border-radius: 999px;
   background: #dbeafe;
   color: #1d4ed8;
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), roboto;
   font-size: 11px;
   font-weight: 500;
   line-height: 1.2;
