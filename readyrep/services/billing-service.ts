@@ -383,43 +383,20 @@ export const getInvoiceDetail = async (invoiceId: string): Promise<InvoiceDetail
 	const payload = await requestJson<unknown>("GetInvoiceDetail", { method: "GET" }, { invoiceId });
 	const details = asRecord(payload);
 
-	// The API returns chargeBreakdown as a named-field object, not an array.
-	// e.g. { energyCharge, capacityCharge, renewableEnergyCharge, losses, transmissionCharge, taxes, total }
-	const rawChargeBreakdown = readValue(details, ["chargeBreakdown", "ChargeBreakdown"]);
-	const chargeBreakdownObj = asRecord(rawChargeBreakdown);
-	const chargeRows = getFirstArray(rawChargeBreakdown);
-
-	// totalAmount lives inside chargeBreakdown.total in the actual API response.
-	const totalAmount =
-		"total" in chargeBreakdownObj || "Total" in chargeBreakdownObj
-			? toNumber(chargeBreakdownObj["total"] ?? chargeBreakdownObj["Total"])
-			: readNumber(details, ["totalAmount", "totalDue", "TotalAmount", "TotalDue"]);
-
+	const totalAmount = readNumber(details, ["totalAmount", "totalDue", "TotalAmount", "TotalDue"]);
+	const chargeRows = getFirstArray(readValue(details, ["chargeBreakdown", "ChargeBreakdown"]));
 	const meterRows = getFirstArray(readValue(details, ["meterCharges", "MeterCharges"]));
 
-	let chargeBreakdown: ChargeBreakdown[];
-	if (chargeRows.length > 0) {
-		// Future-compatible: array of { label, amount } objects
-		chargeBreakdown = chargeRows.map((row, index) => {
-			const record = asRecord(row);
-			return {
-				label: readString(record, ["label", "name", "Label", "Name"], `Charge ${index + 1}`),
-				amount: readNumber(record, ["amount", "Amount"]),
-			};
-		});
-	} else if (Object.keys(chargeBreakdownObj).length > 0) {
-		// Named-field object format — current API response structure
-		chargeBreakdown = [
-			{ label: "Energy charge", amount: toNumber(chargeBreakdownObj["energyCharge"] ?? chargeBreakdownObj["EnergyCharge"]) },
-			{ label: "Capacity charge", amount: toNumber(chargeBreakdownObj["capacityCharge"] ?? chargeBreakdownObj["CapacityCharge"]) },
-			{ label: "Renewable energy charge", amount: toNumber(chargeBreakdownObj["renewableEnergyCharge"] ?? chargeBreakdownObj["RenewableEnergyCharge"]) },
-			{ label: "Losses", amount: toNumber(chargeBreakdownObj["losses"] ?? chargeBreakdownObj["Losses"]) },
-			{ label: "Transmission charge", amount: toNumber(chargeBreakdownObj["transmissionCharge"] ?? chargeBreakdownObj["TransmissionCharge"]) },
-			{ label: "Taxes", amount: toNumber(chargeBreakdownObj["taxes"] ?? chargeBreakdownObj["Taxes"]) },
-		];
-	} else {
-		chargeBreakdown = buildFallbackChargeBreakdown(totalAmount);
-	}
+	const chargeBreakdown =
+		chargeRows.length > 0
+			? chargeRows.map((row, index) => {
+					const record = asRecord(row);
+					return {
+						label: readString(record, ["label", "name", "Label", "Name"], `Charge ${index + 1}`),
+						amount: readNumber(record, ["amount", "Amount"]),
+					};
+				})
+			: buildFallbackChargeBreakdown(totalAmount);
 
 	const meterCharges =
 		meterRows.length > 0
