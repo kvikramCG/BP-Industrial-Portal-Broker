@@ -344,13 +344,15 @@
 .inviteOverlay {
   position: fixed;
   inset: 0;
+
   display: flex;
-  align-items: center;
   justify-content: center;
-  background: rgba(0, 0, 0, 0.22);
+  align-items: center;
+
+  background: rgba(0, 0, 0, 0.4);
+
   z-index: 9999;
 }
-
 
 
 .inviteModal {
@@ -729,11 +731,17 @@
 .newUserModal {
   width: 500px;
   max-width: 90vw;
+  max-height: 90vh;
+
   background: #ffffff;
   border-radius: 4px;
-  overflow: hidden;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
 }
+
 
 .newUserHeader {
   display: flex;
@@ -915,4 +923,106 @@
   .newUserModal {
     width: 95vw;
   }
+}
+
+.invitationSentBanner {
+  margin: 0 18px 16px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #eef8ee;
+  border: 1px solid #c7e5c7;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.invitationSentIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #008000;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.invitationSentTitle {
+  margin: 0 0 4px;
+  color: #008000;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.invitationSentText {
+  margin: 0;
+  color: #333;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.invitationSentSubText {
+  margin: 4px 0 0;
+  color: #666;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.activeStatus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  
+  min-width: 58px;
+  height: 20px;
+
+  background: #008000;
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  border-radius: 2px;
+}
+
+.inactiveStatus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 58px;
+  height: 20px;
+
+  background: #c2c2c2;
+  color: black;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  border-radius: 2px;
+}
+
+.pendingStatus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 58px;
+  height: 20px;
+
+  background: #f0ad00;
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  border-radius: 2px;
+}
+
+.pendingStatus {
+  background: #f4a300;
+  color: #ffffff;
 }

@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import type React from "react";
 import { ChevronDown, Search } from "lucide-react";
 import styles from "@/styles/all-users-section.module.css";
-import { useRouter } from "next/navigation";
-
+import axios from "axios";
 const BASE_URL =
   "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net";
 
@@ -18,55 +17,9 @@ type UserRow = {
   createdOn: string;
   lastLogin: string;
   lastLogout: string;
-  status: "active" | "muted" | "pending";
+  status: "active" | "inactive" | "pending";
 };
 
-const DUMMY_USERS: UserRow[] = [
-  {
-    userId: "AM001",
-    name: "Maria Smith",
-    accountLevel: "ADMIN",
-    email: "Maria.Smith@example.com",
-    phone: "678-785-5354",
-    createdOn: "8/18/2025",
-    lastLogin: "8/18/2025 3:00 PM",
-    lastLogout: "8/18/2025 3:00 PM",
-    status: "pending",
-  },
-  {
-    userId: "AM002",
-    name: "Alex Johnson",
-    accountLevel: "SUPER ADMIN",
-    email: "Alex.Johnson@example.com",
-    phone: "678-785-5452",
-    createdOn: "8/16/2025",
-    lastLogin: "8/16/2025 3:00 PM",
-    lastLogout: "8/16/2025 3:00 PM",
-    status: "active",
-  },
-  {
-    userId: "AM003",
-    name: "Emily Davis",
-    accountLevel: "ADMIN",
-    email: "Emily.Davis@example.com",
-    phone: "678-785-5451",
-    createdOn: "8/12/2025",
-    lastLogin: "8/12/2025 3:00 PM",
-    lastLogout: "8/12/2025 3:00 PM",
-    status: "muted",
-  },
-  {
-    userId: "AM004",
-    name: "David Brown",
-    accountLevel: "SUPER ADMIN",
-    email: "David.Brown@example.com",
-    phone: "678-785-5054",
-    createdOn: "8/11/2025",
-    lastLogin: "8/11/2025 3:00 PM",
-    lastLogout: "8/11/2025 3:00 PM",
-    status: "active",
-  },
-];
 
 const s = (val: unknown) => (val != null ? String(val).trim() : "");
 
@@ -111,17 +64,23 @@ const normalizeUser = (item: unknown): UserRow | null => {
     ) || [firstName, lastName].filter(Boolean).join(" ");
   if (!fullName) return null;
   const rawLevel = s(
-    obj.accountLevel ?? obj.AccountLevel ?? obj.role ?? obj.Role ?? "ADMIN",
+    obj.accountType ??
+      obj.AccountType ??
+      obj.accountLevel ??
+      obj.AccountLevel ??
+      "ADMIN",
   ).toUpperCase();
+
   const accountLevel: UserRow["accountLevel"] = rawLevel.includes("SUPER")
     ? "SUPER ADMIN"
     : "ADMIN";
   const rawStatus = s(obj.status ?? obj.Status ?? "active").toLowerCase();
+
   const status: UserRow["status"] =
-    rawStatus === "muted"
-      ? "muted"
-      : rawStatus === "pending"
-        ? "pending"
+    rawStatus === "pending"
+      ? "pending"
+      : rawStatus === "inactive"
+        ? "inactive"
         : "active";
   return {
     userId: s(
@@ -229,15 +188,6 @@ function TooltipIcon({
   );
 }
 
-const initialInviteForm = {
-  firstName: "",
-  lastName: "",
-  email: "",
-  phone: "",
-  accountLevel: "Admin" as "Admin" | "Super Admin",
-};
-type InviteErrors = Partial<Record<keyof typeof initialInviteForm, string>>;
-
 const PAGE_SIZE_OPTIONS = [5, 10, 25, 50];
 
 type UserRoles = {
@@ -273,9 +223,9 @@ const defaultUser: AddUserForm = {
     usageReportingContact: true,
   },
 };
+
 export function AllUsersSection() {
-  const router = useRouter();
-  const [users, setUsers] = useState<UserRow[]>(DUMMY_USERS);
+  const [users, setUsers] = useState<UserRow[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [pageSize, setPageSize] = useState(5);
   const [showPageSizeMenu, setShowPageSizeMenu] = useState(false);
@@ -283,11 +233,8 @@ export function AllUsersSection() {
   const [validationError, setValidationError] = useState("");
   const [isInviteOpen, setIsInviteOpen] = useState(false);
   const [newUser, setNewUser] = useState(defaultUser);
-  const [inviteForm, setInviteForm] = useState(initialInviteForm);
-  const [inviteErrors, setInviteErrors] = useState<InviteErrors>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
   const [showInviteSuccess, setShowInviteSuccess] = useState(false);
+  const [isInviting, setIsInviting] = useState(false);
 
   // ── Reset Password modal state ─────────────────────────────────────────
   const [resetPwRow, setResetPwRow] = useState<{
@@ -306,7 +253,7 @@ export function AllUsersSection() {
   const [showResetSuccess, setShowResetSuccess] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  const handleAddUser = () => {
+  const handleAddUser = async () => {
     const user = newUser;
 
     if (!user.name.trim()) {
@@ -314,17 +261,86 @@ export function AllUsersSection() {
       return;
     }
 
+    if (!user.title.trim()) {
+      setValidationError("Title is required.");
+      return;
+    }
+
     if (!user.email.trim()) {
       setValidationError("Email is required.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user.email)) {
+      setValidationError("Enter a valid email address.");
+      return;
+    }
+
+    if (!user.phone.trim()) {
+      setValidationError("Phone number is required.");
       return;
     }
 
     setValidationError("");
 
-    console.log(newUser);
-    // setIsInviteOpen(false);
-    setShowInviteSuccess(true);
-    
+    try {
+      setIsInviting(true);
+
+      const { data } = await axios.post(
+        `${BASE_URL}/api/InviteUser`,
+        {
+          name: user.name,
+          title: user.title,
+          emailId: user.email,
+          phone: user.phone,
+
+          primaryAccountHolder: user.roles.primaryAccountHolder,
+
+          portalAdministrator: user.roles.portalAdministrator,
+
+          contractRenewalContact: user.roles.contractRenewalContact,
+
+          billingContact: user.roles.billingContact,
+
+          accountsPayableContact: user.roles.accountsPayableContact,
+
+          taxExemptionContact: user.roles.taxExemptionContact,
+
+          usageReportingContact: user.roles.usageReportingContact,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${getToken()}`,
+            "Content-Type": "application/json",
+          },
+        },
+      );
+
+      console.log("Invite Success:", data);
+
+      /*
+      Sample response:
+
+      {
+        name: "Alex John",
+        emailId: "abc@test.com",
+        role: "billing",
+        message: "Invitation 'abc@test.com' successfully."
+      }
+    */
+
+      setShowInviteSuccess(true);
+
+      await fetchUsersFromApi();
+    } catch (error: any) {
+      console.error("Invite Error:", error);
+
+      setValidationError(
+        error?.response?.data?.message ??
+          "Failed to send invitation. Please try again.",
+      );
+    } finally {
+      setIsInviting(false);
+    }
   };
 
   // ── Fetch users (callable on mount + after invite) ────────────────────────
@@ -383,73 +399,14 @@ export function AllUsersSection() {
   };
 
   // ── Invite form ────────────────────────────────────────────────────────
-  const handleInviteChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setInviteForm((prev) => ({ ...prev, [name]: value }));
-    if (inviteErrors[name as keyof InviteErrors]) {
-      setInviteErrors((prev) => ({ ...prev, [name]: undefined }));
-    }
+
+  const closeInviteModal = () => {
+    setIsInviteOpen(false);
+
+    setNewUser(defaultUser);
+    setValidationError("");
+    setShowInviteSuccess(false);
   };
-
-  const validateInvite = (): boolean => {
-    const errs: InviteErrors = {};
-    if (!inviteForm.firstName.trim())
-      errs.firstName = "First name is required.";
-    if (!inviteForm.lastName.trim()) errs.lastName = "Last name is required.";
-    if (!inviteForm.email.trim()) {
-      errs.email = "Email is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteForm.email)) {
-      errs.email = "Enter a valid email address.";
-    }
-    if (!inviteForm.phone.trim()) errs.phone = "Phone is required.";
-    setInviteErrors(errs);
-    return Object.keys(errs).length === 0;
-  };
-
-  const handleInviteSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validateInvite()) return;
-    setIsSubmitting(true);
-    try {
-      const res = await fetch(`${BASE_URL}/api/InviteUser`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify({
-          FirstName: inviteForm.firstName,
-          LastName: inviteForm.lastName,
-          EmailId: inviteForm.email,
-          AccountLevel: inviteForm.accountLevel,
-          Phone: inviteForm.phone,
-        }),
-      });
-      if (!res.ok) throw new Error("Invite failed");
-      closeInviteModal();
-      // Refresh table and jump to the page containing the new user
-      const refreshed = await fetchUsersFromApi();
-      const count = refreshed.length > 0 ? refreshed.length : users.length + 1;
-      setSearchQuery("");
-      setCurrentPage(Math.ceil(count / pageSize));
-      setShowSuccess(true);
-    } catch {
-      // keep modal open on error
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-const closeInviteModal = () => {
-  setIsInviteOpen(false);
-
-  setNewUser(defaultUser);
-  setValidationError("");
-  setShowInviteSuccess(false);
-
-  setInviteForm(initialInviteForm);
-  setInviteErrors({});
-};
 
   const closeResetPwModal = () => {
     setResetPwRow(null);
@@ -458,47 +415,106 @@ const closeInviteModal = () => {
   };
 
   // ── Resend Invite ──────────────────────────────────────────────────
-  const handleResendInvite = (_row: UserRow) => {
-    setShowSuccess(true);
+  const handleResendInvite = async (row: UserRow) => {
+    try {
+      const { data } = await axios.post(
+        `${BASE_URL}/api/ReSendInviteUser`,
+        null,
+        {
+          params: {
+            userId: row.userId,
+            name: row.name,
+            emailId: row.email,
+          },
+          headers: {
+            Authorization: `Bearer ${getToken()}`,
+          },
+        },
+      );
+
+      if (data === true) {
+        alert("Invitation resent successfully.");
+      } else {
+        setActionError("Failed to resend invitation.");
+      }
+    } catch (error) {
+      console.error(error);
+      setActionError("Failed to resend invitation.");
+    }
   };
 
   // ── Deactivate ─────────────────────────────────────────────────────────
   const handleDeactivate = async (userId: string, email: string) => {
     try {
-      const res = await fetch(
-        `${BASE_URL}/api/DeactivateUser?userId=${encodeURIComponent(userId)}`,
-        { method: "POST", headers: { Authorization: `Bearer ${getToken()}` } },
+      const { data } = await axios.post(
+        `${BASE_URL}/api/DeactivateUser`,
+        null,
+        {
+          params: {
+            userId,
+          },
+          headers: {
+            Authorization: `Bearer ${getToken()}`,
+          },
+        },
       );
-      if (!res.ok) {
-        setActionError("Failed to deactivate user. Please try again.");
-        return;
-      }
+
+      /*
+    Response:
+
+    {
+      userId: "10",
+      name: "Manas Arora",
+      status: "Inactive",
+      message: "User 'Manas Arora' has been deactivated successfully."
+    }
+    */
+
       setUsers((prev) =>
         prev.map((u) =>
           u.userId === userId || u.email === email
-            ? { ...u, status: "muted" }
+            ? {
+                ...u,
+                status:
+                  data?.status?.toLowerCase() === "inactive"
+                    ? "inactive"
+                    : "active",
+              }
             : u,
         ),
       );
-    } catch {
-      setActionError("Network error. Could not deactivate user.");
+    } catch (error: any) {
+      setActionError(
+        error?.response?.data?.message || "Failed to deactivate user.",
+      );
     }
   };
   // ── Activate Account ───────────────────────────────────────────────────
   const handleActivateAccount = async (userId: string, email: string) => {
     try {
-      const res = await fetch(
-        `${BASE_URL}/api/DeactivateUser?userId=${encodeURIComponent(userId)}`,
-        { method: "POST", headers: { Authorization: `Bearer ${getToken()}` } },
+      const { data } = await axios.post(
+        `${BASE_URL}/api/DeactivateUser`,
+        null,
+        {
+          params: {
+            userId,
+          },
+          headers: {
+            Authorization: `Bearer ${getToken()}`,
+          },
+        },
       );
-      if (!res.ok) {
-        setActionError("Failed to activate account. Please try again.");
+      if (!data?.status) {
+        setActionError("Failed to activate account.");
         return;
       }
       setUsers((prev) =>
         prev.map((u) =>
           u.userId === userId || u.email === email
-            ? { ...u, status: "active" }
+            ? {
+                ...u,
+                status: data.status.toLowerCase() as UserRow["status"],
+              }
             : u,
         ),
       );
@@ -507,37 +523,59 @@ const closeInviteModal = () => {
     }
   };
   // ── Change Permission ──────────────────────────────────────────────────
-  const handleChangePermission = async (
-    userId: string,
-    email: string,
-    currentLevel: "ADMIN" | "SUPER ADMIN",
-  ) => {
-    const newLevel = currentLevel === "ADMIN" ? "Super Admin" : "Admin";
-    // Optimistic update — flip icon immediately (API not yet complete)
-    setUsers((prev) =>
-      prev.map((u) =>
-        u.userId === userId || u.email === email
-          ? {
-              ...u,
-              accountLevel:
-                newLevel === "Super Admin" ? "SUPER ADMIN" : "ADMIN",
-            }
-          : u,
-      ),
-    );
-    try {
-      await fetch(`${BASE_URL}/api/ChangePermission`, {
-        method: "POST",
+const handleChangePermission = async (
+  userId: string,
+  email: string,
+  currentLevel: "ADMIN" | "SUPER ADMIN",
+) => {
+const newLevel = "ADMIN";
+  try {
+    const { data } = await axios.post(
+      `${BASE_URL}/api/ChangePermission`,
+      {
+        UserId: userId,
+        AccountLevel: newLevel,
+      },
+      {
         headers: {
-          "Content-Type": "application/json",
           Authorization: `Bearer ${getToken()}`,
+          "Content-Type": "application/json",
         },
-        body: JSON.stringify({ UserId: userId, AccountLevel: newLevel }),
-      });
-    } catch {
-      /* API not yet complete — silently ignore */
+      },
+    );
+
+    console.log("Change Permission Response:", data);
+
+    /*
+    Response:
+
+    {
+      userId: "10",
+      name: "Manas Arora",
+      message:
+        "Permission for 'Manas Arora'
+         changed from 'super admin'
+         to 'ADMIN' successfully."
     }
-  };
+    */
+
+    setUsers((prev) =>
+  prev.map((u) =>
+    u.userId === userId || u.email === email
+      ? {
+          ...u,
+          accountLevel: "ADMIN",
+        }
+      : u,
+  ),
+);
+  } catch (error: any) {
+    setActionError(
+      error?.response?.data?.message ||
+        "Failed to change permission.",
+    );
+  }
+};
 
   // ── Reset Password ─────────────────────────────────────────────────────
   const handleResetPasswordSubmit = async (e: React.FormEvent) => {
@@ -607,7 +645,7 @@ const closeInviteModal = () => {
             className={styles.inviteButton}
             onClick={() => setIsInviteOpen(true)}
           >
-            Invite User
+            Add New User
           </button>
         </div>
 
@@ -699,6 +737,7 @@ const closeInviteModal = () => {
                   <th>CREATED ON</th>
                   <th>LAST LOGIN</th>
                   <th>LAST LOGOUT</th>
+                  <th>IS ACTIVE</th>
                   <th>ACTION</th>
                 </tr>
               </thead>
@@ -706,7 +745,7 @@ const closeInviteModal = () => {
                 {pageRows.length === 0 ? (
                   <tr>
                     <td
-                      colSpan={8}
+                      colSpan={9}
                       style={{
                         textAlign: "center",
                         padding: "20px",
@@ -718,7 +757,7 @@ const closeInviteModal = () => {
                   </tr>
                 ) : (
                   pageRows.map((row, index) => {
-                    const muted = row.status === "muted";
+                    const inactive = row.status === "inactive";
                     const pending = row.status === "pending";
                     return (
                       <tr
@@ -742,6 +781,25 @@ const closeInviteModal = () => {
                         <td>{row.createdOn}</td>
                         <td>{row.lastLogin}</td>
                         <td>{row.lastLogout}</td>
+
+                        <td>
+                          <span
+  className={
+    row.status === "active"
+      ? styles.activeStatus
+      : row.status === "pending"
+        ? styles.pendingStatus
+        : styles.inactiveStatus
+  }
+>
+                            {row.status === "active"
+                              ? "ACTIVE"
+                              : row.status === "pending"
+                                ? "PENDING"
+                                : "INACTIVE"}
+                          </span>
+                        </td>
+
                         <td>
                           <div className={styles.actionGroup}>
                             {pending ? (
@@ -761,7 +819,7 @@ const closeInviteModal = () => {
                                   />
                                 </button>
                               </TooltipIcon>
-                            ) : !muted ? (
+                            ) : !inactive ? (
                               <>
                                 <TooltipIcon label="Reset password">
                                   <button
@@ -994,7 +1052,7 @@ const closeInviteModal = () => {
                   </div>
 
                   <div>
-                    <label>Title</label>
+                    <label>Title *</label>
                     <input
                       value={newUser.title}
                       onChange={(e) =>
@@ -1020,7 +1078,7 @@ const closeInviteModal = () => {
                   </div>
 
                   <div>
-                    <label>Phone number</label>
+                    <label>Phone number *</label>
                     <input
                       value={newUser.phone}
                       onChange={(e) =>
@@ -1200,41 +1258,27 @@ const closeInviteModal = () => {
                   {validationError}
                 </p>
               )}
-{showInviteSuccess && (
-  <div className={styles.successToast}>
-    <div className={styles.successIconWrap}>
-      ✓
-    </div>
+              {showInviteSuccess && (
+                <div className={styles.invitationSentBanner}>
+                  <div className={styles.invitationSentIcon}>✓</div>
 
-    <h3 className={styles.successToastTitle}>
-      User Added Successfully
-    </h3>
+                  <div>
+                    <p className={styles.invitationSentTitle}>
+                      Invitation Sent Successfully
+                    </p>
 
-    <p className={styles.successToastText}>
-      An invitation has been generated for the new user.
-    </p>
+                    <p className={styles.invitationSentText}>
+                      An invitation email has been sent to{" "}
+                      <strong>{newUser.email}</strong>.
+                    </p>
 
-    <p className={styles.successToastSubText}>
-      Click below to continue with password setup.
-    </p>
-
-    <div className={styles.successToastFooter}>
-      <button
-        type="button"
-        className={styles.successToastOk}
-        onClick={() => {
-          setShowInviteSuccess(false);
-          setIsInviteOpen(false);
-          setNewUser(defaultUser);
-
-          router.push("/auth/set-password");
-        }}
-      >
-        Set Password
-      </button>
-    </div>
-  </div>
-)}
+                    <p className={styles.invitationSentSubText}>
+                      The user can use the link in the email to create a
+                      password and access the portal.
+                    </p>
+                  </div>
+                </div>
+              )}
               {/* Footer */}
               <div className={styles.newUserFooter}>
                 <button
@@ -1242,15 +1286,20 @@ const closeInviteModal = () => {
                   className={styles.cancelButton}
                   onClick={closeInviteModal}
                 >
-                  Cancel
+                  {showInviteSuccess ? "Close" : "Cancel"}
                 </button>
 
                 <button
-                  type="submit"
+                  type="button"
                   className={styles.addUserButton}
                   onClick={handleAddUser}
+                  disabled={isInviting || showInviteSuccess}
                 >
-                  Add User
+                  {isInviting
+                    ? "Sending..."
+                    : showInviteSuccess
+                      ? "Invitation Sent"
+                      : "Add User"}
                 </button>
               </div>
             </div>
@@ -1356,22 +1405,6 @@ const closeInviteModal = () => {
           </div>
         )}
       </section>
-
-      {/* ── Success toast (same style as Create Support Case) ────────────── */}
-      {showSuccess && (
-        <div className={styles.successToast}>
-          <p className={styles.successToastText}>User invited successfully</p>
-          <div className={styles.successToastFooter}>
-            <button
-              type="button"
-              className={styles.successToastOk}
-              onClick={() => setShowSuccess(false)}
-            >
-              OK
-            </button>
-          </div>
-        </div>
-      )}
 
       {showResetSuccess && (
         <div className={styles.successToast}>
