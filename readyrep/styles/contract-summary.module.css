@@ -447,3 +447,74 @@
     font-size: 12px;
   }
 }
+
+/* Add these styles for the utilization card */
+
+/* Contract Utilization card - matching Usage vs Contracted style */
+.utilizationValue {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.utilizationPercentage {
+  font-family: var(--font-inter), roboto;
+  font-size: 24px;
+  font-weight: 700;
+  color: black;
+  line-height: 1.2;
+}
+
+.utilizationLabel {
+  font-family: var(--font-inter), roboto;
+  font-size: 14px;
+  color: #666666;
+  font-weight: 500;
+}
+
+.detailsRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.neutralBadge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border-radius: 999px;
+  background: #d2d3d6;
+  color: #2f323a;
+  font-family: var(--font-inter), roboto;
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 500;
+  padding: 4px 8px;
+  white-space: nowrap;
+}
+
+/* Override for the utilization metric card */
+.utilizationCard .metricMainRow {
+  align-items: flex-start;
+}
+
+.utilizationCard .metricContent {
+  flex: 1;
+}
+
+/* Blue badge style (already exists, but ensure consistency) */
+.blueBadge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #d3e3f8;
+  color: #2563eb;
+  font-family: var(--font-inter), roboto;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
+}
