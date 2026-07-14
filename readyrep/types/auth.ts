@@ -1,6 +1,7 @@
 export type LoginPayload = {
   emailId: string;
   password: string;
+  isBroker: boolean;
 };
 
 export type LoginResponse = {

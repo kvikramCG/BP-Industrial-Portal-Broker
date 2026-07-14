@@ -38,11 +38,15 @@ export function useLogin() {
 
     setLoading(true);
     try {
-      const data = await login({ emailId: email, password });
+      const data = await login({ emailId: email, password, isBroker: activePortal === "broker" });
       saveSession(data, email);
       setEmail("");
       setPassword("");
-      router.push("/home");
+      if(sessionStorage.getItem("role") === "Broker") {
+        router.replace("/broker/home");
+      } else {
+        router.replace("/home");
+      }
     } catch (err) {
       if (axios.isAxiosError(err)) {
         const status = err.response?.status;
