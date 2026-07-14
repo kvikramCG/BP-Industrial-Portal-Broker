@@ -122,7 +122,11 @@ export function SupportRequests() {
 
   return (
     <div className={styles.supportRequestsPage}>
-        <HeaderBanner />
+        <HeaderBanner
+          pageTitle="Support Requests"
+          bannerTitle="We're here to help!"
+          bannerSubtitle="We look forward to assisting you as quickly as possible."
+        />
         {loading ? (
           <>
             <div className={styles.summaryGrid}>

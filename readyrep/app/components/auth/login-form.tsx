@@ -43,7 +43,7 @@ export function LoginForm() {
 
       <div className={styles.inputGroup}>
         <Label className={styles.label} htmlFor="email">
-          Email or User ID
+          Email Address
         </Label>
         <Input
           id="email"

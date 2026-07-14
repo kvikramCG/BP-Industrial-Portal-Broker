@@ -2,17 +2,21 @@
 
 import Image from "next/image";
 import styles from "../../../styles/support-requests.module.css";
-  
-export function HeaderBanner() {
+
+interface HeaderBannerProps {
+  pageTitle?: string;
+  bannerTitle: string;
+  bannerSubtitle: string;
+}
+
+export function HeaderBanner({ pageTitle, bannerTitle, bannerSubtitle }: HeaderBannerProps) {
   return (
     <div className={styles.headerWrap}>
-      <h1 className={styles.pageTitle}>Support Requests</h1>
+      {pageTitle && <h1 className={styles.pageTitle}>{pageTitle}</h1>}
       <div className={styles.banner}>
         <div className={styles.bannerText}>
-          <p className={styles.bannerTitle}>We&apos;re here to help!</p>
-          <p className={styles.bannerSubtitle}>
-            We look forward to assisting you as quickly as possible.
-          </p>
+          <p className={styles.bannerTitle}>{bannerTitle}</p>
+          <p className={styles.bannerSubtitle}>{bannerSubtitle}</p>
         </div>
         <Image
           src="/Images/bp-logo-pattern.svg"
