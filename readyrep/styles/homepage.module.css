@@ -32,7 +32,7 @@
 
 .greetingText {
   color: #666666;
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), roboto;
   font-size: 10px;
   font-weight: 600;
   line-height: 1.2;
@@ -47,7 +47,7 @@
 
 .timezoneText {
   color: #666666;
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), roboto;
   font-size: 10px;
   font-weight: 600;
   line-height: 1.2;
@@ -88,7 +88,7 @@
 
 .heroTitle {
   margin: 0;
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), roboto;
   font-size: 24px;
   font-weight: 700;
   line-height: 1.25;
@@ -100,7 +100,7 @@
 
 .heroSubtitle {
   margin: 4px 0 0;
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), roboto;
   font-size: 16px;
   font-weight: 400;
   line-height: 1.35;
@@ -157,40 +157,46 @@
 }
 
 .alertLabel {
-  background: #fbbf24;
-  color: #1f1f1f;
-  font-family: var(--font-inter), sans-serif;
-  font-size: 10px;
-  font-weight: 700;
+  background: #FFC000;
+  color: #252530;
+  font-family: var(--font-inter), roboto;
+  font-style: Semibold;
+  font-size: 12px;
+  font-weight: 600;
   padding: 3px 6px;
   border-radius: 3px;
   display: inline-block;
   margin-bottom: 4px;
   letter-spacing: 0.5px;
+  line-height: 100%;
+  letter-spacing: 0%;
 }
 
 .alertMessage {
-  font-family: var(--font-inter), sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  color: #404040;
+  font-family: var(--font-inter), roboto;
+  font-style: Semibold;
+  font-size: 16px;
+  font-weight: 600;
+  color: #252530;
+  line-height: 100%;
+  letter-spacing: 0%;
 }
 
 .viewButton {
   cursor: pointer;
   background: #007F00;
   color: #ffffff;
-  font-family: var(--font-inter), sans-serif;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
+  font-family: var(--font-inter), roboto;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0px;
   border: none;
   border-radius: 50px;
-  padding: 12px 36px;
+  padding: 10px 32px 10px 32px;
   flex-shrink: 0;
   min-width: fit-content;
   box-shadow: none;
+  gap: 8px;
   transition: background 0.2s ease;
 }
 
@@ -202,7 +208,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 62px;
   margin-top: 8px;
   margin-bottom: 12px;
 }
@@ -262,7 +268,7 @@
 }
 
 .carouselCounter {
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), roboto;
   font-size: 12px;
   font-weight: 500;
   color: #111525;
@@ -283,11 +289,14 @@
   padding-inline: 5%;
 }
 
+/* ================= FOOTER ================= */
 .footer {
   background-color: #252530;
-  height: 98px;
-  padding: 6px 0;
+  min-height: 108px;
   box-sizing: border-box;
+  padding: 24px 0;
+  display: flex;
+  align-items: center;
 }
 
 .footerInner {
@@ -295,65 +304,76 @@
   width: 74%;
   max-width: 980px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-}
-
-.footerTopRow {
-  display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin-bottom: 0px;
+  gap: 20px;
 }
 
 .footerLogo {
-  width: 55px;
-  height: 55px;
+  width: 45.16px;
+  height: 60px;
   flex-shrink: 0;
-  align-self: flex-end;
-  margin-top: 18px;
+  display: block;
+}
+
+.footerTextBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  justify-content: center;
 }
 
 .footerCopyright {
+  font-weight: 300;
   margin: 0;
-  color: #d2d2d8;
+  color: #EBEBEB;
   font-family: var(--font-inter), roboto;
   font-size: 14px;
   line-height: 1.4;
 }
 
-.footerLinksRow {
+.footerLinks {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
-  gap: 10px;
-  padding-left: 65px;
-  margin-top: -10px;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .footerLink {
-  color: #d2d2d8;
+  font-weight: 300;
+  color: #EBEBEB;
   text-decoration: underline;
   text-underline-offset: 2px;
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-inter), roboto;
   font-size: 14px;
   line-height: 1.35;
+  display: inline-flex;
+  align-items: center;
+}
+
+.arrowIcon {
+  margin-left: 4px;
+  vertical-align: middle;
+  flex-shrink: 0;
 }
 
 .footerDivider {
   color: #d2d2d8;
   font-size: 14px;
-  line-height: 1;
+  line-height: 0;
 }
 
-@media only screen and (min-width: 1024px) and (max-width: 1599px) {
+/* Old classes hidden */
+.footerTopRow {
+  display: none;
 }
 
-@media only screen and (min-width: 1600px) {
+.footerLinksRow {
+  display: none;
 }
 
-
+/* ================= MEDIA QUERIES ================= */
 @media (max-width: 1023px) {
   .heroBox {
     padding: 14px 16px;
@@ -392,7 +412,7 @@
   }
 
   .viewButton {
-    width: 100%;
+    width: 96px;
   }
 
   .carouselContainer {
@@ -431,19 +451,6 @@
 
   .footerInner {
     width: 92%;
-  }
-
-  .footerTopRow {
-    align-items: center;
-    justify-content: flex-start;
-    gap: 12px;
-    margin-bottom: 8px;
-  }
-
-  .footerLinksRow {
-    justify-content: flex-start;
-    gap: 8px;
-    margin-left: 62px;
   }
 }
 
@@ -484,7 +491,7 @@
   }
 
   .footerLogo {
-    width: 56px;
+    width: 48px;
     height: 56px;
   }
 
@@ -493,10 +500,4 @@
   .footerDivider {
     font-size: 13px;
   }
-
-  .footerLinksRow {
-    margin-left: 0;
-    flex-wrap: wrap;
-  }
 }
-

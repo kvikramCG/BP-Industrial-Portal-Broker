@@ -282,170 +282,170 @@ export const UsageSummarySection = () => {
       <h2 className={styles.title}>USAGE SUMMARY</h2>
       <div className={styles.usageSummaryContainer}>
 
-      <div className={styles.header}>
-        <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
+        <div className={styles.header}>
+          <div style={{ display: "flex", gap: 16, alignItems: "flex-start" }}>
 
-          {/* Service Address dropdown */}
-          <div className={styles.filterSection} ref={serviceRef}>
-            <label className={styles.filterLabel}>Service Address</label>
-            <button
-              className={styles.dropdownButton}
-              onClick={() => setIsServiceOpen(!isServiceOpen)}
-              aria-expanded={isServiceOpen}
-              aria-haspopup="listbox"
-            >
-              <span>{serviceDisplayLabel}</span>
-              <ChevronDown size={18} className={isServiceOpen ? styles.chevronOpen : ""} />
-            </button>
+            {/* Service Address dropdown */}
+            <div className={styles.filterSection} ref={serviceRef}>
+              <label className={styles.filterLabel}>Service Address</label>
+              <button
+                className={`${styles.dropdownButton} ${styles.serviceDropdownButton}`}
+                onClick={() => setIsServiceOpen(!isServiceOpen)}
+                aria-expanded={isServiceOpen}
+                aria-haspopup="listbox"
+              >
+                <span>{serviceDisplayLabel}</span>
+                <ChevronDown size={18} className={isServiceOpen ? styles.chevronOpen : ""} />
+              </button>
 
-            {isServiceOpen && (
-              <div className={styles.dropdownMenu}>
-                <div className={styles.searchBox}>
-                  <Search size={18} className={styles.searchIcon} />
-                  <input
-                    type="text"
-                    placeholder="Search here..."
-                    value={serviceQuery}
-                    onChange={(e) => setServiceQuery(e.target.value)}
-                    className={styles.searchInput}
-                    autoFocus
-                  />
-                </div>
-                <ul className={styles.metersList} role="listbox">
-                  <li>
-                    <button
-                      className={`${styles.meterItem} ${styles.allOption}`}
-                      onClick={() => { setSelectedAddress(null); setIsServiceOpen(false); setServiceQuery(""); }}
-                      role="option"
-                      aria-selected={selectedAddress === null}
-                    >
-                      All Addresses
-                    </button>
-                  </li>
-                  {filteredAddresses.map((addr) => (
-                    <li key={addr}>
+              {isServiceOpen && (
+                <div className={styles.dropdownMenu}>
+                  <div className={styles.searchBox}>
+                    <Search size={18} className={styles.searchIcon} />
+                    <input
+                      type="text"
+                      placeholder="Search here..."
+                      value={serviceQuery}
+                      onChange={(e) => setServiceQuery(e.target.value)}
+                      className={styles.searchInput}
+                      autoFocus
+                    />
+                  </div>
+                  <ul className={styles.metersList} role="listbox">
+                    <li>
                       <button
-                        className={styles.meterItem}
-                        onClick={() => { setSelectedAddress(addr); setIsServiceOpen(false); setServiceQuery(""); }}
+                        className={`${styles.meterItem} ${styles.allOption}`}
+                        onClick={() => { setSelectedAddress(null); setIsServiceOpen(false); setServiceQuery(""); }}
                         role="option"
-                        aria-selected={selectedAddress === addr}
+                        aria-selected={selectedAddress === null}
                       >
-                        {addr}
+                        All Addresses
                       </button>
                     </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </div>
-
-          {/* Meter dropdown */}
-          <div className={styles.filterSection} ref={dropdownRef}>
-          <label className={styles.filterLabel}>Meter</label>
-          <button
-            className={styles.dropdownButton}
-            onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-            aria-expanded={isDropdownOpen}
-            aria-haspopup="listbox"
-          >
-            <span>{displayLabel}</span>
-            <ChevronDown size={18} className={isDropdownOpen ? styles.chevronOpen : ""} />
-          </button>
-
-          {isDropdownOpen && (
-            <div className={styles.dropdownMenu}>
-              <div className={styles.searchBox}>
-                <Search size={18} className={styles.searchIcon} />
-                <input
-                  type="text"
-                  placeholder="Search here..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className={styles.searchInput}
-                  autoFocus
-                />
-              </div>
-
-              <ul className={styles.metersList} role="listbox">
-                <li>
-                  <button
-                    className={`${styles.meterItem} ${styles.allOption}`}
-                    onClick={() => { setSelectedMeter(ALL_METER_OPTION); setIsDropdownOpen(false); setSearchQuery(""); }}
-                    role="option"
-                    aria-selected={selectedMeter?.id === "all"}
-                  >
-                    All Meters ({metersList.length})
-                  </button>
-                </li>
-                {filteredMeters.map((meter) => (
-                  <li key={meter.id}>
-                    <button
-                      className={styles.meterItem}
-                      onClick={() => handleMeterSelect(meter)}
-                      role="option"
-                      aria-selected={selectedMeter?.id === meter.id}
-                    >
-                      {meter.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
+                    {filteredAddresses.map((addr) => (
+                      <li key={addr}>
+                        <button
+                          className={styles.meterItem}
+                          onClick={() => { setSelectedAddress(addr); setIsServiceOpen(false); setServiceQuery(""); }}
+                          role="option"
+                          aria-selected={selectedAddress === addr}
+                        >
+                          {addr}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
             </div>
-          )}
-          </div>
 
+            {/* Meter dropdown */}
+            <div className={styles.filterSection} ref={dropdownRef}>
+              <label className={styles.filterLabel}>Meter</label>
+              <button
+                className={`${styles.dropdownButton} ${styles.meterDropdownButton}`}
+                onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                aria-expanded={isDropdownOpen}
+                aria-haspopup="listbox"
+              >
+                <span>{displayLabel}</span>
+                <ChevronDown size={18} className={isDropdownOpen ? styles.chevronOpen : ""} />
+              </button>
+
+              {isDropdownOpen && (
+                <div className={styles.dropdownMenu}>
+                  <div className={styles.searchBox}>
+                    <Search size={18} className={styles.searchIcon} />
+                    <input
+                      type="text"
+                      placeholder="Search here..."
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      className={styles.searchInput}
+                      autoFocus
+                    />
+                  </div>
+
+                  <ul className={styles.metersList} role="listbox">
+                    <li>
+                      <button
+                        className={`${styles.meterItem} ${styles.allOption}`}
+                        onClick={() => { setSelectedMeter(ALL_METER_OPTION); setIsDropdownOpen(false); setSearchQuery(""); }}
+                        role="option"
+                        aria-selected={selectedMeter?.id === "all"}
+                      >
+                        All Meters ({metersList.length})
+                      </button>
+                    </li>
+                    {filteredMeters.map((meter) => (
+                      <li key={meter.id}>
+                        <button
+                          className={styles.meterItem}
+                          onClick={() => handleMeterSelect(meter)}
+                          role="option"
+                          aria-selected={selectedMeter?.id === meter.id}
+                        >
+                          {meter.label}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+
+          </div>
+          <span className={styles.lastUpdated}>Last Updated On: {resolvedLastUpdated}</span>
         </div>
-        <span className={styles.lastUpdated}>Last Updated On: {resolvedLastUpdated}</span>
-      </div>
 
-      <div className={styles.metricsGrid}>
-        {usageMetrics.map((metric) => {
-          const IconComponent = metric.icon;
-          return (
-            <div key={metric.id} className={styles.metricCard}>
-              <div className={styles.metricMainRow}>
-                <div className={styles.metricHeader}>
-                  <div className={styles.iconBase}>
-                    <IconComponent size={24} className={styles.icon} />
+        <div className={styles.metricsGrid}>
+          {usageMetrics.map((metric) => {
+            const IconComponent = metric.icon;
+            return (
+              <div key={metric.id} className={styles.metricCard}>
+                <div className={styles.metricMainRow}>
+                  <div className={styles.metricHeader}>
+                    <div className={styles.iconBase}>
+                      <IconComponent size={24} className={styles.icon} />
+                    </div>
+                  </div>
+                  <div className={styles.metricContent}>
+                    <div className={styles.metricLabel}>{metric.label}</div>
+                    <div className={styles.metricValue}>
+                      {metric.value}
+                      {metric.unit && (
+                        <span className={styles.unit}> {metric.unit}</span>
+                      )}
+                      {metric.subtext && (
+                        <span className={styles.subtext}> {metric.subtext}</span>
+                      )}
+                    </div>
                   </div>
                 </div>
-                <div className={styles.metricContent}>
-                  <div className={styles.metricLabel}>{metric.label}</div>
-                  <div className={styles.metricValue}>
-                    {metric.value}
-                    {metric.unit && (
-                      <span className={styles.unit}> {metric.unit}</span>
-                    )}
-                    {metric.subtext && (
-                      <span className={styles.subtext}> {metric.subtext}</span>
-                    )}
+                {metric.badge && (
+                  <div className={styles.positiveBadge}>{metric.badge}</div>
+                )}
+                {metric.details && (
+                  <div className={styles.detailsRow}>
+                    {metric.details.map((detail, idx) => (
+                      <span key={idx} className={styles.neutralBadge}>
+                        {detail}
+                      </span>
+                    ))}
                   </div>
-                </div>
+                )}
+                {metric.date && (
+                  <div className={styles.neutralBadge}>{metric.date}</div>
+                )}
+                {metric.trendText && (
+                  <div className={styles.negativeBadge} style={{ color: metric.trendColor }}>
+                    <span className={styles.trendArrow}>↗</span> {metric.trendText}
+                  </div>
+                )}
               </div>
-              {metric.badge && (
-                <div className={styles.positiveBadge}>{metric.badge}</div>
-              )}
-              {metric.details && (
-                <div className={styles.detailsRow}>
-                  {metric.details.map((detail, idx) => (
-                    <span key={idx} className={styles.neutralBadge}>
-                      {detail}
-                    </span>
-                  ))}
-                </div>
-              )}
-              {metric.date && (
-                <div className={styles.neutralBadge}>{metric.date}</div>
-              )}
-              {metric.trendText && (
-                <div className={styles.negativeBadge} style={{ color: metric.trendColor }}>
-                  <span className={styles.trendArrow}>↗</span> {metric.trendText}
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

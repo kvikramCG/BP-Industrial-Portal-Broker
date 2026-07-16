@@ -142,6 +142,60 @@ const downloadInvoiceAsWord = (invoice: InvoiceDocumentData): void => {
   window.URL.revokeObjectURL(url);
 };
 
+/* ── Summary card icons (index 0–3 match the 4 metric cards) ── */
+function MetricCardIcon({ index }: { index: number }) {
+  if (index === 3) {
+    return (
+      <div className={styles.metricIconWrap} style={{ background: "#fef2f2" }} aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
+            stroke="#DC2626" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
+          />
+          <path d="M12 9v5" stroke="#DC2626" strokeWidth="1.5" strokeLinecap="round" />
+          <circle cx="12" cy="17.5" r="0.75" fill="#DC2626" />
+        </svg>
+      </div>
+    );
+  }
+  if (index === 2) {
+    return (
+      <div className={styles.metricIconWrap} style={{ background: "#e8f5e9" }} aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M13 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V9l-7-7z"
+            stroke="#007F00" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"
+          />
+          <path d="M13 2v7h7" stroke="#007F00" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M9 13h6M9 17h4" stroke="#007F00" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      </div>
+    );
+  }
+  if (index === 1) {
+    return (
+      <div className={styles.metricIconWrap} style={{ background: "#e8f5e9" }} aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="4" y="3" width="13" height="17" rx="1.5" stroke="#007F00" strokeWidth="1.5" />
+          <path d="M8 8h8M8 12h8M8 16h4" stroke="#007F00" strokeWidth="1.5" strokeLinecap="round" />
+        </svg>
+      </div>
+    );
+  }
+  // index === 0: Current Balance
+  return (
+    <div className={styles.metricIconWrap} style={{ background: "#e8f5e9" }} aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" stroke="#007F00" strokeWidth="1.5" />
+        <path
+          d="M12 6v12M9.5 9.5c0-1.1.9-2 2-2h1a2 2 0 010 4h-1a2 2 0 000 4h1a2 2 0 002-2"
+          stroke="#007F00" strokeWidth="1.5" strokeLinecap="round"
+        />
+      </svg>
+    </div>
+  );
+}
+
 export default function BillsAndPayments() {
   const [summaryMetrics, setSummaryMetrics] = useState<SummaryMetric[]>(summaryMetricsFallback);
   const [outstandingInvoices, setOutstandingInvoices] = useState<OutstandingInvoice[]>(outstandingInvoicesFallback);
@@ -342,10 +396,20 @@ export default function BillsAndPayments() {
       {isInvoiceLoading ? <p className={styles.metricLabel}>Loading invoice details...</p> : null}
 
       <section className={styles.metricsStrip}>
-        {summaryMetrics.map((metric) => (
-          <article key={metric.label} className={styles.metricCard}>
-            <p className={styles.metricLabel}>{metric.label}</p>
-            <p className={styles.metricValue}>{metric.value}</p>
+        {summaryMetrics.map((metric, index) => (
+          <article
+            key={metric.label}
+            className={styles.metricCard}
+          >
+            <MetricCardIcon index={index} />
+            <div className={styles.metricTextWrap}>
+              <p className={`${styles.metricLabel}${index === 3 ? ` ${styles.metricLabelOverdue}` : ""}`}>
+                {metric.label}
+              </p>
+              <p className={`${styles.metricValue}${index === 3 ? ` ${styles.metricValueOverdue}` : ""}`}>
+                {metric.value}
+              </p>
+            </div>
           </article>
         ))}
       </section>

@@ -271,7 +271,7 @@ function TableSection<T extends Record<string, string> & { status?: string }>({
           </table>
         </div>
 
-        {showPagination ? (
+        {showPagination && filteredRows.length > 0 ? (
           <div className={styles.pagination}>
             <button
               className={styles.pageNavBtn}
