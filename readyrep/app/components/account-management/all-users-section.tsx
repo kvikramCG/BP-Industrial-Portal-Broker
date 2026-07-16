@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type React from "react";
 import { ChevronDown, Search } from "lucide-react";
 import styles from "@/styles/all-users-section.module.css";
-
+import axios from "axios";
 const BASE_URL =
   "https://cg-bp-industrial-portal-pocappsvc-fkffedb0egexgghw.centralus-01.azurewebsites.net";
 
@@ -17,55 +17,9 @@ type UserRow = {
   createdOn: string;
   lastLogin: string;
   lastLogout: string;
-  status: "active" | "muted" | "pending";
+  status: "active" | "inactive" | "pending";
 };
 
-const DUMMY_USERS: UserRow[] = [
-  {
-    userId: "AM001",
-    name: "Maria Smith",
-    accountLevel: "ADMIN",
-    email: "Maria.Smith@example.com",
-    phone: "678-785-5354",
-    createdOn: "8/18/2025",
-    lastLogin: "8/18/2025 3:00 PM",
-    lastLogout: "8/18/2025 3:00 PM",
-    status: "pending",
-  },
-  {
-    userId: "AM002",
-    name: "Alex Johnson",
-    accountLevel: "SUPER ADMIN",
-    email: "Alex.Johnson@example.com",
-    phone: "678-785-5452",
-    createdOn: "8/16/2025",
-    lastLogin: "8/16/2025 3:00 PM",
-    lastLogout: "8/16/2025 3:00 PM",
-    status: "active",
-  },
-  {
-    userId: "AM003",
-    name: "Emily Davis",
-    accountLevel: "ADMIN",
-    email: "Emily.Davis@example.com",
-    phone: "678-785-5451",
-    createdOn: "8/12/2025",
-    lastLogin: "8/12/2025 3:00 PM",
-    lastLogout: "8/12/2025 3:00 PM",
-    status: "muted",
-  },
-  {
-    userId: "AM004",
-    name: "David Brown",
-    accountLevel: "SUPER ADMIN",
-    email: "David.Brown@example.com",
-    phone: "678-785-5054",
-    createdOn: "8/11/2025",
-    lastLogin: "8/11/2025 3:00 PM",
-    lastLogout: "8/11/2025 3:00 PM",
-    status: "active",
-  },
-];
 
 const s = (val: unknown) => (val != null ? String(val).trim() : "");
 
@@ -74,8 +28,20 @@ const extractArray = (data: unknown): unknown[] => {
   if (data && typeof data === "object") {
     const obj = data as Record<string, unknown>;
     if (Array.isArray(obj.$values)) return obj.$values as unknown[];
-    for (const k of ["data", "Data", "items", "Items", "results", "Results",
-                     "users", "Users", "value", "Value", "list", "List"]) {
+    for (const k of [
+      "data",
+      "Data",
+      "items",
+      "Items",
+      "results",
+      "Results",
+      "users",
+      "Users",
+      "value",
+      "Value",
+      "list",
+      "List",
+    ]) {
       if (Array.isArray(obj[k])) return obj[k] as unknown[];
     }
   }
@@ -88,21 +54,54 @@ const normalizeUser = (item: unknown): UserRow | null => {
   const firstName = s(obj.firstName ?? obj.FirstName ?? "");
   const lastName = s(obj.lastName ?? obj.LastName ?? "");
   const fullName =
-    s(obj.name ?? obj.Name ?? obj.userName ?? obj.UserName ?? obj.fullName ?? obj.FullName) ||
-    [firstName, lastName].filter(Boolean).join(" ");
+    s(
+      obj.name ??
+        obj.Name ??
+        obj.userName ??
+        obj.UserName ??
+        obj.fullName ??
+        obj.FullName,
+    ) || [firstName, lastName].filter(Boolean).join(" ");
   if (!fullName) return null;
-  const rawLevel = s(obj.accountLevel ?? obj.AccountLevel ?? obj.role ?? obj.Role ?? "ADMIN").toUpperCase();
-  const accountLevel: UserRow["accountLevel"] = rawLevel.includes("SUPER") ? "SUPER ADMIN" : "ADMIN";
+  const rawLevel = s(
+    obj.accountType ??
+      obj.AccountType ??
+      obj.accountLevel ??
+      obj.AccountLevel ??
+      "ADMIN",
+  ).toUpperCase();
+
+  const accountLevel: UserRow["accountLevel"] = rawLevel.includes("SUPER")
+    ? "SUPER ADMIN"
+    : "ADMIN";
   const rawStatus = s(obj.status ?? obj.Status ?? "active").toLowerCase();
+
   const status: UserRow["status"] =
-    rawStatus === "muted" ? "muted" : rawStatus === "pending" ? "pending" : "active";
+    rawStatus === "pending"
+      ? "pending"
+      : rawStatus === "inactive"
+        ? "inactive"
+        : "active";
   return {
-    userId: s(obj.userId ?? obj.UserId ?? obj.userID ?? obj.UserID ?? obj.id ?? obj.Id ?? obj.ID ?? obj.user_id ?? obj.accountId ?? obj.AccountId),
+    userId: s(
+      obj.userId ??
+        obj.UserId ??
+        obj.userID ??
+        obj.UserID ??
+        obj.id ??
+        obj.Id ??
+        obj.ID ??
+        obj.user_id ??
+        obj.accountId ??
+        obj.AccountId,
+    ),
     name: fullName,
     accountLevel,
     email: s(obj.email ?? obj.Email ?? obj.emailId ?? obj.EmailId),
     phone: s(obj.phone ?? obj.Phone ?? obj.phoneNumber ?? obj.PhoneNumber),
-    createdOn: s(obj.createdOn ?? obj.CreatedOn ?? obj.createdDate ?? obj.CreatedDate),
+    createdOn: s(
+      obj.createdOn ?? obj.CreatedOn ?? obj.createdDate ?? obj.CreatedDate,
+    ),
     lastLogin: s(obj.lastLogin ?? obj.LastLogin),
     lastLogout: s(obj.lastLogout ?? obj.LastLogout),
     status,
@@ -110,10 +109,18 @@ const normalizeUser = (item: unknown): UserRow | null => {
 };
 
 const getToken = () =>
-  typeof window !== "undefined" ? (sessionStorage.getItem("accessToken") ?? "") : "";
+  typeof window !== "undefined"
+    ? (sessionStorage.getItem("accessToken") ?? "")
+    : "";
 
 // ── Custom deactivate icon (uses public/Images/home/Vector.svg) ──────────────
-function UserSlashIcon({ size = 20, className }: { size?: number; className?: string }) {
+function UserSlashIcon({
+  size = 20,
+  className,
+}: {
+  size?: number;
+  className?: string;
+}) {
   return (
     <img
       src="/Images/home/Vector.svg"
@@ -181,37 +188,160 @@ function TooltipIcon({
   );
 }
 
-const initialInviteForm = {
-  firstName: "",
-  lastName: "",
-  email: "",
-  phone: "",
-  accountLevel: "Admin" as "Admin" | "Super Admin",
-};
-type InviteErrors = Partial<Record<keyof typeof initialInviteForm, string>>;
-
 const PAGE_SIZE_OPTIONS = [5, 10, 25, 50];
 
+type UserRoles = {
+  primaryAccountHolder: boolean;
+  portalAdministrator: boolean;
+  contractRenewalContact: boolean;
+  billingContact: boolean;
+  accountsPayableContact: boolean;
+  taxExemptionContact: boolean;
+  usageReportingContact: boolean;
+};
+
+type AddUserForm = {
+  name: string;
+  title: string;
+  email: string;
+  phone: string;
+  roles: UserRoles;
+};
+
+const defaultUser: AddUserForm = {
+  name: "",
+  title: "",
+  email: "",
+  phone: "",
+  roles: {
+    primaryAccountHolder: true,
+    portalAdministrator: true,
+    contractRenewalContact: true,
+    billingContact: false,
+    accountsPayableContact: false,
+    taxExemptionContact: false,
+    usageReportingContact: true,
+  },
+};
+
 export function AllUsersSection() {
-  const [users, setUsers] = useState<UserRow[]>(DUMMY_USERS);
+  const [users, setUsers] = useState<UserRow[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [pageSize, setPageSize] = useState(5);
   const [showPageSizeMenu, setShowPageSizeMenu] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
-
+  const [validationError, setValidationError] = useState("");
   const [isInviteOpen, setIsInviteOpen] = useState(false);
-  const [inviteForm, setInviteForm] = useState(initialInviteForm);
-  const [inviteErrors, setInviteErrors] = useState<InviteErrors>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
+  const [newUser, setNewUser] = useState(defaultUser);
+  const [showInviteSuccess, setShowInviteSuccess] = useState(false);
+  const [isInviting, setIsInviting] = useState(false);
 
   // ── Reset Password modal state ─────────────────────────────────────────
-  const [resetPwRow, setResetPwRow] = useState<{ userId: string; name: string } | null>(null);
-  const [resetPwForm, setResetPwForm] = useState({ oldPassword: "", newPassword: "" });
-  const [resetPwErrors, setResetPwErrors] = useState<{ oldPassword?: string; newPassword?: string }>({});
+  const [resetPwRow, setResetPwRow] = useState<{
+    userId: string;
+    name: string;
+  } | null>(null);
+  const [resetPwForm, setResetPwForm] = useState({
+    oldPassword: "",
+    newPassword: "",
+  });
+  const [resetPwErrors, setResetPwErrors] = useState<{
+    oldPassword?: string;
+    newPassword?: string;
+  }>({});
   const [isResetting, setIsResetting] = useState(false);
   const [showResetSuccess, setShowResetSuccess] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  const handleAddUser = async () => {
+    const user = newUser;
+
+    if (!user.name.trim()) {
+      setValidationError("Name is required.");
+      return;
+    }
+
+    if (!user.title.trim()) {
+      setValidationError("Title is required.");
+      return;
+    }
+
+    if (!user.email.trim()) {
+      setValidationError("Email is required.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user.email)) {
+      setValidationError("Enter a valid email address.");
+      return;
+    }
+
+    if (!user.phone.trim()) {
+      setValidationError("Phone number is required.");
+      return;
+    }
+
+    setValidationError("");
+
+    try {
+      setIsInviting(true);
+
+      const { data } = await axios.post(
+        `${BASE_URL}/api/InviteUser`,
+        {
+          name: user.name,
+          title: user.title,
+          emailId: user.email,
+          phone: user.phone,
+
+          primaryAccountHolder: user.roles.primaryAccountHolder,
+
+          portalAdministrator: user.roles.portalAdministrator,
+
+          contractRenewalContact: user.roles.contractRenewalContact,
+
+          billingContact: user.roles.billingContact,
+
+          accountsPayableContact: user.roles.accountsPayableContact,
+
+          taxExemptionContact: user.roles.taxExemptionContact,
+
+          usageReportingContact: user.roles.usageReportingContact,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${getToken()}`,
+            "Content-Type": "application/json",
+          },
+        },
+      );
+
+      console.log("Invite Success:", data);
+
+      /*
+      Sample response:
+
+      {
+        name: "Alex John",
+        emailId: "abc@test.com",
+        role: "billing",
+        message: "Invitation 'abc@test.com' successfully."
+      }
+    */
+
+      setShowInviteSuccess(true);
+
+      await fetchUsersFromApi();
+    } catch (error: any) {
+      console.error("Invite Error:", error);
+
+      setValidationError(
+        error?.response?.data?.message ??
+          "Failed to send invitation. Please try again.",
+      );
+    } finally {
+      setIsInviting(false);
+    }
+  };
 
   // ── Fetch users (callable on mount + after invite) ────────────────────────
   const fetchUsersFromApi = async (): Promise<UserRow[]> => {
@@ -222,7 +352,9 @@ export function AllUsersSection() {
       if (!res.ok) return [];
       const data: unknown = await res.json();
       const items = extractArray(data);
-      const normalized = items.map(normalizeUser).filter((u): u is UserRow => u !== null);
+      const normalized = items
+        .map(normalizeUser)
+        .filter((u): u is UserRow => u !== null);
       if (normalized.length > 0) setUsers(normalized);
       return normalized;
     } catch {
@@ -233,7 +365,7 @@ export function AllUsersSection() {
   // ── Fetch users on mount ────────────────────────────────────────────────
   useEffect(() => {
     fetchUsersFromApi();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ── Derived: search + pagination ───────────────────────────────────────
@@ -250,7 +382,10 @@ export function AllUsersSection() {
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const safePage = Math.min(currentPage, totalPages);
-  const pageRows = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const pageRows = filtered.slice(
+    (safePage - 1) * pageSize,
+    safePage * pageSize,
+  );
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(e.target.value);
@@ -264,66 +399,13 @@ export function AllUsersSection() {
   };
 
   // ── Invite form ────────────────────────────────────────────────────────
-  const handleInviteChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setInviteForm((prev) => ({ ...prev, [name]: value }));
-    if (inviteErrors[name as keyof InviteErrors]) {
-      setInviteErrors((prev) => ({ ...prev, [name]: undefined }));
-    }
-  };
-
-  const validateInvite = (): boolean => {
-    const errs: InviteErrors = {};
-    if (!inviteForm.firstName.trim()) errs.firstName = "First name is required.";
-    if (!inviteForm.lastName.trim()) errs.lastName = "Last name is required.";
-    if (!inviteForm.email.trim()) {
-      errs.email = "Email is required.";
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(inviteForm.email)) {
-      errs.email = "Enter a valid email address.";
-    }
-    if (!inviteForm.phone.trim()) errs.phone = "Phone is required.";
-    setInviteErrors(errs);
-    return Object.keys(errs).length === 0;
-  };
-
-  const handleInviteSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validateInvite()) return;
-    setIsSubmitting(true);
-    try {
-      const res = await fetch(`${BASE_URL}/api/InviteUser`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${getToken()}`,
-        },
-        body: JSON.stringify({
-          FirstName: inviteForm.firstName,
-          LastName: inviteForm.lastName,
-          EmailId: inviteForm.email,
-          AccountLevel: inviteForm.accountLevel,
-          Phone: inviteForm.phone,
-        }),
-      });
-      if (!res.ok) throw new Error("Invite failed");
-      closeInviteModal();
-      // Refresh table and jump to the page containing the new user
-      const refreshed = await fetchUsersFromApi();
-      const count = refreshed.length > 0 ? refreshed.length : users.length + 1;
-      setSearchQuery("");
-      setCurrentPage(Math.ceil(count / pageSize));
-      setShowSuccess(true);
-    } catch {
-      // keep modal open on error
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   const closeInviteModal = () => {
     setIsInviteOpen(false);
-    setInviteForm(initialInviteForm);
-    setInviteErrors({});
+
+    setNewUser(defaultUser);
+    setValidationError("");
+    setShowInviteSuccess(false);
   };
 
   const closeResetPwModal = () => {
@@ -333,79 +415,186 @@ export function AllUsersSection() {
   };
 
   // ── Resend Invite ──────────────────────────────────────────────────
-  const handleResendInvite = (_row: UserRow) => {
-    setShowSuccess(true);
+  const handleResendInvite = async (row: UserRow) => {
+    try {
+      const { data } = await axios.post(
+        `${BASE_URL}/api/ReSendInviteUser`,
+        null,
+        {
+          params: {
+            userId: row.userId,
+            name: row.name,
+            emailId: row.email,
+          },
+          headers: {
+            Authorization: `Bearer ${getToken()}`,
+          },
+        },
+      );
+
+      if (data === true) {
+        alert("Invitation resent successfully.");
+      } else {
+        setActionError("Failed to resend invitation.");
+      }
+    } catch (error) {
+      console.error(error);
+      setActionError("Failed to resend invitation.");
+    }
   };
 
   // ── Deactivate ─────────────────────────────────────────────────────────
   const handleDeactivate = async (userId: string, email: string) => {
     try {
-      const res = await fetch(
-        `${BASE_URL}/api/DeactivateUser?userId=${encodeURIComponent(userId)}`,
-        { method: "POST", headers: { Authorization: `Bearer ${getToken()}` } }
+      const { data } = await axios.post(
+        `${BASE_URL}/api/DeactivateUser`,
+        null,
+        {
+          params: {
+            userId,
+          },
+          headers: {
+            Authorization: `Bearer ${getToken()}`,
+          },
+        },
       );
-      if (!res.ok) {
-        setActionError("Failed to deactivate user. Please try again.");
-        return;
-      }
+
+      /*
+    Response:
+
+    {
+      userId: "10",
+      name: "Manas Arora",
+      status: "Inactive",
+      message: "User 'Manas Arora' has been deactivated successfully."
+    }
+    */
+
       setUsers((prev) =>
         prev.map((u) =>
-          u.userId === userId || u.email === email ? { ...u, status: "muted" } : u
-        )
+          u.userId === userId || u.email === email
+            ? {
+                ...u,
+                status:
+                  data?.status?.toLowerCase() === "inactive"
+                    ? "inactive"
+                    : "active",
+              }
+            : u,
+        ),
       );
-    } catch { setActionError("Network error. Could not deactivate user."); }
+    } catch (error: any) {
+      setActionError(
+        error?.response?.data?.message || "Failed to deactivate user.",
+      );
+    }
   };
   // ── Activate Account ───────────────────────────────────────────────────
   const handleActivateAccount = async (userId: string, email: string) => {
     try {
-      const res = await fetch(
-        `${BASE_URL}/api/DeactivateUser?userId=${encodeURIComponent(userId)}`,
-        { method: "POST", headers: { Authorization: `Bearer ${getToken()}` } }
+      const { data } = await axios.post(
+        `${BASE_URL}/api/DeactivateUser`,
+        null,
+        {
+          params: {
+            userId,
+          },
+          headers: {
+            Authorization: `Bearer ${getToken()}`,
+          },
+        },
       );
-      if (!res.ok) {
-        setActionError("Failed to activate account. Please try again.");
+      if (!data?.status) {
+        setActionError("Failed to activate account.");
         return;
       }
       setUsers((prev) =>
         prev.map((u) =>
-          u.userId === userId || u.email === email ? { ...u, status: "active" } : u
-        )
+          u.userId === userId || u.email === email
+            ? {
+                ...u,
+                status: data.status.toLowerCase() as UserRow["status"],
+              }
+            : u,
+        ),
       );
-    } catch { setActionError("Network error. Could not activate account."); }
+    } catch {
+      setActionError("Network error. Could not activate account.");
+    }
   };
   // ── Change Permission ──────────────────────────────────────────────────
-  const handleChangePermission = async (userId: string, email: string, currentLevel: "ADMIN" | "SUPER ADMIN") => {
-    const newLevel = currentLevel === "ADMIN" ? "Super Admin" : "Admin";
-    // Optimistic update — flip icon immediately (API not yet complete)
-    setUsers((prev) =>
-      prev.map((u) =>
-        u.userId === userId || u.email === email
-          ? { ...u, accountLevel: newLevel === "Super Admin" ? "SUPER ADMIN" : "ADMIN" }
-          : u
-      )
+const handleChangePermission = async (
+  userId: string,
+  email: string,
+  currentLevel: "ADMIN" | "SUPER ADMIN",
+) => {
+const newLevel = "ADMIN";
+  try {
+    const { data } = await axios.post(
+      `${BASE_URL}/api/ChangePermission`,
+      {
+        UserId: userId,
+        AccountLevel: newLevel,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${getToken()}`,
+          "Content-Type": "application/json",
+        },
+      },
     );
-    try {
-      await fetch(`${BASE_URL}/api/ChangePermission`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
-        body: JSON.stringify({ UserId: userId, AccountLevel: newLevel }),
-      });
-    } catch { /* API not yet complete — silently ignore */ }
-  };
+
+    console.log("Change Permission Response:", data);
+
+    /*
+    Response:
+
+    {
+      userId: "10",
+      name: "Manas Arora",
+      message:
+        "Permission for 'Manas Arora'
+         changed from 'super admin'
+         to 'ADMIN' successfully."
+    }
+    */
+
+    setUsers((prev) =>
+  prev.map((u) =>
+    u.userId === userId || u.email === email
+      ? {
+          ...u,
+          accountLevel: "ADMIN",
+        }
+      : u,
+  ),
+);
+  } catch (error: any) {
+    setActionError(
+      error?.response?.data?.message ||
+        "Failed to change permission.",
+    );
+  }
+};
 
   // ── Reset Password ─────────────────────────────────────────────────────
   const handleResetPasswordSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const errs: { oldPassword?: string; newPassword?: string } = {};
-    if (!resetPwForm.oldPassword.trim()) errs.oldPassword = "Old password is required.";
-    if (!resetPwForm.newPassword.trim()) errs.newPassword = "New password is required.";
+    if (!resetPwForm.oldPassword.trim())
+      errs.oldPassword = "Old password is required.";
+    if (!resetPwForm.newPassword.trim())
+      errs.newPassword = "New password is required.";
     setResetPwErrors(errs);
     if (Object.keys(errs).length > 0) return;
     setIsResetting(true);
     try {
       const res = await fetch(`${BASE_URL}/api/ResetAmPassword`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${getToken()}` },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${getToken()}`,
+        },
         body: JSON.stringify({
           userId: resetPwRow!.userId,
           oldPassword: resetPwForm.oldPassword,
@@ -418,8 +607,11 @@ export function AllUsersSection() {
       }
       closeResetPwModal();
       setShowResetSuccess(true);
-    } catch { setActionError("Network error. Could not reset password."); }
-    finally { setIsResetting(false); }
+    } catch {
+      setActionError("Network error. Could not reset password.");
+    } finally {
+      setIsResetting(false);
+    }
   };
 
   // ── Pagination helpers ─────────────────────────────────────────────────
@@ -430,7 +622,11 @@ export function AllUsersSection() {
     } else {
       pages.push(1);
       if (safePage > 3) pages.push("...");
-      for (let i = Math.max(2, safePage - 1); i <= Math.min(totalPages - 1, safePage + 1); i++) {
+      for (
+        let i = Math.max(2, safePage - 1);
+        i <= Math.min(totalPages - 1, safePage + 1);
+        i++
+      ) {
         pages.push(i);
       }
       if (safePage < totalPages - 2) pages.push("...");
@@ -444,8 +640,12 @@ export function AllUsersSection() {
       <section className={styles.sectionWrap}>
         <div className={styles.headerBar}>
           <h2 className={styles.title}>ALL USERS</h2>
-          <button type="button" className={styles.inviteButton} onClick={() => setIsInviteOpen(true)}>
-            Invite User
+          <button
+            type="button"
+            className={styles.inviteButton}
+            onClick={() => setIsInviteOpen(true)}
+          >
+            Add New User
           </button>
         </div>
 
@@ -457,7 +657,10 @@ export function AllUsersSection() {
 
             <div className={styles.controlsRight}>
               {/* Show records dropdown */}
-              <div className={styles.recordsWrap} style={{ position: "relative" }}>
+              <div
+                className={styles.recordsWrap}
+                style={{ position: "relative" }}
+              >
                 <span className={styles.recordsLabel}>Show records</span>
                 <button
                   type="button"
@@ -492,7 +695,8 @@ export function AllUsersSection() {
                           width: "100%",
                           padding: "8px 14px",
                           textAlign: "left",
-                          background: size === pageSize ? "#f0f7f0" : "transparent",
+                          background:
+                            size === pageSize ? "#f0f7f0" : "transparent",
                           border: "none",
                           cursor: "pointer",
                           fontFamily: "var(--font-inter), sans-serif",
@@ -533,27 +737,40 @@ export function AllUsersSection() {
                   <th>CREATED ON</th>
                   <th>LAST LOGIN</th>
                   <th>LAST LOGOUT</th>
+                  <th>IS ACTIVE</th>
                   <th>ACTION</th>
                 </tr>
               </thead>
               <tbody>
                 {pageRows.length === 0 ? (
                   <tr>
-                    <td colSpan={8} style={{ textAlign: "center", padding: "20px", color: "#888" }}>
+                    <td
+                      colSpan={9}
+                      style={{
+                        textAlign: "center",
+                        padding: "20px",
+                        color: "#888",
+                      }}
+                    >
                       No users found.
                     </td>
                   </tr>
                 ) : (
                   pageRows.map((row, index) => {
-                    const muted = row.status === "muted";
+                    const inactive = row.status === "inactive";
                     const pending = row.status === "pending";
                     return (
-                      <tr key={`${row.name}-${index}`} className={index % 2 === 1 ? styles.altRow : ""}>
+                      <tr
+                        key={`${row.name}-${index}`}
+                        className={index % 2 === 1 ? styles.altRow : ""}
+                      >
                         <td>{row.name}</td>
                         <td>
                           <span
                             className={`${styles.levelBadge} ${
-                              row.accountLevel === "SUPER ADMIN" ? styles.superAdminBadge : styles.adminBadge
+                              row.accountLevel === "SUPER ADMIN"
+                                ? styles.superAdminBadge
+                                : styles.adminBadge
                             }`}
                           >
                             {row.accountLevel}
@@ -564,53 +781,175 @@ export function AllUsersSection() {
                         <td>{row.createdOn}</td>
                         <td>{row.lastLogin}</td>
                         <td>{row.lastLogout}</td>
+
+                        <td>
+                          <span
+  className={
+    row.status === "active"
+      ? styles.activeStatus
+      : row.status === "pending"
+        ? styles.pendingStatus
+        : styles.inactiveStatus
+  }
+>
+                            {row.status === "active"
+                              ? "ACTIVE"
+                              : row.status === "pending"
+                                ? "PENDING"
+                                : "INACTIVE"}
+                          </span>
+                        </td>
+
                         <td>
                           <div className={styles.actionGroup}>
                             {pending ? (
                               <TooltipIcon label="Resend invite">
-                                <button type="button" className={styles.iconButton} aria-label="Resend invite" onClick={() => handleResendInvite(row)}>
-                                  <img src="/Images/home/Vector (6).svg" alt="Resend invite" width={20} height={20} className={styles.actionIcon} />
+                                <button
+                                  type="button"
+                                  className={styles.iconButton}
+                                  aria-label="Resend invite"
+                                  onClick={() => handleResendInvite(row)}
+                                >
+                                  <img
+                                    src="/Images/home/Vector (6).svg"
+                                    alt="Resend invite"
+                                    width={20}
+                                    height={20}
+                                    className={styles.actionIcon}
+                                  />
                                 </button>
                               </TooltipIcon>
-                            ) : !muted ? (
+                            ) : !inactive ? (
                               <>
                                 <TooltipIcon label="Reset password">
-                                  <button type="button" className={styles.iconButton} aria-label="Reset password" onClick={() => setResetPwRow({ userId: row.userId, name: row.name })}>
-                                    <img src="/Images/home/Vector (4).svg" alt="Reset password" width={20} height={20} className={styles.actionIcon} />
+                                  <button
+                                    type="button"
+                                    className={styles.iconButton}
+                                    aria-label="Reset password"
+                                    onClick={() =>
+                                      setResetPwRow({
+                                        userId: row.userId,
+                                        name: row.name,
+                                      })
+                                    }
+                                  >
+                                    <img
+                                      src="/Images/home/Vector (4).svg"
+                                      alt="Reset password"
+                                      width={20}
+                                      height={20}
+                                      className={styles.actionIcon}
+                                    />
                                   </button>
                                 </TooltipIcon>
                                 <TooltipIcon label="Change permission">
                                   {row.accountLevel === "ADMIN" ? (
-                                    <button type="button" className={`${styles.iconButton} ${styles.iconButtonDisabled}`} aria-label="Change permission" disabled>
-                                      <img src="/Images/home/Vector (2).svg" alt="Change permission" width={22} height={22} className={styles.actionIconLg} />
+                                    <button
+                                      type="button"
+                                      className={`${styles.iconButton} ${styles.iconButtonDisabled}`}
+                                      aria-label="Change permission"
+                                      disabled
+                                    >
+                                      <img
+                                        src="/Images/home/Vector (2).svg"
+                                        alt="Change permission"
+                                        width={22}
+                                        height={22}
+                                        className={styles.actionIconLg}
+                                      />
                                     </button>
                                   ) : (
-                                    <button type="button" className={styles.iconButton} aria-label="Change permission" onClick={() => handleChangePermission(row.userId, row.email, row.accountLevel)}>
-                                      <img src="/Images/home/Vector (1).svg" alt="Change permission" width={22} height={22} className={styles.actionIconLg} />
+                                    <button
+                                      type="button"
+                                      className={styles.iconButton}
+                                      aria-label="Change permission"
+                                      onClick={() =>
+                                        handleChangePermission(
+                                          row.userId,
+                                          row.email,
+                                          row.accountLevel,
+                                        )
+                                      }
+                                    >
+                                      <img
+                                        src="/Images/home/Vector (1).svg"
+                                        alt="Change permission"
+                                        width={22}
+                                        height={22}
+                                        className={styles.actionIconLg}
+                                      />
                                     </button>
                                   )}
                                 </TooltipIcon>
                                 <TooltipIcon label="Deactivate">
-                                  <button type="button" className={styles.iconButton} aria-label="Deactivate" onClick={() => handleDeactivate(row.userId, row.email)}>
-                                    <UserSlashIcon size={20} className={styles.actionIcon} />
+                                  <button
+                                    type="button"
+                                    className={styles.iconButton}
+                                    aria-label="Deactivate"
+                                    onClick={() =>
+                                      handleDeactivate(row.userId, row.email)
+                                    }
+                                  >
+                                    <UserSlashIcon
+                                      size={20}
+                                      className={styles.actionIcon}
+                                    />
                                   </button>
                                 </TooltipIcon>
                               </>
                             ) : (
                               <>
                                 <TooltipIcon label="Reset password">
-                                  <button type="button" className={`${styles.iconButton} ${styles.iconButtonDisabled}`} aria-label="Reset password" disabled>
-                                    <img src="/Images/home/Vector (5).svg" alt="Reset password" width={20} height={20} className={styles.actionIcon} />
+                                  <button
+                                    type="button"
+                                    className={`${styles.iconButton} ${styles.iconButtonDisabled}`}
+                                    aria-label="Reset password"
+                                    disabled
+                                  >
+                                    <img
+                                      src="/Images/home/Vector (5).svg"
+                                      alt="Reset password"
+                                      width={20}
+                                      height={20}
+                                      className={styles.actionIcon}
+                                    />
                                   </button>
                                 </TooltipIcon>
                                 <TooltipIcon label="Change permission">
-                                  <button type="button" className={`${styles.iconButton} ${styles.iconButtonDisabled}`} aria-label="Change permission" disabled>
-                                    <img src="/Images/home/Vector (2).svg" alt="Change permission" width={22} height={22} className={styles.actionIconLg} />
+                                  <button
+                                    type="button"
+                                    className={`${styles.iconButton} ${styles.iconButtonDisabled}`}
+                                    aria-label="Change permission"
+                                    disabled
+                                  >
+                                    <img
+                                      src="/Images/home/Vector (2).svg"
+                                      alt="Change permission"
+                                      width={22}
+                                      height={22}
+                                      className={styles.actionIconLg}
+                                    />
                                   </button>
                                 </TooltipIcon>
                                 <TooltipIcon label="Activate Account">
-                                  <button type="button" className={styles.iconButton} aria-label="Activate Account" onClick={() => handleActivateAccount(row.userId, row.email)}>
-                                    <img src="/Images/home/Vector (3).svg" alt="Activate Account" width={20} height={20} className={styles.actionIcon} />
+                                  <button
+                                    type="button"
+                                    className={styles.iconButton}
+                                    aria-label="Activate Account"
+                                    onClick={() =>
+                                      handleActivateAccount(
+                                        row.userId,
+                                        row.email,
+                                      )
+                                    }
+                                  >
+                                    <img
+                                      src="/Images/home/Vector (3).svg"
+                                      alt="Activate Account"
+                                      width={20}
+                                      height={20}
+                                      className={styles.actionIcon}
+                                    />
                                   </button>
                                 </TooltipIcon>
                               </>
@@ -652,7 +991,7 @@ export function AllUsersSection() {
                 >
                   {p}
                 </button>
-              )
+              ),
             )}
 
             <button
@@ -671,135 +1010,308 @@ export function AllUsersSection() {
         {/* ── Invite User modal ─────────────────────────────────────────── */}
         {isInviteOpen && (
           <div className={styles.inviteOverlay} onClick={closeInviteModal}>
-            <div className={styles.inviteModal} onClick={(e) => e.stopPropagation()}>
-              <div className={styles.inviteHeader}>
-                <h3 className={styles.inviteTitle}>Invite User</h3>
+            <div
+              className={styles.newUserModal}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className={styles.newUserHeader}>
+                <h3>Add New User</h3>
+
                 <button
                   type="button"
                   className={styles.closeModalButton}
                   onClick={closeInviteModal}
-                  aria-label="Close Invite User popup"
                 >
                   ×
                 </button>
               </div>
 
-              <form className={styles.inviteForm} onSubmit={handleInviteSubmit} noValidate>
-                <div className={styles.inputGrid}>
-                  <label className={styles.inputLabel}>
-                    <span className={styles.requiredLabel}>
-                      First Name <span>*</span>
-                    </span>
-                    <input
-                      type="text"
-                      name="firstName"
-                      className={styles.formInput}
-                      value={inviteForm.firstName}
-                      onChange={handleInviteChange}
-                    />
-                    {inviteErrors.firstName && (
-                      <span className={styles.fieldError}>{inviteErrors.firstName}</span>
-                    )}
-                  </label>
+              {/* User Card */}
+              <div className={styles.userCard}>
+                <div className={styles.userCardHeader}>
+                  <span>User 1</span>
 
-                  <label className={styles.inputLabel}>
-                    <span className={styles.requiredLabel}>
-                      Last Name <span>*</span>
-                    </span>
-                    <input
-                      type="text"
-                      name="lastName"
-                      className={styles.formInput}
-                      value={inviteForm.lastName}
-                      onChange={handleInviteChange}
-                    />
-                    {inviteErrors.lastName && (
-                      <span className={styles.fieldError}>{inviteErrors.lastName}</span>
-                    )}
-                  </label>
-
-                  <label className={styles.inputLabel}>
-                    <span className={styles.requiredLabel}>
-                      Email <span>*</span>
-                    </span>
-                    <input
-                      type="email"
-                      name="email"
-                      className={styles.formInput}
-                      value={inviteForm.email}
-                      onChange={handleInviteChange}
-                    />
-                    {inviteErrors.email && (
-                      <span className={styles.fieldError}>{inviteErrors.email}</span>
-                    )}
-                  </label>
-
-                  <label className={styles.inputLabel}>
-                    <span className={styles.requiredLabel}>
-                      Phone <span>*</span>
-                    </span>
-                    <input
-                      type="text"
-                      name="phone"
-                      className={styles.formInput}
-                      value={inviteForm.phone}
-                      onChange={handleInviteChange}
-                    />
-                    {inviteErrors.phone && (
-                      <span className={styles.fieldError}>{inviteErrors.phone}</span>
-                    )}
-                  </label>
+                  <button type="button" className={styles.removeUserBtn}>
+                    Remove
+                  </button>
                 </div>
 
-                <div className={styles.accountTypeSection}>
-                  <p className={styles.accountTypeLabel}>
-                    Account <span>*</span>
-                  </p>
-                  <div className={styles.radioRow}>
-                    <label className={styles.radioLabel}>
+                <div className={styles.userGrid}>
+                  <div>
+                    <label>Name *</label>
+                    <input
+                      value={newUser.name}
+                      onChange={(e) =>
+                        setNewUser({
+                          ...newUser,
+                          name: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+
+                  <div>
+                    <label>Title *</label>
+                    <input
+                      value={newUser.title}
+                      onChange={(e) =>
+                        setNewUser({
+                          ...newUser,
+                          title: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+
+                  <div>
+                    <label>Email address *</label>
+                    <input
+                      value={newUser.email}
+                      onChange={(e) =>
+                        setNewUser({
+                          ...newUser,
+                          email: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+
+                  <div>
+                    <label>Phone number *</label>
+                    <input
+                      value={newUser.phone}
+                      onChange={(e) =>
+                        setNewUser({
+                          ...newUser,
+                          phone: e.target.value,
+                        })
+                      }
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Add another user */}
+              <button type="button" className={styles.addAnotherUser}>
+                + Add another user
+              </button>
+
+              {/* Roles */}
+              <div className={styles.rolesSection}>
+                <h4>Assign User Roles</h4>
+
+                <p>
+                  Select all roles that apply to this user. You can assign
+                  multiple roles or add additional users later.
+                </p>
+
+                {/* Account Management */}
+                <div className={styles.roleBlock}>
+                  <h5>Account Management</h5>
+
+                  <div className={styles.roleGrid}>
+                    <label>
                       <input
-                        type="radio"
-                        name="accountLevel"
-                        value="Admin"
-                        checked={inviteForm.accountLevel === "Admin"}
-                        onChange={handleInviteChange}
+                        type="checkbox"
+                        checked={newUser.roles.primaryAccountHolder}
+                        onChange={(e) =>
+                          setNewUser({
+                            ...newUser,
+                            roles: {
+                              ...newUser.roles,
+                              primaryAccountHolder: e.target.checked,
+                            },
+                          })
+                        }
                       />
-                      <span>Admin</span>
+                      Primary Account Holder
                     </label>
-                    <label className={styles.radioLabel}>
+
+                    <label>
                       <input
-                        type="radio"
-                        name="accountLevel"
-                        value="Super Admin"
-                        checked={inviteForm.accountLevel === "Super Admin"}
-                        onChange={handleInviteChange}
+                        type="checkbox"
+                        checked={newUser.roles.portalAdministrator}
+                        onChange={(e) =>
+                          setNewUser({
+                            ...newUser,
+                            roles: {
+                              ...newUser.roles,
+                              portalAdministrator: e.target.checked,
+                            },
+                          })
+                        }
                       />
-                      <span>Super admin</span>
+                      Portal Administrator
                     </label>
                   </div>
                 </div>
 
-                <div className={styles.inviteFooter}>
-                  <button
-                    type="button"
-                    className={styles.cancelButton}
-                    onClick={closeInviteModal}
-                    disabled={isSubmitting}
-                  >
-                    Cancel
-                  </button>
-                  <button type="submit" className={styles.saveButton} disabled={isSubmitting}>
-                    {isSubmitting ? "Saving..." : "Save"}
-                  </button>
+                {/* Billing */}
+                <div className={styles.roleBlock}>
+                  <h5>Billing & Contracts</h5>
+
+                  <div className={styles.roleGrid}>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={newUser.roles.contractRenewalContact}
+                        onChange={(e) =>
+                          setNewUser({
+                            ...newUser,
+                            roles: {
+                              ...newUser.roles,
+                              contractRenewalContact: e.target.checked,
+                            },
+                          })
+                        }
+                      />
+                      Contract / Renewal Contact
+                    </label>
+
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={newUser.roles.billingContact}
+                        onChange={(e) =>
+                          setNewUser({
+                            ...newUser,
+                            roles: {
+                              ...newUser.roles,
+                              billingContact: e.target.checked,
+                            },
+                          })
+                        }
+                      />
+                      Billing Contact
+                    </label>
+
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={newUser.roles.accountsPayableContact}
+                        onChange={(e) =>
+                          setNewUser({
+                            ...newUser,
+                            roles: {
+                              ...newUser.roles,
+                              accountsPayableContact: e.target.checked,
+                            },
+                          })
+                        }
+                      />
+                      Accounts Payable Contact
+                    </label>
+
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={newUser.roles.taxExemptionContact}
+                        onChange={(e) =>
+                          setNewUser({
+                            ...newUser,
+                            roles: {
+                              ...newUser.roles,
+                              taxExemptionContact: e.target.checked,
+                            },
+                          })
+                        }
+                      />
+                      Tax Exemption Contact
+                    </label>
+                  </div>
                 </div>
-              </form>
+
+                {/* Reporting */}
+                <div className={styles.roleBlock}>
+                  <h5>Reporting</h5>
+
+                  <div className={styles.roleGrid}>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={newUser.roles.usageReportingContact}
+                        onChange={(e) =>
+                          setNewUser({
+                            ...newUser,
+                            roles: {
+                              ...newUser.roles,
+                              usageReportingContact: e.target.checked,
+                            },
+                          })
+                        }
+                      />
+                      Usage / Reporting Contact
+                    </label>
+                  </div>
+                </div>
+              </div>
+              {validationError && (
+                <p
+                  style={{
+                    color: "#d32f2f",
+                    fontSize: "12px",
+                    padding: "0 18px",
+                    margin: "0 0 10px",
+                  }}
+                >
+                  {validationError}
+                </p>
+              )}
+              {showInviteSuccess && (
+                <div className={styles.invitationSentBanner}>
+                  <div className={styles.invitationSentIcon}>✓</div>
+
+                  <div>
+                    <p className={styles.invitationSentTitle}>
+                      Invitation Sent Successfully
+                    </p>
+
+                    <p className={styles.invitationSentText}>
+                      An invitation email has been sent to{" "}
+                      <strong>{newUser.email}</strong>.
+                    </p>
+
+                    <p className={styles.invitationSentSubText}>
+                      The user can use the link in the email to create a
+                      password and access the portal.
+                    </p>
+                  </div>
+                </div>
+              )}
+              {/* Footer */}
+              <div className={styles.newUserFooter}>
+                <button
+                  type="button"
+                  className={styles.cancelButton}
+                  onClick={closeInviteModal}
+                >
+                  {showInviteSuccess ? "Close" : "Cancel"}
+                </button>
+
+                <button
+                  type="button"
+                  className={styles.addUserButton}
+                  onClick={handleAddUser}
+                  disabled={isInviting || showInviteSuccess}
+                >
+                  {isInviting
+                    ? "Sending..."
+                    : showInviteSuccess
+                      ? "Invitation Sent"
+                      : "Add User"}
+                </button>
+              </div>
             </div>
           </div>
         )}
         {/* ── Reset Password modal ───────────────────────────────────────── */}
         {resetPwRow && (
           <div className={styles.inviteOverlay} onClick={closeResetPwModal}>
-            <div className={styles.resetPwModal} onClick={(e) => e.stopPropagation()}>
+            <div
+              className={styles.resetPwModal}
+              onClick={(e) => e.stopPropagation()}
+            >
               <div className={styles.inviteHeader}>
                 <h3 className={styles.inviteTitle}>Reset Password</h3>
                 <button
@@ -811,7 +1323,11 @@ export function AllUsersSection() {
                   ×
                 </button>
               </div>
-              <form className={styles.resetPwForm} onSubmit={handleResetPasswordSubmit} noValidate>
+              <form
+                className={styles.resetPwForm}
+                onSubmit={handleResetPasswordSubmit}
+                noValidate
+              >
                 <p className={styles.resetPwUser}>
                   Resetting password for: <strong>{resetPwRow.name}</strong>
                 </p>
@@ -825,12 +1341,20 @@ export function AllUsersSection() {
                       className={styles.formInput}
                       value={resetPwForm.oldPassword}
                       onChange={(e) => {
-                        setResetPwForm((p) => ({ ...p, oldPassword: e.target.value }));
-                        setResetPwErrors((p) => ({ ...p, oldPassword: undefined }));
+                        setResetPwForm((p) => ({
+                          ...p,
+                          oldPassword: e.target.value,
+                        }));
+                        setResetPwErrors((p) => ({
+                          ...p,
+                          oldPassword: undefined,
+                        }));
                       }}
                     />
                     {resetPwErrors.oldPassword && (
-                      <span className={styles.fieldError}>{resetPwErrors.oldPassword}</span>
+                      <span className={styles.fieldError}>
+                        {resetPwErrors.oldPassword}
+                      </span>
                     )}
                   </label>
                   <label className={styles.inputLabel}>
@@ -842,12 +1366,20 @@ export function AllUsersSection() {
                       className={styles.formInput}
                       value={resetPwForm.newPassword}
                       onChange={(e) => {
-                        setResetPwForm((p) => ({ ...p, newPassword: e.target.value }));
-                        setResetPwErrors((p) => ({ ...p, newPassword: undefined }));
+                        setResetPwForm((p) => ({
+                          ...p,
+                          newPassword: e.target.value,
+                        }));
+                        setResetPwErrors((p) => ({
+                          ...p,
+                          newPassword: undefined,
+                        }));
                       }}
                     />
                     {resetPwErrors.newPassword && (
-                      <span className={styles.fieldError}>{resetPwErrors.newPassword}</span>
+                      <span className={styles.fieldError}>
+                        {resetPwErrors.newPassword}
+                      </span>
                     )}
                   </label>
                 </div>
@@ -873,22 +1405,6 @@ export function AllUsersSection() {
           </div>
         )}
       </section>
-
-      {/* ── Success toast (same style as Create Support Case) ────────────── */}
-      {showSuccess && (
-        <div className={styles.successToast}>
-          <p className={styles.successToastText}>User invited successfully</p>
-          <div className={styles.successToastFooter}>
-            <button
-              type="button"
-              className={styles.successToastOk}
-              onClick={() => setShowSuccess(false)}
-            >
-              OK
-            </button>
-          </div>
-        </div>
-      )}
 
       {showResetSuccess && (
         <div className={styles.successToast}>

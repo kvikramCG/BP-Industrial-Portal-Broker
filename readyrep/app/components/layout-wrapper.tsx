@@ -69,6 +69,7 @@ export function LayoutWrapper({ children }: { children: React.ReactNode }) {
     pathname === "/forgotpassword" ||
     pathname === "/auth/check-email" ||
     pathname === "/auth/reset-password" ||
+    pathname === "/auth/set-password" ||
     pathname?.startsWith("/forgotpassword/check-email") ||
     pathname === "/auth/signup" ||
     pathname === "/auth/find-user-id" ||

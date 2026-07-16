@@ -342,15 +342,18 @@
 }
 
 .inviteOverlay {
-  align-items: center;
-  background: rgba(0, 0, 0, 0.2);
-  display: flex;
-  inset: 0;
-  justify-content: center;
-  padding: 16px;
   position: fixed;
-  z-index: 4000;
+  inset: 0;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: rgba(0, 0, 0, 0.4);
+
+  z-index: 9999;
 }
+
 
 .inviteModal {
   background: #ebebeb;
@@ -579,52 +582,86 @@
 
 /* ── Invite success toast ── */
 .successToast {
-  position: fixed;
-  top: 50%;
-  left: 50%;
+  position: absolute;
+  inset: 50% auto auto 50%;
   transform: translate(-50%, -50%);
-  z-index: 5000;
+  width: 420px;
   background: #ffffff;
-  border: 1px solid #d3d3d3;
-  border-radius: 10px;
-  box-shadow: 0 6px 28px rgba(0, 0, 0, 0.18);
-  width: 380px;
-  padding: 28px 28px 18px;
+  border-radius: 16px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+  padding: 28px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  align-items: center;
+  gap: 12px;
+  z-index: 6000;
 }
 
-.successToastText {
+.successIconWrap {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #e9f8ea;
+  color: #008d05;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.successToastTitle {
+  margin: 4px 0 0;
+  color: #23283d;
   font-family: var(--font-inter), sans-serif;
-  font-size: 15px;
-  font-weight: 500;
-  color: #1f2521;
-  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
   text-align: center;
 }
 
+.successToastText {
+  margin: 0;
+  color: #444;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 15px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.successToastSubText {
+  margin: 0;
+  color: #777;
+  font-family: var(--font-inter), sans-serif;
+  font-size: 13px;
+  text-align: center;
+  line-height: 1.5;
+}
+
 .successToastFooter {
+  margin-top: 12px;
+  width: 100%;
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
 }
 
 .successToastOk {
-  background: #007F00;
-  color: #ffffff;
+  min-width: 180px;
+  height: 44px;
   border: none;
-  border-radius: 50px;
-  padding: 7px 24px;
+  border-radius: 999px;
+  background: #008d05;
+  color: #ffffff;
   font-family: var(--font-inter), sans-serif;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
+  transition: all 0.2s ease;
 }
 
 .successToastOk:hover {
-  background: #006600;
+  background: #006f04;
+  transform: translateY(-1px);
 }
-
 /* ---- Error toast ---- */
 .errorToast {
   position: fixed;
@@ -685,4 +722,307 @@
 
 .errorToastOk:hover {
   background: #a93226;
+}
+
+/* ============================= */
+/* Add New User Popup */
+/* ============================= */
+
+.newUserModal {
+  width: 500px;
+  max-width: 90vw;
+  max-height: 90vh;
+
+  background: #ffffff;
+  border-radius: 4px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+
+.newUserHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 1px solid #ececec;
+}
+
+.newUserHeader h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #2b2b2b;
+}
+
+.userCard {
+  margin: 14px 18px;
+  padding: 12px;
+  border: 1px solid #e6e6e6;
+  border-radius: 8px;
+}
+
+.userCardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.userCardHeader span {
+  font-size: 12px;
+  font-weight: 600;
+  color: #222;
+}
+
+.removeUserBtn {
+  border: none;
+  background: transparent;
+  color: #888;
+  cursor: pointer;
+  font-size: 11px;
+}
+
+.userGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+}
+
+.userGrid > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.userGrid label {
+  font-size: 10px;
+  color: #666;
+  margin-bottom: 3px;
+}
+
+.userGrid input {
+  width: 100%;
+  height: 24px;
+  border: 1px solid #d8d8d8;
+  border-radius: 2px;
+  background: #fff;
+  padding: 0 8px;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.userGrid input::placeholder {
+  color: #aaa;
+}
+
+.addAnotherUser {
+  background: transparent;
+  border: none;
+  color: #008000;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 18px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.rolesSection {
+  padding: 14px 18px;
+}
+
+.rolesSection h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #212121;
+}
+
+.rolesSection p {
+  margin: 0 0 14px;
+  font-size: 10px;
+  line-height: 1.25;
+  color: #7a7a7a;
+}
+
+.roleBlock {
+  margin-bottom: 14px;
+}
+
+.roleBlock h5 {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #333;
+}
+
+.roleGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 18px;
+  row-gap: 10px;
+}
+
+.roleGrid label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: #444;
+}
+
+.roleGrid input[type="checkbox"] {
+  width: 13px;
+  height: 13px;
+  accent-color: #008000;
+}
+
+.newUserFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 8px 12px;
+  border-top: 1px solid #ececec;
+}
+
+.newUserFooter .cancelButton {
+  height: 30px;
+  min-width: 70px;
+  border-radius: 20px;
+  border: 1px solid #008000;
+  background: #fff;
+  color: #222;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.addUserButton {
+  height: 30px;
+  min-width: 88px;
+  border: none;
+  border-radius: 20px;
+  background: #008000;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.addUserButton:hover {
+  background: #006d00;
+}
+
+@media (max-width: 768px) {
+  .userGrid,
+  .roleGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .newUserModal {
+    width: 95vw;
+  }
+}
+
+.invitationSentBanner {
+  margin: 0 18px 16px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  background: #eef8ee;
+  border: 1px solid #c7e5c7;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.invitationSentIcon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #008000;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.invitationSentTitle {
+  margin: 0 0 4px;
+  color: #008000;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.invitationSentText {
+  margin: 0;
+  color: #333;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.invitationSentSubText {
+  margin: 4px 0 0;
+  color: #666;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.activeStatus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  
+  min-width: 58px;
+  height: 20px;
+
+  background: #008000;
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  border-radius: 2px;
+}
+
+.inactiveStatus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 58px;
+  height: 20px;
+
+  background: #c2c2c2;
+  color: black;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  border-radius: 2px;
+}
+
+.pendingStatus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 58px;
+  height: 20px;
+
+  background: #f0ad00;
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  border-radius: 2px;
+}
+
+.pendingStatus {
+  background: #f4a300;
+  color: #ffffff;
 }
